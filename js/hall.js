@@ -19,8 +19,8 @@ function hallPage(){const st=stats(),H=$id('hall');checkBadges();if(!HALL.some(r
   say2(`<div class="big-it">${itemPic(t)}</div><h2>${t.n}${t.g.length===3?`（${RANK[k]}）`:''}</h2><p>${t.d}</p>${typeof S.seen[id+'.'+k]==='string'?`<p class="note">${md(S.seen[id+'.'+k])}にもらったよ</p>`:''}<div class="row"><button data-x="">とじる</button><button class="go" data-x="c">かざる物をかえる</button></div>`,()=>hallPick(r,i,id))});
  const c=H.querySelector('.h-c canvas');if(c)c.addEventListener('click',()=>hallSay(r))}
 function hallPick(r,i,cur){const L=TROPHY.filter(t=>hallOk(r,t)&&tier(t.id)),now=hallSlots(r);
- sheet.firstElementChild.innerHTML=`<h2>かざるトロフィー</h2>${L.length?'':'<p>この部屋にかざれるトロフィーは、まだないよ。編んで集めよう。</p>'}<div class="grid">${L.map(t=>`<button data-i="${t.id}" aria-pressed="${t.id===cur}">${itemPic(t)}<span>${t.n}</span></button>`).join('')}</div><div class="row">${cur?'<button data-i="">かたづける</button>':''}<button data-z>とじる</button></div>`;
- sheet.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const v=b.dataset.i,j=now.indexOf(v);now.forEach((x,q)=>{if(x)S.hall[r.id+'.'+q]=x});if(v&&j>=0&&j!==i)S.hall[r.id+'.'+j]=cur;S.hall[r.id+'.'+i]=v;save();sheet.close();hallPage()});
+ sheet.firstElementChild.innerHTML=`<h2>かざるトロフィー</h2>${L.length?'':'<p>この部屋にかざれるトロフィーは、まだないよ。編んで集めよう。</p>'}${cur?OFF_NOTE:''}<div class="grid">${L.map(t=>`<button data-i="${t.id}" aria-pressed="${t.id===cur}">${itemPic(t)}<span>${t.n}</span></button>`).join('')}</div><div class="row"><button data-z>とじる</button></div>`;
+ sheet.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const v=b.dataset.i===cur?'':b.dataset.i,j=now.indexOf(v);now.forEach((x,q)=>{if(x)S.hall[r.id+'.'+q]=x});if(v&&j>=0&&j!==i)S.hall[r.id+'.'+j]=cur;S.hall[r.id+'.'+i]=v;save();sheet.close();hallPage()});
  sheet.querySelector('[data-z]').onclick=()=>sheet.close();sheet.showModal()}
 // この部屋の人のおしゃべり。かざってあるトロフィーのことも話す
 function hallSay(r,t){const p=$id('hall').querySelector('.h-c p');if(!p){if(t)say2(`<p>${t.replace(/@/g,'')}</p><div class="row"><button class="go" data-x="">とじる</button></div>`);return}const w=hallWho(r);
