@@ -84,7 +84,7 @@ function knit(){const p=PAT[S.pat],n=S.row[S.pat]||1,N=p.rows.length,ws=isWS(n),
  (end?`<p class="big">10だん編めた！</p><p>${r('伏せ止め','ふせどめ')}（目がほどけないように、とじるやり方）をして、糸を切ろう。</p>`:n===1?`<p class="big">1だんめ：作り目</p><p>毛糸の${r('帯','おび')}（まいてある紙）に「棒針15号」が入っている毛糸をえらんで、10目作ろう。つぎの2だんめは、裏のだんからはじまるよ。</p>`:`<p class="big">${n}だんめ：${ws?'裏':'表'}のだん</p><p>${ws?'左から右へ。記号と<b>逆</b>に編む。':'右から左へ。記号の<b>とおり</b>に編む。'}</p>`)+
  (end||n===1?'':arrow(ws))+grid(p.rows,{rowCls:i=>i+1===n?'now':i+1<n?'done':'dim'})+
  (end||n===1?'':hint?`<p class="out">${words(read(p.rows[n-1],n))}</p>`:'<div class="row"><button id="hint">文章のヒントを見る</button></div>')+
- `<div class="row"><button id="prev" ${n===1?'disabled':''}>1だん<wbr>もどる</button>${end?`<button class="go" id="fin">${S.done[S.pat]?'もう一度編む':'編めた！'}</button>`:`<button class="go" id="nx" style="flex:2">${n===1?'作り目ができた':'このだん、編めた'}</button>`}</div>`;
+ `<div class="row"><button id="prev" ${n===1?'disabled':''}>1だん<wbr>もどる</button>${end?`<button class="go" id="fin">${S.done[S.pat]?'もう一度編む':'編めた！'}</button>`:`<button class="go" id="nx" style="flex:2">${n===1?'作り目ができた':'このだん、編めた'}</button>`}</div><div class="btns t2">${timeBtns('_k',ymd())}</div>`;bindTime(ymd());
  const go=v=>{S.row[S.pat]=v;hint=false;save();draw();document.querySelectorAll('header .chara').forEach(hop)};
  V.querySelectorAll('[data-p] i').forEach(e=>{const v=PAT[e.parentNode.dataset.p];e.append(fabric(v.rows,v.col))});
  on('[data-p]',b=>{S.pat=b.dataset.p;hint=false;save();draw()});on('#hint',()=>{hint=true;draw()});on('#prev',()=>{addRows('_k',-1);go(n-1)});on('#nx',()=>{addRows('_k',1);go(n+1);checkBadges()});

@@ -10,14 +10,15 @@ let cloudMsg=GA?GA.message():'',cState=conf().linked?'need':'off',syncing=false,
 
 /* ---- 記録の形と、合わせ方 ---- */
 // どちらかにあれば残す: les done（クリア） vis（来た日） own（交換した小物） seen（実績）
-// 場所ごとに新しい方: at row（つづき） log（日|作品|端末 → 段数） pj（作品） slot deco（部屋）
-const ANY=['les','done','vis','own','seen'],NEW=['at','row','log','pj','slot','deco'];
-const blank=()=>({v:2,les:{},at:{},pat:'mery',row:{},done:{},u:{},vis:{},own:{},seen:{},log:{},pj:{},slot:{},deco:{}});
+// 場所ごとに新しい方: at row（つづき） log time（日|作品|端末 → 段数・分） pj（作品） slot deco（部屋）
+const ANY=['les','done','vis','own','seen'],NEW=['at','row','log','time','pj','slot','deco'];
+const blank=()=>({v:2,les:{},at:{},pat:'mery',row:{},done:{},u:{},vis:{},own:{},seen:{},log:{},time:{},pj:{},slot:{},deco:{}});
 const flat=s=>{const o={pat:s.pat};for(const k of NEW)for(const i in s[k])o[k+'.'+i]=s[k][i];return o};
 // 変わった所に、変えた時刻をつける（どちらの端末が新しいかを、場所ごとにくらべるため）
 function stamp(s,old,now=Date.now()){const a=flat(s),b=flat(old);for(const k in a)if(JSON.stringify(a[k])!==JSON.stringify(b[k]))s.u[k]=now}
 function mergeS(L,R){
  const out=blank(),lu=L.u||{},ru=R.u||{},a=flat({...blank(),...L}),b=flat({...blank(),...R});
+ for(const s of[R,L])for(const k in s)if(!(k in out))out[k]=s[k];          // 知らない項目（新しい版のもの）は、消さずに残す
  for(const k of ANY)for(const s of[R,L])for(const i in s[k]||{})if(s[k][i])out[k][i]=s[k][i];
  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){
   const tl=lu[k]||0,tr=ru[k]||0;let v;
