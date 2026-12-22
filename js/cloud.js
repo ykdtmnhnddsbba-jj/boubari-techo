@@ -9,10 +9,10 @@ const GA=window.TechoGoogle?TechoGoogle.create({site:'boubari',clientId:()=>CLIE
 let cloudMsg=GA?GA.message():'',cState=conf().linked?'need':'off',syncing=false,again=false,syncT=0;
 
 /* ---- 記録の形と、合わせ方 ---- */
-// どちらかにあれば残す: les done（クリア） vis（来た日） own（交換した小物） seen（実績とトロフィー。値はとった日）
+// どちらかにあれば残す: les done（クリア） vis（来た日） own（交換した小物） seen（実績とトロフィー。値はとった日） find（日 → ひろった物） talk（おしゃべりを見た日） flag（ひみつの実績の目じるし）
 // 場所ごとに新しい方: at row（つづき） log time（日|作品|端末 → 段数・分） pj（作品） slot deco（部屋）
-const ANY=['les','done','vis','own','seen'],NEW=['at','row','log','time','pj','slot','deco'];
-const blank=()=>({v:2,les:{},at:{},pat:'mery',row:{},done:{},u:{},vis:{},own:{},seen:{},log:{},time:{},pj:{},slot:{},deco:{}});
+const ANY=['les','done','vis','own','seen','find','talk','flag'],NEW=['at','row','log','time','pj','slot','deco'];
+const blank=()=>({v:2,les:{},at:{},pat:'mery',row:{},done:{},u:{},vis:{},own:{},seen:{},find:{},talk:{},flag:{},log:{},time:{},pj:{},slot:{},deco:{}});
 const flat=s=>{const o={pat:s.pat};for(const k of NEW)for(const i in s[k])o[k+'.'+i]=s[k][i];return o};
 // 変わった所に、変えた時刻をつける（どちらの端末が新しいかを、場所ごとにくらべるため）
 function stamp(s,old,now=Date.now()){const a=flat(s),b=flat(old);for(const k in a)if(JSON.stringify(a[k])!==JSON.stringify(b[k]))s.u[k]=now}

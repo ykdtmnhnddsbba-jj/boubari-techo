@@ -69,9 +69,6 @@ def curtain(x, s, H, c):
     o = obj(mesh(V, F, mat(c, None, .9, 3, .3, sheen=.4, bscale=50), True)); o.modifiers.new('s', 'SOLIDIFY').thickness = .04
 def _window():
     fr = wood('#8a5d3c', '#ad7c52'); sk = bpy.data.materials.new('g'); sk.use_nodes = True
-    slab([(1.35 * math.cos(a), .35 + 1.35 * math.sin(a)) for a in np.linspace(0, math.pi, 24)] + [(-1.35, -1.5), (1.35, -1.5)], -.02, .1, mat('#d9efe6', '#bfe0d6', .6, .5, emit=.3), .01)
-    c = [leafclump(mat('#6fa65a', '#a9cf78', .7, 2, emit=.25), seed=1)]
-    for x, z, s in ((-.9, -1.1, .55), (-.2, -1.25, .5), (.6, -1.1, .6), (1.1, -.9, .4)): obj(c[0], (x, -.06, z), (s, .06, s))
     tube([(1.4 * math.cos(a), -.12, .35 + 1.4 * math.sin(a)) for a in np.linspace(0, math.pi, 30)], .13, fr)
     for x in (-1.4, 1.4): box(fr, (x, -.12, -.6), (.26, .28, 1.95))
     box(fr, (0, -.1, -.1), (.1, .14, 3.4)); box(fr, (0, -.1, .3), (2.7, .14, .1)); box(fr, (0, -.1, -.65), (2.7, .14, .1)); box(wood('#8a5d3c', '#ad7c52'), (0, -.3, -1.6), (3.3, .6, .18))
@@ -308,6 +305,50 @@ def _duobed():
     """3人がすわる、ゆりかご形のクッション"""
     knit(lambda u, v: ((1.95 * math.cos(-u * 6.2832) * (.8 + .2 * math.sin(v * 3.14)), 1.1 * math.sin(-u * 6.2832) * (.8 + .2 * math.sin(v * 3.14)), .08 + .75 * v), Vector((math.cos(-u * 6.2832), math.sin(-u * 6.2832), .3)).normalized()), 36, 9, .1, yarn('#e9a2a8')); lathe([(0, 0), (1.5, 0), (1.6, .62), (0, .7)], yarn('#fff1da'), (0, 0, 0), (1, .62, 1))
     relief('meri_happy', 1.6, (-.95, -.05, .5), .42); relief('pocha_happy', 1.6, (.95, -.05, .5), .42); relief('budou_happy', 1.3, (0, -.4, .52), .42)
+# ---- 部屋に落ちているたからもの（tr-*）。どれも1マスくらい ----
+def _btn(c, n=4, petals=0):
+    P = [((.42 + (.07 * math.cos(a * petals) if petals else 0)) * math.cos(a), (.42 + (.07 * math.cos(a * petals) if petals else 0)) * math.sin(a) + .5) for a in np.linspace(0, 6.2832, 60, endpoint=False)]; m = mat(c, None, .3); slab(P, -.1, .06, m, .05); tube([(.33 * math.cos(a), -.11, .5 + .33 * math.sin(a)) for a in np.linspace(0, 6.2832, 40, endpoint=False)], .035, m, True)
+    for k in range(n): a = k * 6.2832 / n + .785; ball(mat('#5a3a2c', None, .8), (.11 * math.cos(a), -.11, .5 + .11 * math.sin(a)), (.045, .03, .045))
+def _t_acorn(): ball(mat('#b9783f', '#d89a58', .35, 2), (0, 0, .42), (.3, .3, .4)); ringstack([(.33, .55), (.33, .63), (.28, .71), (.19, .78), (.08, .82)], 0, .055, ['#7a5236']); ball(yarn('#7a5236'), (0, 0, .62), (.3, .3, .17)); tube([(0, 0, .8), (.05, 0, .97)], .035, wood('#6b4a33', '#8a6242'))
+def _t_cone():
+    ball(mat('#5d3f2b'), (0, 0, .45), (.24, .24, .4)); m = mat('#8a5f3f', '#b98960', .8, 3)
+    for j in range(8):
+        for k in range(9): a = k * .698 + j * .35; R = .34 * math.sin(math.pi * (j + 1.2) / 9.5); ball(m, (R * math.cos(a), R * math.sin(a), .1 + j * .1), (.1, .1, .045), (.4 * math.sin(a), -.4 * math.cos(a), 0))
+def _t_clover():
+    g = mat('#4f9a4a', '#8cc768', .6, 2); tube([(0, 0, .55), (.06, 0, .25), (.02, 0, 0)], .03, g)
+    for k in range(4): a = k * 1.5708 + .785; [ball(g, (.22 * math.cos(a + e * .42), -.03, .58 + .22 * math.sin(a + e * .42)), (.15, .05, .15)) for e in (-1, 1)]
+def _t_feather():
+    tube([(-.3, 0, .05), (0, 0, .45), (.28, 0, .95)], .022, mat('#fff8ea')); c = [mat('#7fb6d6', '#b9dbe9', .8, 3), mat('#5f98c0', '#8fc0dc', .8, 3)]
+    for i in range(22): t = .2 + i * .036; p = Vector((-.3 + .58 * t, 0, .05 + .9 * t)); L = .27 * math.sin(math.pi * min(1, (t - .1) * 1.05)) + .05; [tube([p, p + Vector((e * L * .8 + .02, -.01, L * (.9 if e < 0 else .35)))], .03, c[i // 6 % 2], radii=[1, .4]) for e in (-1, 1)]
+def _t_heart(): P = [(.028 * 16 * math.sin(a) ** 3, .5 + .028 * (13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a))) for a in np.linspace(0, 6.2832, 70, endpoint=False)]; slab(P, -.16, .1, mat('#c9c0b8', '#e9e2da', .6, 6, .2), .12)
+def _t_spool(): w = wood('#b98350', '#dcae78'); lathe([(0, 0), (.36, 0), (.36, .12), (.2, .16), (.2, .84), (.36, .88), (.36, 1.0), (0, 1.0)], w); [tube([(.27 * math.cos(a), .27 * math.sin(a), .2 + i * .068) for a in np.linspace(0, 6.2832, 24, endpoint=False)], .045, yarn('#8b8fc7'), True) for i in range(10)]
+def _t_thimble():
+    g = mat('#b9c0ca', '#eef1f5', .25, 3, metal=.7); lathe([(.36, 0), (.4, .02), (.4, .1), (.35, .13), (.29, .62), (.2, .74), (0, .78)], g); [ball(mat('#8a93a0', None, .5), (.325 * math.cos(a) * (1 - j * .045), .325 * math.sin(a) * (1 - j * .045), .27 + j * .1), .028) for j in range(4) for a in np.linspace(0, 6.28, 16, endpoint=False)]
+def _t_pin(): tube([(-.32, 0, .05), (.2, 0, .72)], .025, mat('#c9ced6', None, .2, metal=.8)); ball(mat('#e9b13c', '#f6cf68', .2), (.25, 0, .8), .17)
+def _t_bell(): g = mat(*METAL[3], .25, 3, metal=.6); ball(g, (0, 0, .42), .38); tube([(.385 * math.cos(a), .385 * math.sin(a), .42) for a in np.linspace(0, 6.2832, 40, endpoint=False)], .035, g, True); box(mat('#5a3a1c'), (0, -.33, .24), (.07, .12, .24)); tube([(.09 * math.cos(a), 0, .87 + .09 * math.sin(a)) for a in np.linspace(0, 6.28, 16)], .03, g, True); tube([(-.3, -.1, 1.0), (0, -.05, .84), (.3, -.1, 1.0)], .05, yarn('#cf4a55'))
+def _t_ribbon(): m = mat('#e58fa4', '#f0b0be', .5, 2); [lathe([(.06, 0), (.24, .32), (.26, .42), (.2, .42), (.05, .08)], m, (0, 0, .58), (1, .5, 1), r=(0, s * 1.75, 0)) for s in (-1, 1)]; [box(m, (s * .16, 0, .28), (.15, .05, .5), (0, s * -.35, 0), .02) for s in (-1, 1)]; ball(m, (0, -.05, .58), .1)
+def _t_shell():
+    for k in range(9): a = .5 + k * .268; ball(mat('#f6c9b4' if k % 2 else '#fde6d8', None, .4), (.25 * math.cos(a), 0, .22 + .25 * math.sin(a) * 1.3), (.075, .11, .33), (0, 1.5708 - a, 0))
+    ball(mat('#f0b69e', None, .4), (0, 0, .14), (.17, .1, .09))
+def _t_marble(): ball(mat('#5fb3c4', '#a6dce4', .05, 2), (0, 0, .4), .4); [ball(mat(c, None, .1), (x, -.33, z), (.15, .05, .07), (0, a, 0)) for x, z, a, c in ((-.08, .45, .6, '#fff1da'), (.1, .32, .6, '#eec05c'))]; ball(mat('#ffffff', None, .1, emit=1), (-.13, -.33, .6), .05)
+def _t_key(): g = mat(*METAL[3], .3, 3, metal=.6); tube([(.17 * math.cos(a), 0, .78 + .17 * math.sin(a)) for a in np.linspace(0, 6.28, 30)], .055, g, True); tube([(0, 0, .6), (0, 0, .04)], .05, g); box(g, (.12, 0, .1), (.2, .08, .09)); box(g, (.1, 0, .26), (.15, .08, .08))
+def _t_star(): slab([(q * math.cos(a), .48 + q * math.sin(a)) for a, q in ((math.pi / 2 + k * math.pi / 5, .48 if k % 2 == 0 else .24) for k in range(10))], -.12, .1, mat('#ffd45e', '#fff0a8', .4, 2, emit=.35), .07)
+def _t_mush(): lathe([(0, 0), (.17, 0), (.13, .42), (0, .45)], mat('#fff4e0')); lathe([(0, .36), (.42, .36), (.4, .52), (.24, .74), (0, .82)], mat('#cf4a45', '#e0685c', .4)); [ball(mat('#fff8ea'), (.34 * math.cos(a), .34 * math.sin(a), z), (.06, .05, .06)) for a, z in ((-1.9, .55), (-1.2, .62), (-.5, .52), (-2.6, .6))]
+def _t_maple(): P = [(q * math.cos(a), .55 + q * math.sin(a)) for a, q in ((-math.pi / 2 + k * math.pi / 7, (.12 if k == 0 else .46 if k % 2 == 0 else .22) * (1 if k not in (2, 12) else .8)) for k in range(14))]; slab(P, -.04, .03, mat('#d9542f', '#f08a3c', .6, 2), .02); tube([(0, 0, .5), (.03, 0, .02)], .025, mat('#a8452a'))
+def _t_flake(): m = mat('#dff1fa', '#ffffff', .3, 3, emit=.2); [tube([(0, 0, .5), (.45 * math.cos(a), 0, .5 + .45 * math.sin(a))], .04, m) for a in np.linspace(0, 6.2832, 6, endpoint=False) + .5236]; [tube([(.27 * math.cos(a), 0, .5 + .27 * math.sin(a)), (.27 * math.cos(a) + .15 * math.cos(a + e * .9), 0, .5 + .27 * math.sin(a) + .15 * math.sin(a + e * .9))], .03, m) for a in np.linspace(0, 6.2832, 6, endpoint=False) + .5236 for e in (-1, 1)]
+def _t_berry(): g = mat('#4f8a45', '#8dbb5e', .5); tube([(-.18, 0, .3), (0, 0, .85), (.2, 0, .32)], .025, g); [ball(mat('#cc2f45', '#e0586a', .15), (x, 0, z), .2) for x, z in ((-.2, .22), (.2, .24))]; leaf((.02, .82), .4, .42, g, 0); leaf((-.02, .82), 2.7, .36, g, 0)
+def _t_letter(): box(mat('#fff4de', None, .9), (0, 0, .4), (1.0, .06, .68), bevel=.02); tube([(-.46, -.04, .7), (0, -.05, .36), (.46, -.04, .7)], .014, mat('#d8bd90')); ball(mat('#c9404c', None, .4), (0, -.06, .38), (.11, .05, .11))
+def _t_scrap(): tube([(.32 * math.cos(a) * (1 - a / 40), -.02 * a, .32 + .22 * math.sin(a) + a * .012) for a in np.linspace(0, 17, 90)], .055, yarn('#5f9fa8')); tube([(.2, -.35, .3), (.45, -.4, .12), (.5, -.4, .02)], .05, yarn('#5f9fa8'))
+def _t_honey(): lathe([(0, 0), (.32, 0), (.38, .1), (.38, .55), (.28, .68), (0, .68)], mat('#f0a92c', '#ffc859', .12, 2, emit=.12)); lathe([(0, .66), (.33, .66), (.33, .82), (0, .84)], yarn('#d9727f')); box(mat('#fff4de', None, .9), (0, -.37, .33), (.36, .06, .24), bevel=.02)
+def _t_patch(): slab(rr(.84, .84, .06, ) if False else [(x, .48 + z) for x, z in rr(.84, .84, .06)], -.05, .05, mat('#e9a2a8', None, .95, 30, .3), .02); [ball(yarn('#fff1da'), (-.28 + i * .28, -.07, .2 + j * .28), (.08, .03, .08)) for i in range(3) for j in range(3)]
+TR = {'acorn': _t_acorn, 'cone': _t_cone, 'btn-red': lambda: _btn('#d2505e'), 'btn-blue': lambda: _btn('#5f9fc4', 2), 'btn-flower': lambda: _btn('#eebb4c', 4, 6), 'clover': _t_clover, 'feather': _t_feather, 'heart': _t_heart, 'spool': _t_spool, 'thimble': _t_thimble, 'pin': _t_pin, 'bell': _t_bell, 'ribbon': _t_ribbon, 'shell': _t_shell, 'marble': _t_marble, 'key': _t_key, 'star': _t_star, 'mush': _t_mush, 'maple': _t_maple, 'flake': _t_flake, 'berry': _t_berry, 'letter': _t_letter, 'scrap': _t_scrap, 'honey': _t_honey}
+def view(kind):
+    """窓の外の木。空は CSS で時間と天気に合わせてかえる"""
+    a, b = {'green': ('#6fa65a', '#a9cf78'), 'spring': ('#e9a2b8', '#ffd9e2'), 'autumn': ('#cf7a35', '#f0b54c'), 'snow': ('#dfeaf0', '#ffffff')}[kind]
+    c = leafclump(mat(a, b, .7, 2, emit=.2), seed=1); g = leafclump(mat('#6fa65a', '#a9cf78', .7, 2, emit=.2), seed=2)
+    for x, z, s in ((-.9, -1.1, .55), (-.2, -1.25, .5), (.6, -1.1, .6), (1.1, -.9, .4), (-1.3, -.95, .4)): obj(c if kind != 'spring' or s > .5 else g, (x, -.06, z), (s, .06, s))
+    if kind == 'snow': [lathe([(.3, 0), (.24, .3), (0, .75)], mat('#7fa890', '#e9f3f3', .8, 3), (x, 0, z), s) for x, z, s in ((-.55, -.95, 1.1), (.2, -.95, .8))]
+    box(mat({'snow': '#f4f8fa'}.get(kind, '#7ea65c')), (0, .1, -1.55), (3, .1, .5))
 FL = {'stool': (_stool, 2.3, 2.2), 'basket': (_basket, 2.3, 2.6), 'cushion': (_cushion, 2.9, 1.9), 'lamp': (_lamp, 2.7, 3.4), 'plant': (_plant, 3.4, 4.2), 'table': (_table, 3.2, 3.3), 'stove': (_stove, 3, 5.4), 'wheel': (_wheel, 3.8, 3.5), 'bed': (_bed, 4.8, 3.1), 'bear': (_bear, 2.1, 2.8), 'pouf': (_pouf, 2.7, 2.3),
       'cup': (_cup, 2, 1.2), 'jar': (_jar, 1.4, 1.7), 'yarn3': (_yarn3, 2.1, 1.8), 'lantern': (_lantern, 1.3, 1.8), 'books': (_books, 2, 1.8), 'trophy': (_trophy, 2, 2.8), 'cactus': (_cactus, 1.5, 2.3), 'meri': (_meri, 1.9, 2.2), 'snow': (_snow, 1.5, 1.9),
       'tree': (_tree, 3.4, 5), 'snowman': (_snowman, 3, 3.5), 'kagami': (_kagami, 2.2, 2.8), 'daruma': (_daruma, 1.8, 1.8), 'rabbit': (_rabbit, 2.5, 2)}
@@ -321,6 +362,8 @@ JOBS = {'wall-wood': wall_wood, 'wall-flower': wall_flower, 'wall-sky': wall_sky
         'fix-window': lambda: onwall('fix-window', _window, 5, 4.4), 'fix-shelf': lambda: onwall('fix-shelf', _wshelf, 3.7, 3), 'fix-door': lambda: sprite('fix-door', _door, 3.1, 4.2)}
 for k, (f, w, h) in FL.items(): JOBS['it-' + k] = lambda k=k, f=f, w=w, h=h: sprite('it-' + k, f, w, h, 130 if w < 2.4 else 100)
 for k, (f, w, h) in WL.items(): JOBS['it-' + k] = lambda k=k, f=f, w=w, h=h: onwall('it-' + k, f, w, h)
+for k, f in TR.items(): JOBS['tr-' + k] = lambda k=k, f=f: sprite('tr-' + k, f, 1.2, 1.1, 130)
+for k in ('green', 'spring', 'autumn', 'snow'): JOBS['view-' + k] = lambda k=k: onwall('view-' + k, lambda: view(k), 2.9, 3.6)
 if __name__ == '__main__':
     a = sys.argv[1:]; part = [x for x in a if '/' in x]; i, n = map(int, part[0].split('/')) if part else (0, 1)
     todo = [k for k in JOBS if 'all' in a or k in a]
