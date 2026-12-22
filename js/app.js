@@ -111,7 +111,8 @@ function knit(){if(!pats().some(([k])=>k===S.pat))S.pat='mery';const p=PAT[S.pat
  (end||n===1?'':hint?`<p class="out">${p.hint?p.hint(n):words(read(p.rows[n-1],n))}</p>`:'<div class="row"><button id="hint">文章のヒントを見る</button></div>')+
  (end||n===1?'':[...new Set(p.rows[n-1])].filter(c=>HOW[c]).map(c=>`<details class="hw"><summary>${sym(c)}<span>${RB[c]}の編み方</span></summary><ol>${HOW[c].map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join(''))+
  `<div class="row"><button id="prev" ${n===1?'disabled':''}>1だん<wbr>もどる</button>${end&&p.two&&!S.done[S.pat]?'':end?`<button class="go" id="fin">${S.done[S.pat]?'もう一度編む':'編めた！'}</button>`:lpEnd?'':`<button class="go" id="nx" style="flex:2">${n===1?'作り目ができた':'このだん、編めた'}</button>`}</div>${lpEnd?`<div class="row"><button class="${full?'':'go'}" id="lp">編めた。${LP[0]}だんめにもどって、もう1回</button></div><div class="row"><button class="${full?'go':''}" id="nx">編めた。さいごのふちに進む</button></div>`:''}<div class="btns t2">${timeBtns('_k',ymd())}</div>`;bindTime(ymd());if(p.big)bigBind(n);
- const go=v=>{S.row[S.pat]=v;hint=false;save();draw();document.querySelectorAll('header .chara').forEach(hop);
+ // はじめから編む時は、10目ずつの目じるしも、はじめに戻す（前に編んだ時の場所を残さない）
+ const go=v=>{S.row[S.pat]=v;hint=false;if(p.big&&v===1)ginSet(1,0);save();draw();document.querySelectorAll('header .chara').forEach(hop);
   // 長い図でも、つぎに見る所（題と案内、または、いまの段）を画面に出す
   const w=V.querySelector('tr.now'),q=w&&w.getBoundingClientRect();if(!w||v===1||p.big||PAT[S.pat].tips?.[LP?v%1000:v])V.querySelector('.big').scrollIntoView();else if(q.top<60||q.bottom>innerHeight-140)w.scrollIntoView({block:'center'})};
  V.querySelectorAll('[data-p] i').forEach(e=>{const v=PAT[e.parentNode.dataset.p];e.append(thumb(v.rows,v.col))});
