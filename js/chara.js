@@ -1,9 +1,10 @@
-// メリとぽちゃまる。1枚の絵を細かい網目で曲げて動かす（呼吸・ゆれ・手ふり・ジャンプ・まばたき）。
+// メリ・ぽちゃまる・ぶどうくん。1枚の絵を細かい網目で曲げて動かす（呼吸・ゆれ・手ふり・ジャンプ・まばたき）。
 // 絵: img/<名前>.webp（ふつう）と <名前>_happy.webp（うれしい）。2枚は顔だけがちがい、体の位置は同じ。
-const NAME={meri:'メリ',pocha:'ぽちゃまる'},END={meri:'めり',pocha:'ぽちゃ'};   // END は語尾。セリフの @ がこれになる
+const NAME={meri:'メリ',pocha:'ぽちゃまる',budou:'ぶどうくん'},END={meri:'めり',pocha:'ぽちゃ',budou:'ぶど'};   // END は語尾。セリフの @ がこれになる
 const RIG={                                    // 位置は絵の左上を0、右下を1とした割合
  meri:{L:[.33,.655],R:[.665,.655],y:[.62,.65,.725,.76],reach:.055,neck:.60,eyes:[.41,.54]},
- pocha:{L:[.36,.735],R:[.64,.735],y:[.668,.70,.785,.83],reach:.07,neck:.57,eyes:[.59,.67]}};
+ pocha:{L:[.36,.735],R:[.64,.735],y:[.668,.70,.785,.83],reach:.07,neck:.57,eyes:[.59,.67]},
+ budou:{L:[.375,.80],R:[.63,.80],y:[.74,.86,.97,1],reach:.10,neck:.45,eyes:[.255,.315],amp:.4}};
 const chara=(who,joy)=>`<canvas class="chara" width="8" height="8" data-who="${who}" data-joy="${joy?1:0}" role="img" aria-label="${NAME[who]}"></canvas>`;
 const still=matchMedia('(prefers-reduced-motion: reduce)'),PIC={},M=new WeakMap();
 for(const w in RIG)PIC[w]=['','_happy'].map(s=>{const i=new Image();i.src=`img/${w}${s}.webp?v=20261222b`;return i});
@@ -39,7 +40,7 @@ const GL=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=512;
 function hop(el){const m=M.get(el);if(m)m.hop=performance.now()}
 function animate(t){
  for(const el of document.querySelectorAll('.chara')){const w=el.dataset.who;if(!ready(w))continue;
-  let m=M.get(el);if(!m){m={s:w==='meri'?0:1.7,hop:el.dataset.joy==='1'?t:-9e9,next:t+1200+Math.random()*2500,joy:el.dataset.joy==='1'?1:0,x:el.getContext('2d')};M.set(el,m);el.addEventListener('click',()=>hop(el))}
+  let m=M.get(el);if(!m){m={s:{meri:0,pocha:1.7,budou:3.1}[w],hop:el.dataset.joy==='1'?t:-9e9,next:t+1200+Math.random()*2500,joy:el.dataset.joy==='1'?1:0,x:el.getContext('2d')};M.set(el,m);el.addEventListener('click',()=>hop(el))}
   const box=el.getBoundingClientRect();if(!box.width||box.bottom<0||box.top>innerHeight)continue;
   const s=Math.min(512,Math.max(16,Math.round(box.width*Math.min(devicePixelRatio||1,2)))),same=el.width===s;if(!same)el.width=el.height=s;
   if(still.matches&&same&&m.drawn&&t-m.hop>2000&&m.joy===(el.dataset.joy==='1'?1:0))continue;
@@ -47,7 +48,7 @@ function animate(t){
   m.joy+=((glad?1:0)-m.joy)*.35;if(Math.abs(m.joy-(glad?1:0))<.02||!mv)m.joy=glad?1:0;
   const live=h<1.2?1-h/1.2:0,J=mv*Math.abs(Math.sin(h/1.2*Math.PI*3))*live,sq=mv*Math.cos(h/1.2*Math.PI*6)*.07*live,b=mv*Math.sin(a*2.1);
   if(t>m.next+150)m.next=t+(Math.random()<.2?220:1800+Math.random()*3200);
-  const f={sway:mv*Math.sin(a*1.05)*.016,head:mv*(Math.sin(a*1.05-.7)*.022+Math.sin(a*2.1)*.004),sx:1-b*.007+sq*.8,sy:1+b*.013-sq,up:J*.075,joy:m.joy,blink:mv&&t>m.next?1:0,wave:mv*(glad?.16+Math.sin(t/95)*.24:b*.05)};
+  const f={sway:mv*Math.sin(a*1.05)*.016,head:mv*(Math.sin(a*1.05-.7)*.022+Math.sin(a*2.1)*.004),sx:1-b*.007+sq*.8,sy:1+b*.013-sq,up:J*.075,joy:m.joy,blink:mv&&t>m.next?1:0,wave:(RIG[w].amp||1)*mv*(glad?.16+Math.sin(t/95)*.24:b*.05)};
   m.x.clearRect(0,0,s,s);
   if(GL&&GL.draw(w,s,f))m.x.drawImage(GL.cv,0,0,s,s,0,0,s,s);
   else{m.x.save();m.x.translate(s*.5,s*(.92-f.up));m.x.rotate(f.sway*1.5);m.x.scale(f.sx,f.sy);m.x.drawImage(PIC[w][glad?1:0],-s*.5,-s*.92,s,s);m.x.restore()}

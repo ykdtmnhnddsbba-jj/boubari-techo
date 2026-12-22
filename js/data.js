@@ -5,12 +5,21 @@ const ITEMS=[
  ['stool','切りかぶのいす','f',0],['yarn3','3つの毛糸玉','s',0],['rug-round','まるいラグ','r',0],['wall-wood','木のかべ','W',0],['floor-wood','木のゆか','F',0],
  ['cushion','ももいろクッション','f',40],['basket','毛糸のかご','f',60],['plant','大きな葉っぱ','f',70],['lamp','きのこランプ','f',90],['table','お茶のテーブル','f',130],['stove','まきストーブ','f',200],['bed','しましまベッド','f',260],
  ['frame','きのこの絵','w',50],['hoop','花のししゅう','w',70],['garland','ポンポンかざり','w',80],['clock','木の時計','w',110],
+ ['meri-wall','メリのかべかざり','w',110],['pocha-wall','ぽちゃまるのかべかざり','w',110],['budou-wall','ぶどうくんのかべかざり','w',110],['duo','3人のクッション','f',220],
+ ['pocha','ぽちゃまるのあみぐるみ','s',90],['budou','ぶどうくんのあみぐるみ','s',90],
  ['cup','あったかココア','s',30],['jar','ボタンのびん','s',40],['books','編み物の本','s',50],['cactus','編みサボテン','s',60],['lantern','森のランタン','s',80],
  ['rug-forest','森のラグ','r',120],['rug-flower','花のラグ','r',150],['wall-flower','花のかべ紙','W',140],['wall-sky','空のかべ紙','W',180],['floor-tile','タイルのゆか','F',140],['floor-moss','しばふのゆか','F',180],
  ['wreath','木の実のリース','w','les1'],['tapestry','編み図のタペストリー','w','les5'],['bear','あみぐるみのくま','f','fin1'],['pouf','みどりのプフ','f','vis10'],['wheel','糸車','f','rows300'],['meri','メリのあみぐるみ','s','fin3'],['trophy','金の編み針','s','rows1000'],
  ['stocking','クリスマスのくつした','w','gift','xmas'],['tree','クリスマスツリー','f',120,'xmas'],['snowman','雪だるま','f',100,'winter'],['snow','スノードーム','s',70,'winter'],['rabbit','雪うさぎ','s',50,'winter'],['kagami','かがみもち','s','gift','newyear'],['daruma','だるま','s',60,'newyear']
 ].map(([id,n,k,c,sea])=>({id,n,k,c,sea}));
-const ITEM=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+/* トロフィー [ID, 名前, 種類, 数える物（stats() の名前）, 単位, [銅, 銀, 金], せつめい]。お店では売らない。絵は img/room/tp-ID-1〜3.webp */
+const TROPHY=[
+ ['rows','だんのトロフィー','s','rows','だん',[100,500,2000],'編んだ段の合計'],['hours','時間のトロフィー','s','hours','時間',[5,30,100],'編んだ時間の合計'],
+ ['days','編んだ日のたて','s','days','日',[10,30,100],'編んだ日の合計'],['read','編み図のたて','s','read','こ',[2,5,9],'クリアしたレッスンとお手本'],
+ ['fin','完成のカップ','f','fin','作品',[1,5,15],'完成させた作品'],['vis','3人のメダル','w','vis','日',[10,30,100],'森に来た日の合計']
+].map(([id,n,k,s,u,g,d])=>({id:'tp-'+id,n,k,s,u,g,d,c:'tp'}));
+const RANK=['','銅','銀','金'];
+const ITEM=Object.fromEntries([...ITEMS,...TROPHY].map(i=>[i.id,i]));
 /* 季節 [名前, はじまり, おわり]（月日）。のがしても、次の年にまた来る。gift の物は、その季節に来たらもらえる */
 const SEASONS={xmas:['クリスマス',1201,1231],winter:['冬',1201,228],newyear:['お正月',1229,115]};
 const inSeason=(k,d)=>{const[,a,b]=SEASONS[k],m=(d.getMonth()+1)*100+d.getDate();return a<=b?m>=a&&m<=b:m>=a||m<=b};
@@ -23,7 +32,7 @@ const ROOMS=[
  {n:'ひみつの部屋',at:700,fix:[['shelf',50,37]],sp:[['r',50,92],['f',18,77],['f',50,75],['f',82,77],['f',18,97],['f',82,97],['w',16,18],['w',16,46],['w',50,14],['w',84,18],['w',84,46],...SH(50,37)]}];
 const FIRST={'0.0':'rug-round','0.2':'stool','0.8':'yarn3'};        // はじめに置いてある物（部屋.場所）
 /* 毛糸のもらい方。row=1だんで、min=この分数ごとに1こ（どちらも1日の上限つき） */
-const PAY={start:60,visit:10,week:40,row:1,rowMax:60,min:10,minMax:12,les:40,pat:40,fin:50,badge:20};
+const PAY={start:60,visit:10,week:40,row:1,rowMax:60,min:10,minMax:12,les:40,pat:40,fin:50,badge:20,tp:[0,30,60,120]};
 /* 実績 [ID, 名前, せつめい, 種類, 目標]。種類は stats() の名前 */
 const BADGES=[
  ['les1','はじめの一歩','レッスンを1つクリア','les',1],['les5','編み図が読める！','レッスンを5つクリア','les',5],

@@ -183,7 +183,7 @@ def _cactus():
     ringstack([(.36 + .1 * i / 5, .07 + i * .11) for i in range(6)], 0, .07, ['#e08a5c', '#e08a5c', '#fff1da']); lathe([(0, 0), (.36, 0), (.45, .6), (0, .6)], mat('#6b4a33'))
     def c(p, r, h): n = int(h / .11); ringstack([(r * math.sqrt(max(.03, 1 - max(0, (i - n + 3) / 3.2) ** 2)), i * .11) for i in range(n)], 0, .075, ['#6fa565', '#7db571'], p); lathe([(0, 0), (r, 0), (r, h * .8), (0, h)], yarn('#5f9456'), p)
     c((0, 0, .6), .3, 1.05); c((.42, 0, .95), .14, .5); c((-.4, 0, .85), .14, .42); [ball(yarn('#e58f94'), (.02 + .1 * math.cos(k * 1.26), .1 * math.sin(k * 1.26), 1.75), .09) for k in range(5)]
-def _meri(): ami((0, 0, 0), .95, '#a5795a', '#f7e8d2', 1); g = np.random.default_rng(2); [tube([Vector((0, .04, 1.18)) + d * .4, Vector((0, .04, 1.18)) + d * .62], .03, yarn('#7d5840'), res=1) for d in (Vector(q).normalized() for q in g.normal(size=(420, 3))) if d.z > -.1 and d.y > -.35 or d.z > .75]; tube([(.42 * math.cos(a), .42 * math.sin(a) - .02, .86) for a in np.linspace(0, 6.28, 30)], .09, yarn('#5a9160'), True)
+def _meri(): relief('meri', 1.98, (0, 0, .02), .45, knit_=2)
 def _snow():
     lathe([(0, 0), (.6, 0), (.62, .12), (.52, .3), (0, .32)], wood('#8a5d3c', '#b98458')); ball(mat('#fdfdf8', None, .9), (0, 0, .5), (.5, .5, .22)); ball(_glass(), (0, 0, .85), .62); ball(mat('#f7e8cc'), (0, 0, .72), (.2, .2, .2)); lathe([(.3, 0), (.24, .2), (.1, .42), (0, .5)], yarn('#cf5a6e'), (0, 0, .78)); ball(yarn('#fff5e4'), (0, 0, 1.3), .07); [ball(mat('#ffffff', None, .8, emit=.3), (.45 * math.cos(k * 2.4) * (k % 5 + 1) / 5, -.2, .75 + (k * .37 % .6)), .022) for k in range(22)]
 # ---- 季節の小物 ----
@@ -249,10 +249,72 @@ def shop_front():
     [box(wood('#7a5033', '#96683f', 'z'), (x, -.3, 4), (.26, .26, 8), bevel=.05) for x in (-4.75, 4.75)]; awning(10.4, -.1, 7.6, 13)
     yarnball((-3.6, -.8, 2.5), .46, '#cf5a6e', tail=False); yarnball((-2.75, -.95, 2.42), .38, '#eec05c', tail=False, seed=4); mushroom((3.9, -.8, 2.05), .75); ringstack([(.5 + .06 * i, 2.1 + i * .11) for i in range(5)], 0, .07, ['#b98350', '#d6a971'], (2.75, -.8, 0)); [yarnball((2.75 + dx, -.8 + dy, 2.65), .28, c, tail=False, seed=i) for i, (dx, dy, c) in enumerate(((-.25, 0, '#8b8fc7'), (.27, 0, '#8fb573'), (0, -.2, '#e58f94')))]
     cam(10, 7.2, 0, 3.7); render('shop-front', 1000, 720, True)
+# ---- 実績のごほうび（銅・銀・金）と、3人のかざり。3人の形は img/ の絵から起こす ----
+METAL = {1: ('#a8623a', '#dd9a68'), 2: ('#8f97a3', '#e6eaf0'), 3: ('#c88a22', '#ffd970')}
+knit_face = {'meri': .72, 'pocha': .9, 'budou': .6}; knit_keep = {'meri': [(.5, .5, .06, .11), (.965, .33, .04, .1), (.965, .66, .04, .1)], 'pocha': [], 'budou': []}      # 編み目にせず、もとの絵を残す所（たて, よこ, 大きさ）
+def relief(who, size, at=(0, 0, 0), deep=.3, metal=None, back=True, knit_=0):
+    """絵をふくらませて立体にする。metal は 1銅 2銀 3金。なければ、もとの色のフェルト。at は、足もとのまん中"""
+    from PIL import Image, ImageFilter
+    n = 440 if knit_ else 230; i = Image.open(os.path.join(HERE, f'../../img/{who}.webp')).convert('RGBA'); i = i.crop(i.getchannel('A').point(lambda v: 255 * (v > 128)).getbbox()); w = round(n * i.width / i.height); i = i.resize((w, n), Image.LANCZOS)
+    p = Image.new('RGBA', (w + 60, n + 60)); p.paste(i, (30, 30)); A = np.asarray(p).astype(float) / 255; a = A[..., 3]; rgb = A[..., :3]; lum = rgb @ [.3, .59, .11]
+    bl = lambda x, r: np.asarray(Image.fromarray((np.clip(x, 0, 1) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(r))) / 255
+    f = n / 230
+    if knit_: a = np.clip((bl(a > .5, knit_) - .4) * 8, 0, 1)                     # 毛先をまとめて、編んだふちにする
+    m = a > .5; d = np.clip(bl(m, 16 * f) * 2 - 1, 0, 1) ** .5 * .7 + np.clip(bl(m, 5 * f) * 2 - 1, 0, 1) ** .5 * .3; H = deep * d + size * .035 * (bl(lum * a, 1.2) - bl(lum * a, 9)) * 4 * a
+    if knit_:      # 細編みの目。1目ごとに、もとの絵の色をまとめる。目・鼻・口は、もとの絵のまま
+        cw, ch = 17.0, 14.0; Y, X = np.mgrid[:m.shape[0], :m.shape[1]].astype(float); rr_ = np.floor(Y / ch); U = X / cw + .5 * (rr_ % 2); uu = np.abs(U % 1 - .5) * 2; vv = Y / ch + uu * .5; cell = (np.floor(vv).astype(int) * 1000 + np.floor(X / cw + .5 * (np.floor(vv) % 2)).astype(int)).ravel()
+        q, inv = np.unique(cell, return_inverse=True); wt = (a > .3).ravel() * 1.0 + 1e-6; av = np.stack([np.bincount(inv, rgb[..., k].ravel() * wt) / np.bincount(inv, wt) for k in range(3)], 1)[inv].reshape(rgb.shape)
+        ft = np.clip((np.abs(np.stack([bl(rgb[..., k], 1.5) for k in range(3)], -1) - np.stack([bl(rgb[..., k], 26) for k in range(3)], -1)).max(-1) - .17) * 9, 0, 1) * (Y < m.shape[0] * knit_face[who]) ; ft = np.clip(bl(ft, 2.5) * 2.2, 0, 1)[..., None]
+        for ky, kx, ry, rx in knit_keep[who]: ft = np.maximum(ft, np.clip(1.6 - ((Y - 30 - ky * n) / (ry * n)) ** 2 - ((X - 30 - kx * w) / (rx * w)) ** 2, 0, 1)[..., None])
+        st = np.sin(math.pi * (vv % 1)) ** .6 * (.5 + .5 * np.sin(math.pi * uu) ** .5); rgb = (av * (.8 + .28 * st[..., None])) * (1 - ft) + rgb * ft; H = deep * d + size * .02 * st * (1 - ft[..., 0]) * np.clip(d * 3, 0, 1)
+    u = size / n; hh, ww = m.shape; ix = -np.ones(m.shape, int); ys, xs = np.nonzero(m); ix[ys, xs] = range(len(ys))
+    V = [(at[0] + (x - ww / 2) * u, at[1] - H[y, x], at[2] + (n + 30 - y) * u) for y, x in zip(ys, xs)]
+    q = m[:-1, :-1] & m[1:, :-1] & m[:-1, 1:] & m[1:, 1:]; F = [(ix[y, x], ix[y + 1, x], ix[y + 1, x + 1], ix[y, x + 1]) for y, x in zip(*np.nonzero(q))]
+    k = bpy.data.materials.new('rl'); k.use_nodes = True; N = k.node_tree.nodes; L = k.node_tree.links; b = N['Principled BSDF']; at_ = N.new('ShaderNodeVertexColor'); at_.layer_name = 'c'; L.new(at_.outputs[0], b.inputs['Base Color'])
+    if metal: c1, c2 = (np.array(lin(c)[:3]) for c in METAL[metal]); t = np.clip((lum - .1) / .7, 0, 1)[..., None]; col = (c1 * .22) * (1 - t) ** 2 + 2 * t * (1 - t) * c1 + t ** 2 * c2; b.inputs['Metallic'].default_value = .55; b.inputs['Roughness'].default_value = .34
+    else: col = np.clip(rgb * [.98, 1.0, 1.09 if who == 'budou' else 1.04], 0, 1) ** 2.2; b.inputs['Roughness'].default_value = .95; b.inputs['Sheen Weight'].default_value = .25
+    me = mesh(V, F, k, True); ca = me.color_attributes.new('c', 'FLOAT_COLOR', 'POINT'); ca.data.foreach_set('color', np.c_[col[ys, xs], np.ones(len(ys))].astype('f4').ravel()); o = obj(me)
+    if back: o.modifiers.new('s', 'SOLIDIFY').thickness = .08
+    return o
+def gold(t, r=.3): return mat(*METAL[t], r, 2.5, metal=.6)
+def base(t, w=.8, h=.42, p=(0, 0, 0)):
+    d = wood('#6d4930', '#8c6443'); lathe([(0, 0), (w, 0), (w, .1), (w * .9, .16), (w * .86, h - .06), (w * .92, h), (0, h)], d, p); box(gold(t), (p[0], p[1] - w * .88, p[2] + h * .55), (w * .8, .05, h * .4), bevel=.02)
+def tp_statue(who, t):
+    base(t); lathe([(0, .42), (.6, .42), (.62, .5), (.5, .56), (0, .58)], gold(t)); relief(who, 1.55, (0, -.1, .56), .42, t)
+    if t == 3: [ball(mat('#fff3b8', None, .4, emit=.7), (x, -.3, z), r) for x, z, r in ((-.72, 1.9, .05), (.75, 1.55, .045), (.62, 2.1, .035))]
+SHIELD = [(0, -1.12), (.42, -.86), (.74, -.5), (.92, -.05), (.95, .45), (.92, .86), (.5, .84), (0, 1.0), (-.5, .84), (-.92, .86), (-.95, .45), (-.92, -.05), (-.74, -.5), (-.42, -.86)]
+def tp_shield(who, t):
+    z = 1.5; S1 = lambda k, y0, y1, m, b: slab([(x * k, z + q * k) for x, q in SHIELD], y0, y1, m, b); S1(1.12, -.1, .12, wood('#6d4930', '#8c6443'), .08); S1(.97, -.2, -.08, gold(t), .07); S1(.83, -.235, -.18, mat({1: '#5c7f63', 2: '#4f7f86', 3: '#a83a50'}[t], None, .85, 3, .2), .02)
+    k = 1.2 if who == 'budou' else 1.5; relief(who, k, (0, -.24, z + .03 - k / 2), .22, t, False); yarnball((0, -.25, z + 1.02), .2, {1: '#d98d62', 2: '#dfe5ee', 3: '#f3c955'}[t], tail=False)
+    box(wood('#6d4930', '#8c6443'), (0, -.1, .1), (1.5, .8, .2), bevel=.06); [box(gold(t), (x, -.3, .28), (.12, .2, .22), bevel=.03) for x in (-.45, .45)]
+def tp_cup(t):
+    base(t, 1.0, .5); g = gold(t); lathe([(0, .5), (.55, .5), (.5, .6), (.17, .75), (.15, 1.05), (.35, 1.25), (.85, 1.6), (1.08, 2.2), (1.12, 2.85), (1.18, 2.92), (1.08, 2.95), (1.0, 2.8), (0, 2.6)], g, n=60)
+    for s in (-1, 1): tube([(s * (1.05 + .5 * math.sin(a)), 0, 2.2 + .5 * math.cos(a)) for a in np.linspace(.1, 3.0, 24)] + [(s * .8, 0, 1.62)], .09, g)
+    for x, y, q, r, c in ((-.5, -.2, 2.95, .42, '#cf5a6e'), (.5, -.2, 2.92, .4, '#4f9a98'), (0, .2, 3.1, .46, '#eec05c')): yarnball((x, y, q), r, c, tail=False, seed=int(r * 100))
+    relief('meri_happy', .95, (-.68, -.72, 1.72), .28, t); relief('pocha_happy', .95, (.66, -.76, 1.72), .28, t); relief('budou_happy', .8, (0, -1.0, 1.62), .3, t)
+def tp_medal(t):
+    c = {1: '#5c7f63', 2: '#4f7f86', 3: '#c9404c'}[t]
+    for s in (-1, 1): box(mat(c, None, .9, 3, .3), (s * .3, .02, 1.05), (.42, .05, 1.3), (0, s * -.32, 0)); box(mat('#fff1da', None, .9, 3, .3), (s * .3, -.02, 1.05), (.12, .05, 1.3), (0, s * -.32, 0))
+    ringd = lambda R, y, m, b=.05: slab([(R * math.cos(a), -.3 + R * math.sin(a)) for a in np.linspace(0, 6.2832, 60, endpoint=False)], y - .1, y, m, b)
+    [ball(gold(t), (1.02 * math.cos(a), -.03, -.3 + 1.02 * math.sin(a)), .13) for a in np.linspace(0, 6.2832, 24, endpoint=False)]; ringd(1.02, 0, gold(t)); ringd(.88, -.07, mat(c, None, .85, 3, .2), .02)
+    relief('meri_happy', .95, (-.4, -.18, -.42), .16, t, False); relief('pocha_happy', .95, (.4, -.18, -.42), .16, t, False); relief('budou_happy', .72, (0, -.26, -1.06), .18, t, False); tube([(-.6, -.02, 1.6), (.6, -.02, 1.6)], .08, wood('#8a5d3c', '#b98458'))
+def felt_wall(who, c, c2):
+    P = [(1.12 * math.cos(a), -.08, 1.12 * math.sin(a)) for a in np.linspace(0, 6.2832, 200, endpoint=False)]; lathe([(0, 0), (1.1, 0)], mat(c, None, .95, 40, .35), r=(math.pi / 2, 0, 0), n=60)
+    for k, q in ((1.12, c2), (1.0, '#fff1da')): tube([((k + .035 * math.cos(a * 34)) * math.cos(a), -.08 - .03 * math.sin(a * 34), (k + .035 * math.cos(a * 34)) * math.sin(a)) for a in np.linspace(0, 6.2832, 600, endpoint=False)], .075, yarn(q), True, res=2)
+    relief(who, 1.62, (0, -.08, -.82), .2, None, False); tube([(-.25, -.05, 1.15), (0, -.02, 1.5), (.25, -.05, 1.15)], .035, yarn(c2)); [yarnball((x, -.15, -1.12 - (x == 0) * .1), .17, q, tail=False, turns=4, groups=4) for x, q in ((-.36, c2), (0, '#fff1da'), (.36, c2))]
+def _pocha(): relief('pocha', 1.98, (0, 0, .02), .45, knit_=3)
+def _budou(): relief('budou', 1.75, (0, 0, .02), .45, knit_=4)
+def _duobed():
+    """3人がすわる、ゆりかご形のクッション"""
+    knit(lambda u, v: ((1.95 * math.cos(-u * 6.2832) * (.8 + .2 * math.sin(v * 3.14)), 1.1 * math.sin(-u * 6.2832) * (.8 + .2 * math.sin(v * 3.14)), .08 + .75 * v), Vector((math.cos(-u * 6.2832), math.sin(-u * 6.2832), .3)).normalized()), 36, 9, .1, yarn('#e9a2a8')); lathe([(0, 0), (1.5, 0), (1.6, .62), (0, .7)], yarn('#fff1da'), (0, 0, 0), (1, .62, 1))
+    relief('meri_happy', 1.6, (-.95, -.05, .5), .42); relief('pocha_happy', 1.6, (.95, -.05, .5), .42); relief('budou_happy', 1.3, (0, -.4, .52), .42)
 FL = {'stool': (_stool, 2.3, 2.2), 'basket': (_basket, 2.3, 2.6), 'cushion': (_cushion, 2.9, 1.9), 'lamp': (_lamp, 2.7, 3.4), 'plant': (_plant, 3.4, 4.2), 'table': (_table, 3.2, 3.3), 'stove': (_stove, 3, 5.4), 'wheel': (_wheel, 3.8, 3.5), 'bed': (_bed, 4.8, 3.1), 'bear': (_bear, 2.1, 2.8), 'pouf': (_pouf, 2.7, 2.3),
-      'cup': (_cup, 2, 1.2), 'jar': (_jar, 1.4, 1.7), 'yarn3': (_yarn3, 2.1, 1.8), 'lantern': (_lantern, 1.3, 1.8), 'books': (_books, 2, 1.8), 'trophy': (_trophy, 2, 2.8), 'cactus': (_cactus, 1.5, 2.3), 'meri': (_meri, 1.7, 2.1), 'snow': (_snow, 1.5, 1.9),
+      'cup': (_cup, 2, 1.2), 'jar': (_jar, 1.4, 1.7), 'yarn3': (_yarn3, 2.1, 1.8), 'lantern': (_lantern, 1.3, 1.8), 'books': (_books, 2, 1.8), 'trophy': (_trophy, 2, 2.8), 'cactus': (_cactus, 1.5, 2.3), 'meri': (_meri, 1.9, 2.2), 'snow': (_snow, 1.5, 1.9),
       'tree': (_tree, 3.4, 5), 'snowman': (_snowman, 3, 3.5), 'kagami': (_kagami, 2.2, 2.8), 'daruma': (_daruma, 1.8, 1.8), 'rabbit': (_rabbit, 2.5, 2)}
+FL.update({'pocha': (_pocha, 2.2, 2.4), 'budou': (_budou, 2.1, 2), 'duo': (_duobed, 4.4, 2.9)})
 WL = {'frame': (_frame, 2.3, 2.6), 'clock': (_clock, 2.5, 3), 'garland': (_garland, 4.6, 2), 'wreath': (_wreath, 2.7, 2.7), 'tapestry': (_tapestry, 2.8, 3.7), 'hoop': (_hoop, 2.4, 2.6), 'stocking': (_stocking, 2.2, 3)}
+WL.update({'meri-wall': (lambda: felt_wall('meri', '#f7e3c0', '#cf5a6e'), 2.7, 3.4), 'budou-wall': (lambda: felt_wall('budou', '#dfeccb', '#8d78b8'), 2.7, 3.4), 'pocha-wall': (lambda: felt_wall('pocha', '#f9d9d3', '#5f9c4c'), 2.7, 3.4)})
+for t in (1, 2, 3): FL.update({f'tp-rows-{t}': (lambda t=t: tp_statue('pocha_happy', t), 2, 2.6), f'tp-hours-{t}': (lambda t=t: tp_statue('meri_happy', t), 2, 2.6), f'tp-days-{t}': (lambda t=t: tp_shield('meri', t), 2.3, 3), f'tp-read-{t}': (lambda t=t: tp_shield('budou', t), 2.3, 3), f'tp-fin-{t}': (lambda t=t: tp_cup(t), 3.4, 3.9)}); WL[f'tp-vis-{t}'] = (lambda t=t: tp_medal(t), 2.6, 3.6)
 JOBS = {'wall-wood': wall_wood, 'wall-flower': wall_flower, 'wall-sky': wall_sky, 'floor-wood': floor_wood, 'floor-tile': floor_tile, 'floor-moss': floor_moss,
         'rug-round': lambda: rug('rug-round', ['#fff1da', '#d9727f', '#fff1da', '#8fb573']), 'rug-flower': lambda: rug('rug-flower', ['#eec05c', '#eec05c', '#e9a2a8', '#e9a2a8', '#d9727f', '#fff1da'], 8), 'rug-forest': lambda: rug('rug-forest', ['#4f8a6a', '#8fb573', '#cfdc9a', '#fff1da', '#5f9fa8']),
         'shop-back': shop_back, 'shop-front': shop_front, 'ic-room': lambda: icon('ic-room', _s_house, 3.5, 3.7, .6), 'ic-log': lambda: icon('ic-log', _s_note, 3, 3), 'ic-shop': lambda: icon('ic-shop', _s_shop, 4.2, 4.6, .6),

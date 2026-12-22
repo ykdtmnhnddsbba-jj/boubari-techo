@@ -9,7 +9,7 @@ const GA=window.TechoGoogle?TechoGoogle.create({site:'boubari',clientId:()=>CLIE
 let cloudMsg=GA?GA.message():'',cState=conf().linked?'need':'off',syncing=false,again=false,syncT=0;
 
 /* ---- 記録の形と、合わせ方 ---- */
-// どちらかにあれば残す: les done（クリア） vis（来た日） own（交換した小物） seen（実績）
+// どちらかにあれば残す: les done（クリア） vis（来た日） own（交換した小物） seen（実績とトロフィー。値はとった日）
 // 場所ごとに新しい方: at row（つづき） log time（日|作品|端末 → 段数・分） pj（作品） slot deco（部屋）
 const ANY=['les','done','vis','own','seen'],NEW=['at','row','log','time','pj','slot','deco'];
 const blank=()=>({v:2,les:{},at:{},pat:'mery',row:{},done:{},u:{},vis:{},own:{},seen:{},log:{},time:{},pj:{},slot:{},deco:{}});
@@ -19,7 +19,7 @@ function stamp(s,old,now=Date.now()){const a=flat(s),b=flat(old);for(const k in 
 function mergeS(L,R){
  const out=blank(),lu=L.u||{},ru=R.u||{},a=flat({...blank(),...L}),b=flat({...blank(),...R});
  for(const s of[R,L])for(const k in s)if(!(k in out))out[k]=s[k];          // 知らない項目（新しい版のもの）は、消さずに残す
- for(const k of ANY)for(const s of[R,L])for(const i in s[k]||{})if(s[k][i])out[k][i]=s[k][i];
+ for(const k of ANY)for(const s of[R,L])for(const i in s[k]||{})if(s[k][i]){const o=out[k][i],n=s[k][i];out[k][i]=typeof o!=='string'?n:typeof n!=='string'?o:o<n?o:n}   // 日づけは、早い方
  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){
   const tl=lu[k]||0,tr=ru[k]||0;let v;
   if(!(k in b))v=a[k];else if(!(k in a))v=b[k];else if(tl!==tr)v=tl>tr?a[k]:b[k];else v=k==='pat'?a[k]:typeof a[k]==='number'&&typeof b[k]==='number'?Math.max(a[k],b[k]):JSON.stringify(a[k])>JSON.stringify(b[k])?a[k]:b[k];

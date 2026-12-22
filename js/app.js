@@ -24,7 +24,7 @@ function glow(w,rows,row,c,wide=1){const nc=rows[0].length,W=nc*44+40,H=rows.len
 // ---- 地図（レッスンの一覧） ----
 let cur=null;                                  // {l:レッスン, p:ページ, st:ページの中の状態}
 function home(){const next=LESSONS.findIndex((_,i)=>!S.les[i]);
- V.innerHTML=(next<0?say('pocha','ぜんぶ読めるようになった@！ ぼく、もう編み図がこわくない@！',1)+say('meri','つぎは「編むモード」で、ほんとうに編んでみる@！',1):next?say('meri','おかえり@！ つぎは「'+LESSONS[next].name+'」に行く@。',1):say('meri','ようこそ、あみ図の森へ@！ わたしはメリ。編み図の読み方を、いっしょに見ていく@。',1)+say('pocha','ぼくは、ぽちゃまる。編み図は1つも読めないんだ@。いっしょにおぼえてほしい@！'))+
+ V.innerHTML=(next<0?say('pocha','ぜんぶ読めるようになった@！ ぼく、もう編み図がこわくない@！',1)+say('meri','つぎは「編むモード」で、ほんとうに編んでみる@！',1):next?say('meri','おかえり@！ つぎは「'+LESSONS[next].name+'」に行く@。',1)+say('budou','ぼくも行く@！'):say('meri','ようこそ、あみ図の森へ@！ わたしはメリ。編み図の読み方を、いっしょに見ていく@。',1)+say('pocha','ぼくは、ぽちゃまる。編み図は1つも読めないんだ@。いっしょにおぼえてほしい@！')+say('budou','ぼくも、はじめて@。ともだちのぽちゃまると、いっしょに来た@！'))+
  `<ol class="map">${LESSONS.map((l,i)=>`<li class="${S.les[i]?'ok':i===next?'next':''}" style="top:${10+i*20}%"><button data-l="${i}"><i class="spot"><img src="img/ui/stop${i%5+1}.webp?v=1" alt="" width="300" height="300"><b>${S.les[i]?'<em>おわった</em>':i+1}</b></i><span>${l.name}<small>${l.sub}</small></span></button></li>`).join('')}</ol>`;
  on('[data-l]',b=>{const i=+b.dataset.l;cur={l:i,p:S.les[i]?0:Math.min(S.at[i]||0,LESSONS[i].pages.length-1),st:null};draw(true)})}
 
@@ -38,7 +38,7 @@ function lesson(){const L=LESSONS[cur.l],N=L.pages.length;
  const bind=()=>{on('#map',()=>{cur=null;draw(true)});on('#back',()=>{cur.p--;cur.st=null;draw(true)});on('#next',()=>{cur.p++;cur.st=null;draw(true)})};
  if(P.read)return readPage(P,st,top,foot,bind);
  if(P.ask)return askPage(P,st,top,foot,bind);
- const talk=say(P.po&&!P.touch&&cur.p===0&&cur.l===0||P.flip?'pocha':'meri',P.flip||cur.l===0&&cur.p===0?P.po:P.me)+say(P.flip||cur.l===0&&cur.p===0?'meri':'pocha',P.flip||cur.l===0&&cur.p===0?P.me:P.po);
+ const yf=P.flip||cur.l===0&&cur.p===0,yo=()=>P.bu?say('budou',P.bu):say('pocha',P.po),talk=yf?yo()+say('meri',P.me):say('meri',P.me)+yo();
  let mid='';
  if(P.pair)mid=`<div class="pair"><figure><div id="f"></div><figcaption>編み地</figcaption></figure><figure>${grid(P.pair,{btn:!!P.touch,rowCls:i=>i===P.band?'now':''})}<figcaption>編み図</figcaption></figure></div><p class="note">${P.note}</p>`;
  else if(P.one)mid=`<div class="pair"><figure><div id="f"></div><figcaption>編み地</figcaption></figure><figure><div class="bigsym">${sym(P.one)}</div><figcaption>${RB[P.one]}の記号</figcaption></figure></div>`;
@@ -63,18 +63,18 @@ function lesson(){const L=LESSONS[cur.l],N=L.pages.length;
    $('#wt').textContent=(k%5===0&&k?'くるっと返して、':'')+`${row+1}だんめは${ws?'左から右へ':'右から左へ'}`;const turn=k%5===4;k++;setTimeout(go,turn?900:380)};go()})}
 function askPage(P,st,top,foot,bind){
  const g=P.cell?`<div class="bigsym">${sym(P.cell)}</div>`:grid(P.grid,{btn:!!P.tap&&!st.ok,cls:(a,c)=>P.mark&&P.mark[0]===a&&P.mark[1]===c?'cur':st.ok&&P.tap&&st.hit&&st.hit[0]===a&&st.hit[1]===c?'ok':''});
- V.innerHTML=top+`<h2>${P.ask}</h2>`+say(st.ok?'pocha':'meri',st.ok?'せいかい@！ '+P.why:st.msg||'まちがえても、だいじょうぶ@。ゆっくり考えて@。',st.ok)+g+(P.opts?`<div class="opts">${P.opts.map((o,i)=>`<button data-o="${i}" ${st.ok?'disabled':''} class="${st.ok&&i===P.ans?'hit':''}">${o}</button>`).join('')}</div>`:'')+foot(st.ok);bind();
+ V.innerHTML=top+`<h2>${P.ask}</h2>`+say(st.ok?P.bu?'budou':'pocha':!st.msg&&P.bu?'budou':'meri',st.ok?(P.bu?'そうだったんだ@！ ':'せいかい@！ ')+P.why:st.msg||P.bu||'まちがえても、だいじょうぶ@。ゆっくり考えて@。',st.ok)+g+(P.opts?`<div class="opts">${P.opts.map((o,i)=>`<button data-o="${i}" ${st.ok?'disabled':''} class="${st.ok&&i===P.ans?'hit':''}">${o}</button>`).join('')}</div>`:'')+foot(st.ok);bind();
  const judge=(ok,hit)=>{if(ok){st.ok=true;st.hit=hit}else{st.miss++;st.msg='おしい@！ '+P.why+' もう一回やってみて@。'}draw()};
  on('[data-o]',b=>judge(+b.dataset.o===P.ans));on('.ch button',b=>{const d=b.parentNode.dataset;judge(P.tap(+d.r,+d.c),[+d.r,+d.c])})}
 function readPage(P,st,top,foot,bind){const[n,row]=P.read,ws=isWS(n),seq=read(row,n),len=row.length,ord=c=>ws?len-1-c:c,fin=st.i>=len;
- V.innerHTML=top+`<h2>${n}だんめを読もう</h2>`+say(fin?'pocha':'meri',st.msg||'どっちのはしから編む@？ 編みはじめのマスをタップして@。',fin)+
+ V.innerHTML=top+`<h2>${n}だんめを読もう</h2>`+say(fin?P.bu?'budou':'pocha':!st.msg&&P.bu?'budou':'meri',st.msg||P.bu||'どっちのはしから編む@？ 編みはじめのマスをタップして@。',fin)+
  grid([row],{first:n,btn:st.i<0,nums:false,cls:(_,c)=>ord(c)===st.i?'cur':ord(c)<st.i?'ok':''}).replace('class="ch"','class="ch big"')+
  `<p class="out">${fin?'文章にすると：'+words(seq):st.i>0?seq.slice(0,st.i).map(c=>JP[c]).join('・'):'編んだ目が、ここにならぶよ'}</p>`+
  (fin?'':`<div class="row"><button data-k="k" ${st.i<0?'disabled':''}>${RB.k}</button><button data-k="p" ${st.i<0?'disabled':''}>${RB.p}</button></div>`)+foot(fin);bind();
  on('.ch button',b=>{const o=ord(+b.parentNode.dataset.c);if(o===0){st.i=0;st.msg=`そのとおり@！ ${n}だんめは${ws?'裏':'表'}のだんなの@。1目ずつ、どう編む@？`}else{st.miss++;st.msg=`${n}は${ws?'偶数だから裏のだん。左はし':'奇数だから表のだん。右はし'}からはじめる@。`}draw()});
  on('[data-k]',b=>{if(b.dataset.k===seq[st.i]){st.i++;st.msg=st.i<len?'うん、いいかんじ@。つぎの目は@？':st.miss?'さいごまで読めた@！':'まよわず読めた@！ すごい@！'}else{st.miss++;const c=JP[flip(seq[st.i])];st.msg=ws?`記号は${c}だけど、裏のだんは逆に編む@。だから${JP[seq[st.i]]}なの@。`:`表のだんは、記号のとおりに編む@。記号は${JP[seq[st.i]]}なの@。`}draw()})}
 function finish(L){S.les[cur.l]=true;S.at[cur.l]=0;save();checkBadges();const last=cur.l===LESSONS.length-1;
- V.innerHTML=`<h2>「${L.name}」クリア！</h2>`+say('pocha','やった@！ 道が1本のびた@！',1)+say('meri',last?'もう、裏のだんもこわくない@。つぎは、ほんとうに編んでみる@！':'すごい@！ このちょうし@。つかれたら、また明日でもいい@。',1)+`<div class="row"><button id="map">地図へ</button><button class="go" id="nx">${last?'編むモードへ':'つぎへ進む'}</button></div>`;
+ V.innerHTML=`<h2>「${L.name}」クリア！</h2>`+say(cur.l%2?'budou':'pocha',cur.l%2?'ぼくも読めた@！ いっしょだと、たのしい@！':'やった@！ 道が1本のびた@！',1)+say('meri',last?'もう、裏のだんもこわくない@。つぎは、ほんとうに編んでみる@！':'すごい@！ このちょうし@。つかれたら、また明日でもいい@。',1)+`<div class="row"><button id="map">地図へ</button><button class="go" id="nx">${last?'編むモードへ':'つぎへ進む'}</button></div>`;
  on('#map',()=>{cur=null;draw(true)});on('#nx',()=>{if(last){cur=null;location.hash='knit'}else{cur={l:cur.l+1,p:0,st:null};draw(true)}})}
 
 // ---- 編むモード ----
@@ -90,14 +90,14 @@ function knit(){const p=PAT[S.pat],n=S.row[S.pat]||1,N=p.rows.length,ws=isWS(n),
  on('[data-p]',b=>{S.pat=b.dataset.p;hint=false;save();draw()});on('#hint',()=>{hint=true;draw()});on('#prev',()=>{addRows('_k',-1);go(n-1)});on('#nx',()=>{addRows('_k',1);go(n+1);checkBadges()});
  on('#fin',()=>{if(S.done[S.pat])return go(1);S.done[S.pat]=true;save();quilt();go(n);checkBadges()})}
 function quilt(){document.getElementById('quilt').replaceChildren(...Object.entries(PAT).map(([k,v])=>{const l=document.createElement('li');l.innerHTML='<b>'+wb(v.name)+'</b>';l.prepend(S.done[k]?fabric(v.rows,v.col):document.createElement('span'));return l}))}
-const page=()=>{const h=location.hash.slice(1);return['lesson','knit','log','shop','badge'].includes(h)?h:'room'};
+const page=()=>{const h=location.hash.slice(1);return['lesson','knit','log','memo','works','shop','badge'].includes(h)?h:'room'};
 function draw(top){const p=page(),B=document.body;B.dataset.p=p;B.classList.toggle('in-les',p==='lesson'&&!!cur);
- for(const a of document.querySelectorAll('nav a')){const t=a.hash.slice(1);(t===p||a.closest('#menu')&&(t==='lesson'&&p==='knit'||t==='log'&&p==='badge'))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+ for(const a of document.querySelectorAll('nav a')){const t=a.hash.slice(1);(t===p||a.closest('#menu')&&(t==='lesson'&&p==='knit'||t==='log'&&['memo','works','badge'].includes(p)))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
  if(p==='room')V.innerHTML='';else room.innerHTML='';
- ({room:roomPage,lesson:cur?lesson:home,knit,log:logPage,shop:shopPage,badge:badgePage})[p]();
+ ({room:roomPage,lesson:cur?lesson:home,knit,log:logPage,memo:memoPage,works:worksPage,shop:shopPage,badge:badgePage})[p]();
  if(top===true){if(p==='lesson'&&cur)document.querySelector('#signs').scrollIntoView({block:'start'});else scrollTo(0,0)}}
 // 森にただよう光のつぶ
 document.querySelector('.motes').innerHTML=rep(14,i=>`<i style="left:${(i*37+9)%100}%;top:${20+i*23%62}%;--d:${7+i%5*1.7}s;--w:${-i*1.3}s;--s:${3+i%4*1.5}px"></i>`).join('');
-document.getElementById('duo').innerHTML=chara('meri')+chara('pocha');
+document.getElementById('duo').innerHTML=chara('meri')+chara('pocha')+chara('budou');
 document.querySelector('#stall .who').innerHTML=chara('meri');
 addEventListener('hashchange',()=>{edit=edit&&page()==='room';draw(true)});quilt();draw();cloudStart();bonus();
