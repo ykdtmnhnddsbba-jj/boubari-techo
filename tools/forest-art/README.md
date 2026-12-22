@@ -10,6 +10,7 @@
 | `scenes.py` | 背景。`hero-back`＝見出しの森、`hero-front`＝その手前の草花、`woods`＝ページのうしろ、`trail`＝レッスンの地図 |
 | `ui.py` | 看板 `sign`、紙のふち `frame`、かざり `sprig`、ボタン `btn-*`、吹き出し `bub-*`・`tail-*`、地図の小物 `stops`、`peg`・`beads`・`medals` |
 | `room.py` | ぽちゃまるの部屋。壁 `wall-*`、床 `floor-*`、ラグ `rug-*`、窓・たな・とびら `fix-*`、小物 `it-*`、お店 `shop-*`、メニューの絵 `ic-*` |
+| `more.py` | お店の品ぞろえその2。めがね・せなか・手に持つ物、模様のラグ・かべ紙・ゆか、お正月の物。`python3 more.py 名前…` |
 | `trophy.py` | 1つずつ形のちがうトロフィー `tp-名前-1`（`room.py` の道具を使う） |
 | `trophy5.py` | 5章のトロフィー2つ（`trophy.py` の道具を使い、`img/room/` まで書き出す） |
 | `hall.py` | トロフィーを飾る部屋の絵 `hall-名前`。物を置く場所の数字も `hall-名前.json` に出る |
@@ -34,7 +35,7 @@ python3 post.py                       # 名前をつけると、その絵だけ
 ## 身につける小物（きせかえ）を足す
 1. `room.py` の `WR` に形を1行足す。正面から見た形にする（編み地は `knitted()`、りぼんのふちは `soft()`）
 2. `ART_T=2 python3 room.py wr-名前` で描き、`python3 post.py wear` で、茶色のふちどりをつけて `img/wear/名前.webp` に出す
-3. `js/data.js` の `ITEMS` に1行（種類 H=あたま N=くび G=手 B=むね）、`js/chara.js` の `PLACE` に [よこずれ, たてずれ, はば, かたむき] を足す
+3. `js/data.js` の `ITEMS` に1行（種類 H=あたま E=めがね N=くび G=手・手に持つ物 B=むね C=せなか）、`js/chara.js` の `PLACE` に [よこずれ, たてずれ, はば, かたむき] を足す（手に持つ物は5つ目に `'hold'`。ぶどうくんだけ場所を変えるときは `PLACE_W`）
 
 ## 1つずつ形のちがうトロフィーを足す
 `trophy.py` に形を作り、`TQ` に `'名前': (形, よこ, たて)` を足す。`python3 trophy.py 名前`、`python3 post.py room`、`js/data.js` の `TROPHY` に1行（最後の文字は `CASE` の印）。メリとぽちゃまるは、いつも `relief()` で `img/` の絵から起こす。
