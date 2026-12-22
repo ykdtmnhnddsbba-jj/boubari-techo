@@ -304,7 +304,7 @@ def tp_first():
     for x in (-.62, .62): tube([(x, 0, .4), (x, 0, 1.25)], .055, g); ball(g, (x, 0, 1.27), .1)
     needle2((-1.0, 0, 1.36), (1.02, 0, 1.36), '#cf5a6e', r=.07); y = yarn('#e58f94')
     K = np.array([(-.98, -.62, .5), (-.6, -.6, .5), (-.32, -.3, .52), (-.12, -.12, .66), (-.24, -.12, .95), (-.24, -.1, 1.3), (-.1, 0, 1.52), (.1, .02, 1.52), (.24, -.1, 1.3), (.24, -.16, .95), (.12, -.2, .66), (.34, -.36, .52), (.7, -.4, .5)]); u = np.linspace(0, len(K) - 1, 120)
-    sm = lambda v: np.convolve(np.pad(np.interp(u, range(len(K)), v), 7, 'edge'), np.ones(15) / 15, 'valid'); tube([tuple(q) for q in np.stack([sm(K[:, i]) for i in range(3)], 1)], .11, y)
+    sm = lambda v: np.convolve(np.pad(np.interp(u, range(len(K)), v), 7, 'edge'), np.ones(15) / 15, 'valid'); cord([tuple(q) for q in np.stack([sm(K[:, i]) for i in range(3)], 1)], .125, ['#e58f94', '#f4b3b2'], 3.2)
     [ball(mat('#fff3b8', None, .4, emit=.8), (x, -.25, z), r) for x, z, r in ((-.45, 1.75, .06), (.42, 1.8, .05), (0, 1.98, .045))]
 def tp_sign():
     turf(); w = wood('#8a5d3c', '#b98458', 'z'); tube([(0, .05, .3), (.03, .05, 2.5)], .12, w); ball(yarn('#cf5a6e'), (.03, .05, 2.58), .19)
