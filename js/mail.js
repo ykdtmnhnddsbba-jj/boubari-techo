@@ -4,7 +4,9 @@
    どちらも、どちらかの端末にあれば残す（cloud.js の ANY）。2台で同じ日の手紙ができたら、早く書かれた方が残るので、ふえない
    ・何日も来なかったときは、ためずに1通にまとめる。まえの手紙からあとの記録も、その1通に入る */
 const MW={p:'pocha',b:'budou'},mAdd=(d,n)=>{const q=unymd(d);q.setDate(q.getDate()+n);return ymd(q)},mGap=(a,b)=>Math.round((unymd(b)-unymd(a))/864e5),mHash=t=>[...t].reduce((a,c)=>(a*33+c.charCodeAt(0))%99991,7),mDay=d=>'日月火水木金土'[unymd(d).getDay()]+'曜日';
-const mRead=id=>{const v=S.mail[id];try{const m=JSON.parse(v.slice(v.indexOf('|')+1));return MW[m.w]&&Array.isArray(m.p)?{id,d:id.slice(1),...m}:null}catch(e){return null}};
+const mRead=id=>{const v=S.mail[id];try{const m=JSON.parse(v.slice(v.indexOf('|')+1));if(!MW[m.w]||!Array.isArray(m.p))return null;return{id,d:id.slice(1),...m,...mShow(m,id)}}catch(e){return null}};
+// 読む時の形。追伸は、いちばん後ろにつないで、いっしょに直す
+const mShow=(m,id)=>{const L=mGaya([...m.p,...(m.s?[m.s]:[])].map(t=>mTail(String(t),m.w)),m.w,id);return m.s?{p:L.slice(0,-1),s:L[L.length-1]}:{p:L}};
 const mAll=()=>Object.keys(S.mail).map(mRead).filter(Boolean).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id<b.id?-1:1);
 const mailNew=()=>mAll().filter(m=>!S.mopen[m.id]);
 
@@ -18,8 +20,24 @@ const mAmt=(r,m)=>[r?r+'だん':'',m?hm(m):''].filter(Boolean).join('と、');
 const mWhat=f=>mAmt(f.r,f.m)||(f.les.length?'レッスン「'+LESSONS[f.les[f.les.length-1]].name+'」':f.pat.length?'「'+PAT[f.pat[0]].name+'」':'「'+f.fin[0]+'」');
 
 /* ---- 手紙を書く ---- */
-// 語尾。「〜してね」「〜って」などのあとにはつけない。つづく文では、うしろの文から1つおきにつける
-function mEnd(t,w){const L=t.replace(/(て|で|ように|ね|から|と)@/g,'$1').split(/(?<=[。！？](?!」))/);let on=true;for(let i=L.length-1;i>=0;i--)if(L[i].includes('@')){if(!on)L[i]=L[i].replaceAll('@','');on=!on}return L.join('').replaceAll('@',END[MW[w]])}
+// 語尾。文のおわりには、かならずつける（「」の中は、人のことばや名前なので、さわらない）。「ね」「よ」などは、語尾の前に出す。
+// 手紙を読む時（mRead）にも通すので、前にとどいた手紙も、記録を書きかえずに、新しい形で出る。何度通しても同じ
+function mTail(t,w){const E=END[MW[w]];let o='',q=0,b='';
+ const put=()=>{const m=b.match(/^([\s\S]*?)([ー…]*[。！？]*\s*)$/);let x=m[1],z=m[2];x=x.replace(new RegExp(E+'(よね|ね|よ|の|ぞ)$'),'$1'+E);
+  // 「やったー！」のように、のばす音は、語尾の前に残す
+  if(x&&!x.endsWith(E)){const l=z.match(/^ー*/)[0];x+=l+E;z=z.slice(l.length)}o+=x+z;b=''};
+ for(let i=0;i<t.length;i++){const c=t[i];if(c==='\n'&&!q){if(b)put();o+=c;continue}b+=c;if(c==='「')q++;else if(c==='」')q=Math.max(0,q-1);else if(!q&&/[。！？]/.test(c)&&!/[。！？]/.test(t[i+1]||''))put()}
+ if(b.trim())put();return o}
+// 文のおわりの「。」を、文の中身に合わせて、絵文字や「！」「♪」にかえる。手紙を読む時にだけ通す（記録には「。」のまま残す）。同じ手紙は、いつ見ても同じになる。
+// 絵文字は、古いAndroidにもある物（Unicode 9 まで）だけ。1通に6つまで、同じ絵文字は1回だけ。さびしい文や、体を心配する文は、にぎやかにしない
+const MEMO=[['おめでとう|完成|お祝い','🎉'],['さびし','😢'],['ごめん','💦'],['トロフィー','🏆'],['クリスマス|ツリー','🎄'],['ココア|お茶','🍵'],['クッキー|おやつ|おかし','🍪'],['ねむ|おやすみ|ふとん','💤'],['お手紙|ポスト|ふうとう|切手','💌'],['オーロラ|星','⭐'],['月さま|夜','🌙'],['寒|雪|こたつ','⛄'],['桜|さくら|春','🌸'],['花','🌼'],['雨|かさ','☔'],['ひまわり|夏|暑','🌻'],['落ち葉|秋|もみじ','🍁'],['葉っぱ|芽|森','🌿'],['本を|ノート|レッスン|編み図','📖'],['海|魚','🐟'],['鳥','🐤'],['ペンギン','🐧'],['ぶどう(?!くん)','🍇'],['すごい|えらい|すてき|かっこいい','✨'],['ありがとう|うれし|大すき|だいすき|だいじ','💕'],['歌|曲|音','🎵'],['にこにこ|にっこり|わら','😊'],['楽しみ|わくわく|おもしろ|あそ','😆'],['またぽちゃ|またぶど|待って|会お','👋'],['おうえん|がんば|力|だんも','💪'],['毛糸|リボン|マフラー','🎀'],['なやん|まよ|わからな|まちがえ|しっぱい','😅']].map(([k,e])=>[new RegExp(k),e]);
+const mGaya=(L,w,id)=>{const used=new Set();let ex=0,near=0,n=0;return L.map(t=>{let q=0,b='',o='';for(let i=0;i<t.length;i++){const c=t[i];b+=c;if(c==='「')q++;else if(c==='」')q=Math.max(0,q-1);if(q||!/[。！？]/.test(c)||/[。！？]/.test(t[i+1]||''))continue;
+  n++;const one=c==='。'&&!/[。！？]$/.test(b.slice(0,-1)),low=/さびし|ごめん|心配|いた[いく]|つかれ|むり|かぜ|体|休|気をつけ|だいじょうぶ/.test(b),e=n-near>1&&used.size<6&&(one||c==='！'&&/おめでとう|完成|クリスマス/.test(b))&&MEMO.find(([k,e])=>k.test(b)&&!used.has(e)&&(!low||/[😢💦🍵💤💕🌿💪]/u.test(e)));
+  if(e){used.add(e[1]);near=n;o+=(one?b.slice(0,-1):b)+e[1];ex=0}
+  else if(one&&!low){const h=mHash(id+b)%10,m=w==='p'?h<4&&ex<2?'！':h<7?'♪':'。':h<3&&ex<1?'！':h<6?'♪':'。';ex=m==='！'?ex+1:0;o+=b.slice(0,-1)+m}
+  else{ex=c==='！'?ex+1:0;o+=b}
+  if(o.slice(-1)!=='。'&&/\S/.test(t[i+1]||''))o+=' ';b=''}return o+b})};
+const mEnd=(t,w)=>mTail(t.replaceAll('@',END[MW[w]]),w);
 function mWriter(w,old){const mine=old.filter(m=>m.w===w).reverse(),u={};
  // 同じ文の集まりからは、前に使った文の、つぎの文を使う
  // 文がまだない話（あとから足した季節や章など）は null。その話はしないで、手紙はとどける
@@ -95,17 +113,20 @@ mailD.addEventListener('close',()=>{mBox.innerHTML='';mailMark();checkBadges();s
 const mDate=(d,y)=>{const q=unymd(d);return(y?q.getFullYear()+'年':'')+(q.getMonth()+1)+'月'+q.getDate()+'日'},mImg=(n,c='')=>`<img class="${c}" src="img/mail/${n}.webp?v=1" alt="">`,mSeal=m=>'seal-'+m.w+(m.k==='w'?'g':''),mStamp=m=>`stamp-${m.w}${m.k==='w'||m.k==='h'||m.x?1:0}`;
 const mView=(c,h)=>{mBox.className=c;mBox.innerHTML=h;mailD.scrollTop=0;mBox.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;if(k==='x')mailD.close();else if(k==='list')mailList();else{const m=mRead(k);if(m)S.mopen[k]?mailPaper(m):mailEnv(m)}})};
 function mailList(){const L=mAll().reverse(),N=L.filter(m=>!S.mopen[m.id]).length;let mo='';
- mView('m-list',`<h2>手紙ばこ</h2><p class="m-lead">${N?`あたらしい手紙が${N}通とどいているよ`:L.length?'とどいた手紙は、いつでも読みかえせるよ':'まだ、手紙はないよ'}</p><ul>${L.map(m=>{const t=m.d.slice(0,7),h=t!==mo?`<li class="mo">${+t.slice(0,4)}年${+t.slice(5)}月</li>`:'';mo=t;const nw=!S.mopen[m.id];return h+`<li><button class="${m.w}${nw?' new':''}" data-m="${m.id}">${mImg(mStamp(m),'st')}<span><small>${mDate(m.d)}（${mDay(m.d)[0]}）</small><b>${NAME[MW[m.w]]}より</b><em>${m.k==='w'?'1週間のお手紙':m.k==='h'?'ようこそのお手紙':nw?'まだ、あけていないよ':esc(m.p[0]).slice(0,24)+'…'}</em></span>${nw?mImg(mSeal(m),'se'):''}</button></li>`}).join('')}</ul><div class="row m-b"><button data-m="x">とじる</button></div>`)}
+ mView('m-list',`<h2>手紙ばこ</h2><p class="m-lead">${N?`あたらしい手紙が${N}通とどいているよ`:L.length?'とどいた手紙は、いつでも読みかえせるよ':'まだ、手紙はないよ'}</p><ul>${L.map(m=>{const t=m.d.slice(0,7),h=t!==mo?`<li class="mo">${+t.slice(0,4)}年${+t.slice(5)}月</li>`:'';mo=t;const nw=!S.mopen[m.id];return h+`<li><button class="${m.w}${nw?' new':''}" data-m="${m.id}">${mImg(mStamp(m),'st')}<span><small>${mDate(m.d)}（${mDay(m.d)[0]}）</small><b>${NAME[MW[m.w]]}より</b><em>${m.k==='w'?'1週間のお手紙':m.k==='h'?'ようこそのお手紙':nw?'まだ、あけていないよ':esc([...m.p[0]].slice(0,24).join(''))+'…'}</em></span>${nw?mImg(mSeal(m),'se'):''}</button></li>`}).join('')}</ul><div class="row m-b"><button data-m="x">とじる</button></div>`)}
 let mBusy=0;
 // 手紙の字は、ふうとうか手紙を開いた時に、書いた人の分だけ読む（最初の表示を軽くするため）。とどくまでは、いつもの丸い字で読める。読めなかったら、つぎに開いた時にもう一度
-const mFonts={},mFont=m=>{const[q,f]=m.w==='p'?['Klee+One:wght@600','600 18px "Klee One"']:['Zen+Kurenaido','400 19px "Zen Kurenaido"'];if(mFonts[m.w])return;const l=mFonts[m.w]=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${q}&display=swap`;
- l.onload=()=>document.fonts.load(f,mDate(m.d,1)+mDay(m.d)+NAME[MW[m.w]]+'より（）追伸'+m.t+m.p.join('')+(m.s||'')).catch(()=>{});l.onerror=()=>{l.remove();delete mFonts[m.w]};document.head.append(l)};
+const mFonts={},mFont=m=>{const[q,f]=m.w==='p'?['Yusei+Magic','400 18px "Yusei Magic"']:['Hachi+Maru+Pop','400 17px "Hachi Maru Pop"'];if(mFonts[m.w])return;const l=mFonts[m.w]=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${q}&display=swap`;
+ l.onload=()=>document.fonts.load(f,mDate(m.d,1)+mDay(m.d)+NAME[MW[m.w]]+'より（）追伸'+m.t+m.p.join('')+(m.s||'')).then(mRule).catch(()=>{});l.onerror=()=>{l.remove();delete mFonts[m.w]};document.head.append(l)};
+// けい線を、字のすぐ下に合わせる。字の高さは、フォントでちがうので、1行めの字の下を、はかって決める
+function mRule(){const t=mBox.querySelector('.m-t'),f=t&&t.querySelector('p');if(!f)return;const i=document.createElement('i');i.style.cssText='display:inline-block;width:0;height:0';f.prepend(i);const y=i.offsetTop+i.offsetHeight;i.remove();t.style.setProperty('--base',y+'px')}
+document.fonts.addEventListener('loadingdone',mRule);addEventListener('resize',mRule);
 function mailEnv(m){mFont(m);mView('m-env '+m.w,`<p class="m-lead">${m.k==='w'?'1週間の、とくべつなお手紙':'お手紙がとどいたよ'}</p><button class="env" aria-label="${NAME[MW[m.w]]}からの手紙を開ける">${mImg('env-in-'+m.w,'e-in')}<i class="e-let"></i>${mImg('env-front-'+m.w,'e-fr')}<i class="e-fl">${mImg('env-flap-'+m.w)}${mImg('env-flapin-'+m.w)}</i>${mImg(mSeal(m),'e-se')}</button><p class="m-from">${mDate(m.d)}　${NAME[MW[m.w]]}より</p><p class="m-tap">ふうとうをおして、あけてね</p><div class="row m-b"><button data-m="x">あとで読む</button></div>`);
  const env=mBox.querySelector('.env');env.classList.add('wait');Promise.race([Promise.all(mLoad(m)),new Promise(f=>setTimeout(f,6000))]).then(()=>env.classList.remove('wait'));
  env.onclick=e=>{if(mBusy||env.classList.contains('wait'))return;mBusy=1;S.mopen[m.id]=ymd();save();mailMark();const b=e.currentTarget;mBox.classList.add('go');setTimeout(()=>{mBusy=0;if(mailD.open&&b.isConnected)mailPaper(m,true)},still.matches?0:1900)}}
-function mailPaper(m,fresh){mFont(m);const nx=mailNew()[0],w=MW[m.w],q=unymd(m.d);
+function mailPaper(m,fresh){mFont(m);const X='\\p{Extended_Pictographic}',nb=t=>esc(t).replace(new RegExp(END[MW[m.w]]+`(?:[ー…。！？♪]|${X})+`,'gu'),'<span>$&</span>').replace(new RegExp(X,'gu'),'<i>$&</i>'),nx=mailNew()[0],w=MW[m.w],q=unymd(m.d);
  mView('m-pap '+m.w+(fresh?' in':''),`<article class="${m.k==='w'?'wk':''}">${mImg('orn-'+m.w,'orn')}<div class="m-st">${mImg(mStamp(m))}<svg viewBox="0 0 120 60" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="30" cy="30" r="26"/><circle cx="30" cy="30" r="20" stroke-width="1"/><path d="M58 18q8-6 15 0t15 0 15 0 15 0M60 30q8-6 15 0t15 0 15 0 13 0M58 42q8-6 15 0t15 0 15 0 15 0"/></g><text x="30" y="27" text-anchor="middle">あみ図</text><text x="30" y="40" text-anchor="middle">${q.getMonth()+1}.${q.getDate()}</text></svg></div>
- <p class="m-d">${mDate(m.d,1)}（${mDay(m.d)[0]}）</p><h2>${esc(m.t)}</h2><div class="m-t">${m.p.map(t=>`<p>${esc(t).replaceAll('\n','<br>')}</p>`).join('')}${m.s?`<p class="m-ps"><b>追伸</b>${esc(m.s)}</p>`:''}</div><div class="m-sg">${mImg('sea-'+m.c,'sea')}<p>${NAME[w]}より</p>${chara(w,fresh)}</div></article><div class="row m-b"><button data-m="list">手紙ばこ</button>${nx?`<button class="go" data-m="${nx.id}">もう1通あける</button>`:'<button class="go" data-m="x">とじる</button>'}</div>`)}
+ <p class="m-d">${mDate(m.d,1)}（${mDay(m.d)[0]}）</p><h2>${esc(m.t)}</h2><div class="m-t">${m.p.map(t=>`<p>${nb(t).replaceAll('\n','<br>')}</p>`).join('')}${m.s?`<p class="m-ps"><b>追伸</b>${nb(m.s)}</p>`:''}</div><div class="m-sg">${mImg('sea-'+m.c,'sea')}<p>${NAME[w]}より</p>${chara(w,fresh)}</div></article><div class="row m-b"><button data-m="list">手紙ばこ</button>${nx?`<button class="go" data-m="${nx.id}">もう1通あける</button>`:'<button class="go" data-m="x">とじる</button>'}</div>`);mRule()}
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)mailCheck()});setInterval(()=>{if(!document.hidden&&!S.mail['d'+ymd()])mailCheck()},60000);
 // 見本モード（dev.html）では、前にとどいた手紙も作っておく。きょうの分だけ、まだ開けていない
