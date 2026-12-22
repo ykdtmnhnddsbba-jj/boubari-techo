@@ -4,7 +4,7 @@
    どちらも、どちらかの端末にあれば残す（cloud.js の ANY）。2台で同じ日の手紙ができたら、早く書かれた方が残るので、ふえない
    ・何日も来なかったときは、ためずに1通にまとめる。まえの手紙からあとの記録も、その1通に入る */
 const MW={p:'pocha',b:'budou'},mAdd=(d,n)=>{const q=unymd(d);q.setDate(q.getDate()+n);return ymd(q)},mGap=(a,b)=>Math.round((unymd(b)-unymd(a))/864e5),mHash=t=>[...t].reduce((a,c)=>(a*33+c.charCodeAt(0))%99991,7),mDay=d=>'日月火水木金土'[unymd(d).getDay()]+'曜日';
-const mRead=id=>{const v=S.mail[id];try{return{id,d:id.slice(1),...JSON.parse(v.slice(v.indexOf('|')+1))}}catch(e){return null}};
+const mRead=id=>{const v=S.mail[id];try{const m=JSON.parse(v.slice(v.indexOf('|')+1));return MW[m.w]&&Array.isArray(m.p)?{id,d:id.slice(1),...m}:null}catch(e){return null}};
 const mAll=()=>Object.keys(S.mail).map(mRead).filter(Boolean).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id<b.id?-1:1);
 const mailNew=()=>mAll().filter(m=>!S.mopen[m.id]);
 
@@ -12,7 +12,7 @@ const mailNew=()=>mAll().filter(m=>!S.mopen[m.id]);
 // 章を、ぜんぶ読んだか。T があれば、その日より前に読みおわったか
 const mPast=(v,T)=>!!v&&(typeof v!=='string'||v<T),mChap=(c,T='9')=>rep(c[3]-c[2],j=>mPast(S.les[c[2]+j],T)).every(Boolean);
 function mFacts(d,st){const les=Object.keys(S.les).filter(i=>S.les[i]===d||S.les[i]===true&&S.at[i]===0&&S.u['at.'+i]&&ymd(new Date(S.u['at.'+i]))===d).map(Number).filter(i=>LESSONS[i]).sort((a,b)=>a-b),P=Object.values(S.pj);
- return{r:st.day[d]||0,m:st.min[d]||0,les,pat:Object.keys(S.done).filter(k=>S.done[k]===d&&PAT[k]),chap:CHAP.reduce((a,c,i)=>MAIL.chap[i]&&les.some(l=>l>=c[2]&&l<c[3])&&mChap(c)?i:a,-1),draw:(m=>!!m&&ymd(new Date(m.t))===d)(okMine(S.mine)),fin:P.filter(p=>p.d===d).map(p=>p.n),neu:P.filter(p=>!p.x&&!p.d&&p.a&&ymd(new Date(p.a))===d).map(p=>p.n),tro:TROPHY.filter(t=>[1,2,3].some(r=>S.seen[t.id+'.'+r]===d)).map(t=>t.n)}}
+ return{r:st.day[d]||0,m:st.min[d]||0,les,pat:Object.keys(S.done).filter(k=>S.done[k]===d&&PAT[k]),chap:CHAP.reduce((a,c,i)=>!c[4]&&les.some(l=>l>=c[2]&&l<c[3])&&mChap(c)?i:a,-1),draw:(m=>!!m&&ymd(new Date(m.t))===d)(okMine(S.mine)),fin:P.filter(p=>p.d===d).map(p=>p.n),neu:P.filter(p=>!p.x&&!p.d&&p.a&&ymd(new Date(p.a))===d).map(p=>p.n),tro:TROPHY.filter(t=>[1,2,3].some(r=>S.seen[t.id+'.'+r]===d)).map(t=>t.n)}}
 const mDid=f=>!!(f.r||f.m||f.les.length||f.pat.length||f.fin.length);
 const mAmt=(r,m)=>[r?r+'だん':'',m?hm(m):''].filter(Boolean).join('と、');
 const mWhat=f=>mAmt(f.r,f.m)||(f.les.length?'レッスン「'+LESSONS[f.les[f.les.length-1]].name+'」':f.pat.length?'「'+PAT[f.pat[0]].name+'」':'「'+f.fin[0]+'」');
@@ -22,33 +22,34 @@ const mWhat=f=>mAmt(f.r,f.m)||(f.les.length?'レッスン「'+LESSONS[f.les[f.le
 function mEnd(t,w){const L=t.replace(/(て|で|ように|ね|から|と)@/g,'$1').split(/(?<=[。！？](?!」))/);let on=true;for(let i=L.length-1;i>=0;i--)if(L[i].includes('@')){if(!on)L[i]=L[i].replaceAll('@','');on=!on}return L.join('').replaceAll('@',END[MW[w]])}
 function mWriter(w,old){const mine=old.filter(m=>m.w===w).reverse(),u={};
  // 同じ文の集まりからは、前に使った文の、つぎの文を使う
- const at=key=>{let L=MAIL;for(const k of key.split('.'))L=L[k];L=Array.isArray(L)?L:[L];const p=mine.find(m=>m.u&&key in m.u);return[L,(p?p.u[key]+1:key==='news.'+w?0:mHash(key+w+ymd()))%L.length,p]};
+ // 文がまだない話（あとから足した季節や章など）は null。その話はしないで、手紙はとどける
+ const at=key=>{let L=MAIL;for(const k of key.split('.'))L=L&&L[k];L=(Array.isArray(L)?L:[L]).filter(t=>typeof t==='string'&&t);if(!L.length)return null;const p=mine.find(m=>m.u&&Number.isInteger(m.u[key]));return[L,(p?p.u[key]+1:key==='news.'+w?0:mHash(key+w+ymd()))%L.length,p]};
  return{u,first:!mine.length,
   // その話を、さいごにした日（まだなら ''）。つぎの文が、90日より近くに出ていたら null
-  last(key,T){const[,i,p]=at(key);return mine.some(m=>m.u&&m.u[key]===i&&mGap(m.d,T)<90)?null:p?p.d:''},
-  say(key,v={}){const[L,i]=at(key);u[key]=i;
+  last(key,T){const a=at(key);if(!a)return null;const[,i,p]=a;return mine.some(m=>m.u&&m.u[key]===i&&mGap(m.d,T)<90)?null:p?p.d:''},
+  say(key,v={}){const a=at(key);if(!a)return'';const[L,i]=a;u[key]=i;
   return mEnd(L[i],w).replace(/\{(\w)\}/g,(_,k)=>v[k])}}}
 const mSea=d=>{const k=+d.slice(5).replace('-','');return k>=1201||k<301?'w':k<601?'s':k<701?'r':k<916?'u':'a'};
 // 文のはじめに来たら、「それに、」や「…も、」をとる
 const mHead=t=>t.replace(/^(それに|そして|しかも|それから|そうそう)、/,'').replace(/^((?:レッスン|お手本|トロフィー)?の?「[^」]*」)も、/,'$1を、');
 function mPack(o){return new Date().toISOString()+'|'+JSON.stringify(o)}
-function mTell(W,w,f,st,d){const o=[],s=(k,v)=>o.push(W.say(k,v)),B=(n,a,b)=>n<a?'s':n<b?'m':'l',last=a=>a[a.length-1];
+function mTell(W,w,f,st,d){const o=[],s=(k,v)=>{const t=W.say(k,v);if(t)o.push(t);return t},B=(n,a,b)=>n<a?'s':n<b?'m':'l',last=a=>a[a.length-1];
  if(f.r&&f.m)s('both.'+w,{r:f.r,t:hm(f.m)});else if(f.r)s(`rows.${w}.${B(f.r,10,30)}`,{r:f.r});else if(f.m)s(`mins.${w}.${B(f.m,20,60)}`,{t:hm(f.m)});
  if(f.les.length)s(`les.${w}.${f.les.length>1?'n':1}`,{l:LESSONS[last(f.les)].name,n:f.les.length});
- if(f.chap>=0)s(`chap.${f.chap}.${w}`);
+ if(f.chap>=0)s(`chap.${f.chap}.${w}`)||s('chap.x.'+w,{c:CHAP[f.chap][0]});
  const pat=f.pat.filter(k=>k!=='mine');if(f.fin.length)s('fin.'+w,{w:f.fin.join('」と「')});if(pat.length)s('pat.'+w,{a:pat.map(k=>PAT[k].name).join('」と「')});if(f.pat.length>pat.length)s('own.knit.'+w);else if(f.draw)s('own.draw.'+w);if(f.neu.length&&o.length<4)s('neu.'+w,{w:f.neu[0]});if(f.tro.length&&o.length<4)s('tro.'+w,{o:f.tro[0]});
  // うれしい発見は、1つだけ
  const before=Object.keys(st.day).filter(k=>k<d).reduce((a,k)=>a+st.day[k],0),v=[5e3,4e3,3e3,2500,2e3,1500,1e3,700,500,300,200,100,50].find(n=>before<n&&before+f.r>=n);const op=ROOMS.filter(R=>before<R.at&&before+f.r>=R.at).pop()||HALL.find(R=>R.u&&S.flag['hr.'+R.id]===d);let run=1;while(mDid(mFacts(mAdd(d,-run),st)))run++;const y=st.day[mAdd(d,-1)]||0;
  if(op)s('open.'+w,{o:op.n});else if(v)s('total.'+w,{v});else if([3,5,7,10,14,20,30,50,100].includes(run))s('streak.'+w,{s:run});else if(y&&f.r>y&&o.length<4)s('up.'+w,{u:f.r-y});
  if(o.length)o[0]=mHead(o[0]);return o}
 // 近況のかわりに、ときどきする話。もう見た部屋、読みおわった章、いまの季節の品。しばらくしていない話から選ぶ
-const MTOP={r:{attic:4,terrace:5,garden:6},c:{ch7:7,ch8:8}};
+const MTOP={r:{attic:4,terrace:5,garden:6},c:{ch7:7,ch8:8,ch9:9}};
 function mTopic(W,w,T){const D=unymd(T),K=[],v={};
  for(const k in SEASONS)if(inSeason(k,D))K.push(`sit.${k}.${w}`);
  const own=ITEMS.filter(i=>i.sea&&inSeason(i.sea,D)&&owned(i));if(own.length){v.i=own[mHash(T+w)%own.length].n;K.push('sown.'+w)}
  for(const k in MTOP.r)if(mPast(S.flag['rm.'+MTOP.r[k]],T))K.push(`top.${k}.${w}`);
  for(const R of HALL)if(R.u&&mPast(S.flag['hr.'+R.id],T))K.push(`top.${R.id}.${w}`);
- for(const k in MTOP.c)if(mChap(CHAP[MTOP.c[k]],T))K.push(`top.${k}.${w}`);
+ for(const k in MTOP.c)if(CHAP[MTOP.c[k]]&&mChap(CHAP[MTOP.c[k]],T))K.push(`top.${k}.${w}`);
  {const m=okMine(S.mine);if(m&&ymd(new Date(m.t))<T)K.push('top.mine.'+w)}
  const c=K.map(k=>[W.last(k,T),k]).filter(x=>x[0]!==null).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)[0];return c?W.say(c[1],v):''}
 function mDaily(T,old,st,start){const Y=mAdd(T,-1),daily=old.filter(m=>m.id[0]==='d'),prev=daily[daily.length-1];
@@ -59,23 +60,26 @@ function mDaily(T,old,st,start){const Y=mAdd(T,-1),daily=old.filter(m=>m.id[0]==
  const vis=Object.keys(S.vis).filter(d=>d<T).sort().pop()||start;let from=prev&&prev.d<T?prev.d:vis<Y?vis:Y;if(from<start)from=start;if(mGap(from,T)>60)from=mAdd(T,-60);const act=[];for(let d=from;d<T;d=mAdd(d,1)){const f=mFacts(d,st);if(mDid(f))act.push([d,f])}
  const hit=act.find(x=>x[0]===Y),lastAct=act.filter(x=>x[0]!==Y).pop(),g=mGap(vis,T)-1,also=lastAct?[s('also.'+w,{d:mGap(lastAct[0],T)>6?unymd(lastAct[0]).getMonth()+1+'月'+unymd(lastAct[0]).getDate()+'日':mDay(lastAct[0]),x:mWhat(lastAct[1])})]:[];
  const q=hit?'done':g<1?'came':g<2?'one':g<14?'away':'long',late=prev&&prev.d===Y&&['came','one','away','long'].includes(prev.q)&&(f=>f.r||f.m)(mFacts(mAdd(Y,-1),st));
- const P=[W.first?s('first.'+w):s('hi.'+w),[...(hit?mTell(W,w,hit[1],st,Y):[s(q+'.'+w,{g})]),...also,...(late?[s('late.'+w)]:[])].join('\n')];
+ const P=[W.first?s('first.'+w):s('hi.'+w),[...(hit?mTell(W,w,hit[1],st,Y):[s(q+'.'+w,{g})]),...also,...(late?[s('late.'+w)]:[])].filter(Boolean).join('\n')];
  P.push(n%3===2&&mTopic(W,w,T)||s('news.'+w));const sp=MAIL.day[T.slice(5)];
- P.push((sp?mEnd(sp[w],w):n%2?s('care.'+w):s(`sea.${mSea(T)}.${w}`))+'\n'+(hit?s('bye.'+w):s('glad.'+w)));
- const o={w,k:'d',q,n,t:s('to.'+w),p:P,c:mSea(T),u:W.u};if(n%2===(w==='p'?1:0))o.s=s('ps.'+w);if(sp)o.x=1;return o}
+ P.push((sp&&sp[w]?mEnd(sp[w],w):n%2?s('care.'+w):s(`sea.${mSea(T)}.${w}`))+'\n'+(hit?s('bye.'+w):s('glad.'+w)));
+ const o={w,k:'d',q,n,t:s('to.'+w)||'きみへ',p:P.map(t=>t.trim()).filter(Boolean),c:mSea(T),u:W.u};if(n%2===(w==='p'?1:0))o.s=s('ps.'+w);if(sp)o.x=1;return o}
 // 先週（月〜日）のまとめ。書くのは、その日の手紙と、ちがう方
+// 思わぬことで手紙が書けなかった日の、短い手紙。記録のことは書かない
+function mPlain(T,old){const l=old.filter(m=>m.id[0]==='d').pop(),w=l&&l.w==='p'?'b':'p';return{w,k:'d',q:'plain',n:0,t:'きみへ',p:(w==='p'?['元気@？ きょうは、短いお手紙@！','いつも森に来てくれて、ありがとう@。きみのことを、ずっとおうえんしている@！']:['こんにちは。きょうは、短いお手紙@。','いつも、ありがとう@。きみのペースで、ゆっくりで、だいじょうぶ@。']).map(t=>mEnd(t,w)),c:mSea(T),u:{}}}
+const mTry=(f,g)=>{try{const m=f();const X=/undefined|NaN|[{}]/;if(m&&(!m.p.length||X.test(m.p.join()+m.t)&&!X.test(Object.values(S.pj).map(p=>p.n).join())))throw new Error('手紙の文が、おかしい');return m}catch(e){console.warn('手紙',e);return g()}};
 function mWeekly(M,old,st,start,w){const A=mAdd(M,-7),D=[0,1,2,3,4,5,6].map(i=>mAdd(A,i)),F=D.map(d=>mFacts(d,st)),sum=(L,k)=>L.reduce((a,f)=>a+f[k],0),r=sum(F,'r'),m=sum(F,'m'),les=F.flatMap(f=>f.les),fin=F.flatMap(f=>f.fin),days=F.filter(mDid).length,v=D.filter(d=>S.vis[d]).length;if(!days&&!v)return null;
  const W=mWriter(w,old),s=(k,x)=>W.say(k,x),o=[];if(start>=A)o.push(s('wk.firstweek.'+w));
  if(!days)o.push(s('wk.none.'+w,{v}));else{if(r||m)o.push(s('wk.sum.'+w,{d:days,x:mAmt(r,m)}));
   const best=F.map((f,i)=>[f.r*2+f.m,i]).sort((a,b)=>b[0]-a[0])[0];if(days>1&&best[0])o.push(s('wk.best.'+w,{b:mDay(D[best[1]]),x:mAmt(F[best[1]].r,F[best[1]].m)}));
   if(les.length)o.push(s('wk.les.'+w,{n:les.length}));if(fin.length)o.push(s('wk.fin.'+w,{w:fin.slice(0,3).join('」と「')}));
-  const pr=sum(D.map(d=>mFacts(mAdd(d,-7),st)),'r');if(pr&&r>pr)o.push(s('wk.up.'+w,{u:r-pr}));o[0]=mHead(o[0])}
- return{w,k:'w',n:0,t:s('to.'+w),p:[s('wk.hi.'+w),o.join('\n'),s('wk.news.'+w),s('wk.bye.'+w)],c:mSea(M),u:W.u,z:[days,r,m,les.length]}}
+  const pt=F.flatMap(f=>f.pat);if(pt.length)o.push(s('wk.pat.'+w,{a:pt.slice(0,3).map(k=>PAT[k].name).join('」と「')}));const pr=sum(D.map(d=>mFacts(mAdd(d,-7),st)),'r');if(pr&&r>pr)o.push(s('wk.up.'+w,{u:r-pr}));if(o[0])o[0]=mHead(o[0])}
+ return{w,k:'w',n:0,t:s('to.'+w)||'きみへ',p:[s('wk.hi.'+w),o.filter(Boolean).join('\n'),s('wk.news.'+w),s('wk.bye.'+w)].filter(Boolean),c:mSea(M),u:W.u,z:[days,r,m,les.length]}}
 // きょうの分がまだなら、書いてポストに入れる
 function mailMake(T=ymd(),st=stats()){if(S.mail['d'+T])return 0;const start=Object.keys(S.vis).sort()[0]||T,old=mAll();let n=1;
- const d=mDaily(T,old,st,start);S.mail['d'+T]=mPack(d);
+ const d=mTry(()=>mDaily(T,old,st,start),()=>mPlain(T,old));S.mail['d'+T]=mPack(d);
  // 月曜に来られなかった週は、その週にはじめて来た日にとどく
- const M=mAdd(T,-(unymd(T).getDay()+6)%7),w='w'+M;if(!S.mail[w]&&start<M&&!Object.keys(S.vis).some(x=>x>=M&&x<T)){const k=mWeekly(M,old,st,start,d.w==='p'?'b':'p');if(k){S.mail[w]=mPack(k);n++}}
+ const M=mAdd(T,-(unymd(T).getDay()+6)%7),w='w'+M;if(!S.mail[w]&&start<M&&!Object.keys(S.vis).some(x=>x>=M&&x<T)){const k=mTry(()=>mWeekly(M,old,st,start,d.w==='p'?'b':'p'),()=>null);if(k){S.mail[w]=mPack(k);n++}}
  save();return n}
 // ドライブにつないでいるときは、ほかの端末の記録がとどくのを少し待つ（編んだのに「さびしかった」と書かないため）
 let mWait=0;function mailCheck(){clearTimeout(mWait);if(S.mail['d'+ymd()])return mailMark();const t0=Date.now(),go=()=>{if(conf().linked&&cState!=='ok'&&Date.now()-t0<9000){mWait=setTimeout(go,300);return}mailMake();mailMark()};go()}
