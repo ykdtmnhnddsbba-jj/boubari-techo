@@ -37,7 +37,18 @@ const ITEMS=[
  ['hang-pom','ポンポンかざり','h',80],['hang-yarn','毛糸玉かざり','h',90],['hang-flag','つるす三角はた','h',90],['hang-bell','花の風りん','h',100],['hang-plant','つりばち','h',130],['hang-prism','にじのかざり','h',140],['hang-star','星のモビール','h',140],['hang-bird','小鳥のモビール','h',150],['hang-cage','小鳥の鳥かご','h',170],['hang-whale','空とぶクジラ','h',220],['hang-balloon','ぽちゃまるの気球','h',240],['hang-moon','メリのお月さま','h',260],
  ['hang-flake','雪のモビール','h',100,'winter'],['hang-mochi','もち花','h',110,'newyear'],
  ['win-arch','木のアーチまど','M',0],['win-square','白い四角のまど','M',120],['win-round','丸まど','M',140],['win-log','丸太のまど','M',150],['win-lattice','ひしがたのまど','M',160],['win-hex','はちの巣のまど','M',180],['win-yarn','毛糸わくのまど','M',200],['win-heart','ハートのまど','M',220],['win-flower','お花のまど','M',220],['win-gothic','とんがりまど','M',260],
- ['cur-red','赤いカーテン','K',0],['cur-frill','フリルのカーテン','K',80],['cur-stripe','しましまカーテン','K',90],['cur-cafe','カフェカーテン','K',100],['cur-dots','水玉のカーテン','K',100],['cur-check','ギンガムのカーテン','K',110],['cur-bead','ビーズのカーテン','K',130],['cur-flower','花がらのカーテン','K',140],['cur-star','星空のカーテン','K',150],['cur-lace','レースのカーテン','K',160],['cur-ivy','つたのカーテン','K',180],['cur-knit','なわ編みのカーテン','K',200]
+ ['cur-red','赤いカーテン','K',0],['cur-frill','フリルのカーテン','K',80],['cur-stripe','しましまカーテン','K',90],['cur-cafe','カフェカーテン','K',100],['cur-dots','水玉のカーテン','K',100],['cur-check','ギンガムのカーテン','K',110],['cur-bead','ビーズのカーテン','K',130],['cur-flower','花がらのカーテン','K',140],['cur-star','星空のカーテン','K',150],['cur-lace','レースのカーテン','K',160],['cur-ivy','つたのカーテン','K',180],['cur-knit','なわ編みのカーテン','K',200],
+ // 季節の品（第3弾）。SEASONS の期間だけお店にならび、次の年も、また同じ季節に来る
+ ['oni','おにのぼうし','H','gift','setsubun'],['mame','福豆のます','s',60,'setsubun'],
+ ['choco','ハートのチョコ','s','gift','valentine'],['heartcush','ハートのクッション','f',120,'valentine'],
+ ['hina','ひなかざり','s','gift','hina'],['hishi','ひしもち','s',60,'hina'],['bonbori','ぼんぼり','f',110,'hina'],
+ ['sakurapin','桜のかみかざり','H','gift','spring'],['hang-sakura','桜のかざり','h',130,'spring'],['wall-sakura','桜のかべ紙','W',190,'spring'],['sakura-tree','桜のはちうえ','f',240,'spring'],
+ ['kabuto','かぶと','H','gift','kodomo'],['kashiwa','かしわもち','s',50,'kodomo'],['koinobori','こいのぼり','w',120,'kodomo'],
+ ['hang-teru','てるてるぼうず','h','gift','tsuyu'],['ajisai','あじさい','s',80,'tsuyu'],['kasa','カエルのかさ','G',90,'tsuyu'],
+ ['sasa','七夕のささ','f','gift','tanabata'],
+ ['himawari','ひまわり','f','gift','summer'],['suika','スイカ','s',60,'summer'],['fan','金魚のうちわ','G',60,'summer'],['kingyo','金魚ばち','s',90,'summer'],['g-sun','サングラス','E',90,'summer'],['ukiwa','うきわ','C',110,'summer'],['floor-beach','すなはまのゆか','F',220,'summer'],
+ ['dango','お月見だんご','s','gift','autumn'],['kuri','くりのかご','s',60,'autumn'],['acornhat','どんぐりぼうし','H',100,'autumn'],['hang-momiji','もみじのかざり','h',120,'autumn'],['rug-momiji','もみじのラグ','r',160,'autumn'],
+ ['kabocha','かぼちゃのランタン','s','gift','halloween'],['hang-obake','おばけのかざり','h',120,'halloween'],['kabohat','かぼちゃのぼうし','H',110,'halloween'],['bat','コウモリのはね','C',130,'halloween']
 ].map(([id,n,k,c,sea])=>({id,n,k,c,sea}));
 const WSLOT=[['H','あたま'],['E','めがね'],['N','くび'],['G','手'],['B','むね'],['C','せなか']],isWear=i=>'HENGBC'.includes(i.k),WHO_WEAR=['pocha','budou'];
 /* トロフィー [ID, 名前, 種類, 数える物（stats() の名前）, 単位, [銅, 銀, 金], せつめい]。お店では売らない。絵は img/room/tp-ID-1〜3.webp */
@@ -70,7 +81,7 @@ const ITEM=Object.fromEntries([...ITEMS,...TROPHY].map(i=>[i.id,i]));
 // 絵の中に3人がいる物（m=メリ p=ぽちゃまる b=ぶどうくん）。その人の部屋にもかざれる
 for(const[k,m]of Object.entries({musicbox:'mp',vis:'mpb',fin:'mpb',rows:'p',hours:'m',days:'m',read:'b',balloon:'p',train:'p'}))TROPHY.find(t=>t.id==='tp-'+k).m=m;
 /* 季節 [名前, はじまり, おわり]（月日）。のがしても、次の年にまた来る。gift の物は、その季節に来たらもらえる */
-const SEASONS={xmas:['クリスマス',1201,1231],winter:['冬',1201,228],newyear:['お正月',1229,115]};
+const SEASONS={xmas:['クリスマス',1201,1231],winter:['冬',1201,228],newyear:['お正月',1229,115],setsubun:['節分',125,205],valentine:['バレンタイン',206,216],hina:['ひなまつり',217,305],spring:['春',315,430],kodomo:['こどもの日',420,508],tsuyu:['梅雨',601,714],tanabata:['七夕',625,710],summer:['夏',710,831],autumn:['秋',905,1125],halloween:['ハロウィン',1008,1031]};
 const inSeason=(k,d)=>{const[,a,b]=SEASONS[k],m=(d.getMonth()+1)*100+d.getDate();return a<=b?m>=a&&m<=b:m>=a||m<=b};
 /* 部屋。編んだ段数の合計で、右へ広がる。場所は [種類, よこ, たて]（1部屋を 100×100 としたとき。f と r は下のはし、w はまん中、s は板の上、h は上のはし） */
 // 天井は、たて -20〜5。lx=ライトのよこの場所。sp は番号で記録しているので、足すときは、かならず最後に足す。out:1 の部屋には、天井とライトが出ない（外の部屋用）

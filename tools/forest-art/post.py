@@ -51,13 +51,13 @@ def room(n):
     """部屋の絵。img/room/ へ。大きさ（何マス分か）を js/size.js に書く"""
     i = Image.open(f'{SRC}/{n}.png').convert('RGBA'); out = os.path.join(HERE, '../../img/room'); os.makedirs(out, exist_ok=True); s = None
     if n.startswith(('it-', 'fix-', 'rug-', 'tr-')):
-        import trophy, ceil as R; key = n[3:]; px = 130 if key in R.FL and R.FL[key][1] < 2.4 else 100; k = float(os.environ.get('ART_SCALE', '1'))
+        import trophy, season as R; key = n[3:]; px = 130 if key in R.FL and R.FL[key][1] < 2.4 else 100; k = float(os.environ.get('ART_SCALE', '1'))
         b = i.getchannel('A').point(lambda v: 255 * (v > 40)).getbbox(); i = i.crop(b); s = [round(i.width / px / k, 2), round(i.height / px / k, 2)]; m = min(1, 420 / max(i.size)); i = i.resize((round(i.width * m), round(i.height * m)), Image.LANCZOS)
     elif n.startswith('ic-') or n.startswith('view-'): i = i.crop(i.getchannel('A').point(lambda v: 255 * (v > 40)).getbbox()); i.thumbnail((420, 420) if n.startswith('view-') else (150, 150), Image.LANCZOS)
     elif n.startswith('wall-'): i = i.crop((0, 0, i.width, round(i.height * .611))).convert('RGB')
     elif n.startswith('floor-'): i = i.crop((0, round(i.height * .607), i.width, i.height)).convert('RGB')
     elif n.startswith('ceil-'): i = i.transpose(Image.FLIP_TOP_BOTTOM).convert('RGB')      # 下のはしが、壁とのさかい
-    elif n.startswith(('win-', 'cur-')): import ceil as R; s = [R.WINW, R.WINH] if n[0] == 'w' else [R.CURW, R.CURH]      # 重ねるので、切り抜かない
+    elif n.startswith(('win-', 'cur-')): import season as R; s = [R.WINW, R.WINH] if n[0] == 'w' else [R.CURW, R.CURH]      # 重ねるので、切り抜かない
     name = n[3:] if n.startswith('it-') else n; i.save(f'{out}/{name}.webp', quality=66 if name in ('wall-aran', 'wall-lace', 'floor-leaves', 'ceil-knit') else 84, method=6); return name, s
 def hall(n):
     """トロフィーを飾る部屋。img/hall/ へ"""
