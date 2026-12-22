@@ -115,4 +115,4 @@ document.getElementById('duo').innerHTML=chara('meri')+chara('pocha')+chara('bud
 document.querySelectorAll('#stall .who').forEach(e=>{e.innerHTML=chara('meri')});
 // レッスンの途中で、下の「レッスン」をおすと地図へ（読んだページは S.at に残っている）
 document.querySelector('#menu a[href="#lesson"]').addEventListener('click',()=>{if(page()==='lesson'&&cur){cur=null;draw(true)}});
-addEventListener('hashchange',()=>{edit=edit&&page()==='room';draw(true)});quilt();draw();cloudStart();bonus();
+addEventListener('hashchange',()=>{if(sheet.open)sheet.close();edit=edit&&page()==='room';draw(true)});quilt();draw();cloudStart();bonus();
