@@ -1,10 +1,10 @@
 # ぽちゃまるの部屋と小物。 python3 room.py all  か  python3 room.py wall-wood it-lamp …
-# 遠近のないカメラなので、部屋の絵は横にいくつでもつながる（1画面ぶん = よこ10 × たて12。床と壁のさかいは、上から ROOM_LINE の所）
+# 遠近のないカメラなので、部屋の絵は横にいくつでもつながる（物を置く場所は、よこ10 × たて12。壁と床の絵は、上下に少し広い）
 import sys
 import lib
 from lib import *
 from ui import slab, rr, even, felt, flower_big, leaf
-T = math.radians(20); W, HH = 10.0, 12.0; LINE = .66        # カメラのかたむき、1画面の大きさ、壁と床のさかい
+T = math.radians(20); W, HH = 10.0, 15.385; LINE = 9.32 / HH        # カメラのかたむき、壁と床の絵の大きさ、そのさかい。物を置く 10×12 の場所（さかいは 7.92）より、上に 1.4、下に 1.985 広い
 C, Sn = math.cos(T), math.sin(T)
 def light(s=.62, e=3.0): reset(4, '#fff1dc', s); sun((.5, .75, -.85), e, '#ffeccb', 8)
 def cam(w, h, cx=0, cz=0): camera((cx, -40 * C, cz + 40 * Sn), (cx, 0, cz), 50, ortho=max(w, h)); lib.sc.camera.data.clip_end = 200
@@ -22,7 +22,7 @@ def plain(c, c2): box(mat(c, c2, .95, 1.2, .12, bscale=40), (0, .1, WALLH / 2), 
 def wall_flower():
     light(); plain('#f6e3cd', '#f6e3cd')
     for i in range(-10, 10):
-        for j in range(5):
+        for j in range(6):
             x = i * 1.25 + (j % 2) * .625 + .3; z = 1.5 + j * 1.5
             for k in range(5): a = k * 1.2566 + .3; ball(mat('#e58f94' if (i + j) % 2 else '#f0b565', None, .8), (x + .17 * math.cos(a), -.02, z + .17 * math.sin(a)), (.12, .03, .12))
             ball(mat('#fff3d8', None, .8), (x, -.04, z), (.09, .03, .09)); ball(mat('#8db26a', None, .8), (x + .3, -.01, z - .3), (.14, .02, .07), (0, .7, 0)); ball(mat('#8db26a', None, .8), (x - .3, -.01, z - .3), (.14, .02, .07), (0, -.7, 0))
@@ -31,28 +31,28 @@ def wall_sky():
     light(); 
     for k in range(-15, 15): box(mat('#a9cfd6' if k % 2 else '#bfdde0', None, .95), (k + .5, .1, WALLH / 2), (1, .2, WALLH), bevel=0)
     for i in range(-6, 6):
-        for j in range(2):
-            x = i * 2.5 + j * 1.25 + .4; z = 2.6 + j * 2.6; m = mat('#fffdf5', None, .9)
+        for j in range(3):
+            x = i * 2.5 + j % 2 * 1.25 + .4; z = 2.6 + j * 2.6; m = mat('#fffdf5', None, .9)
             for dx, dz, r in ((-.3, 0, .2), (0, .1, .29), (.32, 0, .21), (.05, -.08, .24)): ball(m, (x + dx, -.02, z + dz), (r, .05, r * .85))
     trim('#e9dcc2', '#f8efdc'); strip('wall-sky')
 def floor_wood():
     light(); ms = [wood(a, b) for a, b in (('#a87449', '#c9976a'), ('#9c6a41', '#bd8a5d'), ('#b27f53', '#d2a276'))]; rnd = random.Random(2)
-    for j in range(15):
+    for j in range(27):
         off = (j * 3) % 10 / 1.0 % 5
         for k in range(-4, 5): box(ms[(j * 2 + k % 2) % 3], (k * 5 + off, -.36 - j * .72, -.1), (4.96, .69, .2), bevel=.03)
     strip('floor-wood')
 def floor_tile():
     light(); a = mat('#f4e7d0', '#fbf2e1', .5, 3); b = mat('#d98d7c', '#e6a592', .5, 3)
-    for j in range(9):
+    for j in range(17):
         for k in range(-15, 15): box(a if (j + k) % 2 else b, (k + .5, -.6 - j * 1.2, -.1), (.97, 1.16, .2), bevel=.04)
     strip('floor-tile')
 def floor_moss():
-    light(); h = lambda x, y: 0 * x; box(mat('#7d9f55', '#93b368', .95, 1), (0, -6, -.1), (W * 3, 12, .2), bevel=0)
-    P = scatter(26000, (-5, 5), (-11, 0), h, lambda x, y: 0 * x + 1, 1); P = np.concatenate([P, P + [10, 0, 0], P - [10, 0, 0]])
-    g = blades(P[:26000], .2, mat('#7ba14c', '#bcd676', .8, 1.2, trans=.4), .03, seed=2); [setattr(obj(g.data), 'location', (d, 0, 0)) for d in (-10, 10)]
+    light(); h = lambda x, y: 0 * x; box(mat('#7d9f55', '#93b368', .95, 1), (0, -10, -.1), (W * 3, 20, .2), bevel=0)
+    P = scatter(44000, (-5, 5), (-18.6, 0), h, lambda x, y: 0 * x + 1, 1); P = np.concatenate([P, P + [10, 0, 0], P - [10, 0, 0]])
+    g = blades(P[:44000], .2, mat('#7ba14c', '#bcd676', .8, 1.2, trans=.4), .03, seed=2); [setattr(obj(g.data), 'location', (d, 0, 0)) for d in (-10, 10)]
     rnd = random.Random(4)
-    for i in range(34):
-        p = (rnd.uniform(-5, 5), rnd.uniform(-10, -.6), .2)
+    for i in range(56):
+        p = (rnd.uniform(-5, 5), rnd.uniform(-17.5, -.6), .2)
         for d in (-10, 0, 10): flower((p[0] + d, p[1], p[2]), .11, ['#fffaf0', '#ffc9d6', '#ffe39a'][i % 3], i)
     strip('floor-moss')
 # ---- 部屋の作りつけ（場所ごとに1つ） ----

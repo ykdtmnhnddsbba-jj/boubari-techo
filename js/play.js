@@ -2,7 +2,7 @@
    毛糸の数は保存しない。記録から毎回計算する（端末どうしで合わせても、二重にふえたり消えたりしない） */
 const $id=s=>document.getElementById(s),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ymd=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),unymd=s=>new Date(+s.slice(0,4),s.slice(5,7)-1,+s.slice(8));
-const tier=id=>S.seen[id+'.3']?3:S.seen[id+'.2']?2:S.seen[id+'.1']?1:0,art=id=>ITEM[id]&&ITEM[id].c==='tp'?id+'-'+(tier(id)||1):id,pic=id=>ITEM[id]&&isWear(ITEM[id])?`img/wear/${id}.webp?v=1`:`img/room/${art(id)}.webp?v=3`,YARN='<img class="yn" src="img/ui/bead-on.webp?v=1" alt="毛糸">';
+const tier=id=>S.seen[id+'.3']?3:S.seen[id+'.2']?2:S.seen[id+'.1']?1:0,art=id=>ITEM[id]&&ITEM[id].c==='tp'?id+'-'+(tier(id)||1):id,pic=id=>ITEM[id]&&isWear(ITEM[id])?`img/wear/${id}.webp?v=1`:`img/room/${art(id)}.webp?v=${/^(wall|floor)-/.test(id)?4:3}`,YARN='<img class="yn" src="img/ui/bead-on.webp?v=1" alt="毛糸">';
 // この端末の名前。同じ日に2台で記録しても、足し算できるように分けておく
 const DEV=(()=>{try{let d=localStorage.getItem('amizu.dev');if(!d)localStorage.setItem('amizu.dev',d=Math.random().toString(36).slice(2,7));return d}catch(e){return'x'}})();
 
@@ -91,14 +91,14 @@ function put(r,s,id){const w=id&&where(id);if(w)S.slot[w[0]+'.'+w[1]]='';S.slot[
 const box=(id,k,x,y,z)=>{const[w,h]=SIZE[art(id)],q=k==='s'?Math.min(.62,1.32/h):k==='f'&&y>85?1.1:k==='w'&&y<19?Math.min(1,2.15/h):1;return`left:${x}%;width:${w*q*10}%;aspect-ratio:${w}/${h};z-index:${z};`+(k==='w'?`top:${y}%;transform:translate(-50%,-50%)`:`bottom:${100-y}%;transform:translateX(-50%)`)};
 // 部屋の中身（壁・ゆか・作りつけ・小物）。お店のためし置きでも使う
 const roomBg=()=>`background-image:url(${pic(deco('W'))}),url(${pic(deco('F'))})`;
-const panels=(st,sky,bg)=>ROOMS.slice(0,st.room).map((R,r)=>`<div class="pn" style="${bg}">${R.fix.map(([f,x,y])=>{const[w,h]=SIZE['fix-'+f];const pic1=`<img class="fx" src="${pic('fix-'+f)}" alt="" style="left:${x}%;width:${w*10}%;aspect-ratio:${w}/${h};${f==='door'?`bottom:${100-y}%;transform:translateX(-50%)`:`top:${y}%;transform:translate(-50%,-50%)`}">`;return f==='window'?`<div class="sky ${sky.t} ${sky.w}" style="left:${x}%;top:${y}%;width:${w*5.8}%;aspect-ratio:${w*.58}/${h*.9}"><i></i><img src="${pic('view-'+sky.v)}" alt="">${sky.w==='snow'||sky.w==='rain'?rep(16,i=>`<b style="left:${i*37%100}%;--w:${-(i*.37%3)}s"></b>`).join(''):''}</div>`+pic1:pic1}).join('')}${R.sp.map(([k,x,y],s)=>{const id=seen1(r,s),z=k==='r'?2:k==='w'?1:k==='s'?3:Math.round(y);
+const panels=(st,sky,bg)=>ROOMS.slice(0,st.room).map((R,r)=>`<div class="pn"><div class="bg" style="${bg}"></div>${R.fix.map(([f,x,y])=>{const[w,h]=SIZE['fix-'+f];const pic1=`<img class="fx" src="${pic('fix-'+f)}" alt="" style="left:${x}%;width:${w*10}%;aspect-ratio:${w}/${h};${f==='door'?`bottom:${100-y}%;transform:translateX(-50%)`:`top:${y}%;transform:translate(-50%,-50%)`}">`;return f==='window'?`<div class="sky ${sky.t} ${sky.w}" style="left:${x}%;top:${y}%;width:${w*5.8}%;aspect-ratio:${w*.58}/${h*.9}"><i></i><img src="${pic('view-'+sky.v)}" alt="">${sky.w==='snow'||sky.w==='rain'?rep(16,i=>`<b style="left:${i*37%100}%;--w:${-(i*.37%3)}s"></b>`).join(''):''}</div>`+pic1:pic1}).join('')}${R.sp.map(([k,x,y],s)=>{const id=seen1(r,s),z=k==='r'?2:k==='w'?1:k==='s'?3:Math.round(y);
    if(!edit)return id?`<img class="it ${pv&&id===pv.i.id?'new':''}" src="${pic(id)}" alt="${ITEM[id].n}" style="${box(id,k,x,y,z)}">`:'';
    const e=k==='s'?'width:13%;aspect-ratio:1':k==='r'?'width:44%;aspect-ratio:2.6':'width:21%;aspect-ratio:1';
    return`<button class="sp ${id?'has':''}" data-s="${r}.${s}" aria-label="${id?ITEM[id].n+'をかえる':'ここに置く'}" style="${id?box(id,k,x,y,z):`left:${x}%;${e};z-index:${z};`+(k==='w'?`top:${y}%;transform:translate(-50%,-50%)`:`bottom:${100-y}%;transform:translateX(-50%)`)}">${id?`<img src="${pic(id)}" alt="">`:'＋'}</button>`}).join('')}<span class="pn-n">${R.n}</span></div>`).join('');
 function roomPage(){const st=stats(),keepX=room.querySelector('.rm')?.scrollLeft,bg=roomBg(),next=ROOMS[st.room];
  room.className=edit?'edit':'';const D=ymd(),sky=skyNow(),drop=!edit&&!S.find[D]?todayDrop(D):null,news=!edit&&!S.talk[D];
  room.innerHTML=`<div class="rm" tabindex="0" aria-label="ぽちゃまるの部屋。横に動かせます"><div class="rm-in">${panels(st,sky,bg)}
-  ${next?`<div class="pn lock" style="${bg}"><div><b>${next.n}</b>あと<strong>${next.at-st.rows}</strong>だん編むと、ひらくよ<i class="bar"><i style="width:${Math.round((st.rows-ROOMS[st.room-1].at)/(next.at-ROOMS[st.room-1].at)*100)}%"></i></i></div></div>`:''}
+  ${next?`<div class="pn lock"><div class="bg" style="${bg}"></div><div><b>${next.n}</b>あと<strong>${next.at-st.rows}</strong>だん編むと、ひらくよ<i class="bar"><i style="width:${Math.round((st.rows-ROOMS[st.room-1].at)/(next.at-ROOMS[st.room-1].at)*100)}%"></i></i></div></div>`:''}
   ${drop?`<button class="drop" style="left:${drop.x}px" aria-label="なにか落ちている"><img src="${pic('tr-'+drop.id)}" alt=""></button>`:''}
   ${edit?'':['pocha','budou'].map(w=>`<div class="po ${w}"><p hidden></p>${w==='pocha'&&news?'<button class="bang" aria-label="おしゃべりを聞く">！</button>':''}${chara(w)}</div>`).join('')}</div></div>
   <p class="chip" id="r-yarn">${YARN}<b>${yarnNow(st)}</b></p>
@@ -117,7 +117,7 @@ function skyNow(){const n=new Date(),h=n.getHours(),m=n.getMonth()+1,k=dayNo(ymd
 const flag=k=>{if(!S.flag[k]){S.flag[k]=ymd();save()}};
 let hops=0,hopT=0;
 // 落とし物：1日1つ。まだ持っていない物から
-function todayDrop(d){const got=new Set(Object.values(S.find)),L=TREASURE.filter(t=>!got.has(t.id)),A=L.length?L:TREASURE;return{id:A[dayNo(d,'t')%A.length].id,x:Math.round((innerHeight-90)*.83*(.34+dayNo(d,'x')%30/100))}}
+function todayDrop(d){const got=new Set(Object.values(S.find)),L=TREASURE.filter(t=>!got.has(t.id)),A=L.length?L:TREASURE;return{id:A[dayNo(d,'t')%A.length].id,x:Math.round((innerHeight-90)*.65*(.34+dayNo(d,'x')%30/100))}}
 function pickUp(id){const t=TREASURE.find(x=>x.id===id),nw=!Object.values(S.find).includes(id);S.find[ymd()]=id;save();const n=new Set(Object.values(S.find)).size;
  say2(`<p class="pop-s">${nw?'たからものを見つけたよ！':'また見つけたよ！'}</p><div class="big-it"><img src="${pic('tr-'+id)}" alt=""></div><h2>${t.n}</h2><p>${t.d}</p><p class="gain">${YARN} 毛糸 +${PAY.find}</p><p class="note">あつめた数 ${n} / ${TREASURE.length}。「きろく」のコレクションで見られるよ。</p><div class="row"><button class="go" data-x="">やった！</button></div>`);room.querySelector('.drop')?.remove();checkBadges()}
 // 日替わりのおしゃべり
@@ -262,7 +262,7 @@ function stage(st,y){const A=$id('stall'),q=s=>A.querySelector(s),i=ITEM[dSel],m
  // 部屋がまるごと入る引き。部屋の外がわは、同じ壁とゆかをつづけて見せる
  if(mode==='r'){const e=q('.st-r'),W=e.clientWidth,h=e.clientHeight,pw=h*10/12,all=pw*st.room,sp=at&&ROOMS[at[0]].sp[at[1]],x=at?(at[0]+sp[1]/100)*pw:pw/2,c=at?(at[0]+.5)*pw:pw/2,X0=all<=W?(W-all)/2:Math.min(0,Math.max(W-all,W/2-(x+c)/2)),X=at&&i.k==='w'&&sp[2]<30?Math.min(X0,W-158-x):X0,bg=roomBg();      // 右上のボタンに、かくれないように
   let y=0;if(at){const[iw,ih]=SIZE[art(i.id)],k=i.k,q1=k==='s'?Math.min(.62,1.32/ih):k==='w'&&sp[2]<19?Math.min(1,2.15/ih):1;y=h*sp[2]/100-ih*q1*pw/10*(k==='w'?.5:1)}
-  e.innerHTML=`<div class="st-bg" style="${bg};background-size:${pw}px 66.8%,${pw}px 33.6%;background-position:${X}px 0,${X}px 100%"></div><div class="rm-in" style="height:${h}px;transform:translateX(${X}px)">${panels(st,skyNow(),bg)}</div>${at?`<i class="here" style="left:${X+x}px;top:${Math.max(30,y)}px"></i>`:''}`}
+  e.innerHTML=`<div class="st-bg" style="${bg};background-size:${pw}px 61.1%,${pw}px 39.4%;background-position:${X}px 0,${X}px 100%"></div><div class="rm-in" style="height:${h}px;transform:translateX(${X}px)">${panels(st,skyNow(),bg)}</div>${at?`<i class="here" style="left:${X+x}px;top:${Math.max(30,y)}px"></i>`:''}`}
  else q('.st-r').innerHTML='';
  // メリのひとことと、ボタン
  const o=i&&owned(i),b=i&&bdOf(i),wr=i&&isWear(i),can=i&&!o&&typeof i.c==='number'&&y>=i.c,now=o&&(wr?S.wear[dWho+'.'+i.k]===i.id:at?slotOf(...at)===i.id:S.deco[i.k]===i.id);
