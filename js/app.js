@@ -8,7 +8,9 @@ const refresh=()=>{quilt();if(!(cur&&page()==='lesson'))draw();checkBadges()};
 const V=document.getElementById('view'),$=s=>V.querySelector(s),on=(s,f)=>V.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
 const wb=t=>t.replace(/(.)編み$/,'$1<wbr>編み');
 const PINK=[232,140,145];
-const sym=c=>`<svg viewBox="0 0 20 20" role="img" aria-label="${JP[c]}の記号"><path d="${c==='k'?'M10 2V18':'M2 10H18'}" stroke="#20332b" stroke-width="3" stroke-linecap="round"/></svg>`;
+// 記号の形は JIS。長い線の目が、上にかさなる
+const SYM={k:'M10 2V18',p:'M2 10H18',o:'M10 3.5a6.5 6.5 0 1 0 .01 0Z',l:'M17 3 3 17M10 10l7 7',r:'M3 3 17 17M10 10l-7 7',c:'M10 2V18M10 8 3 17M10 8l7 9'};
+const sym=c=>`<svg viewBox="0 0 20 20" role="img" aria-label="${JP[c]}の記号"><path fill="none" stroke-linejoin="round" d="${SYM[c]}" stroke="#20332b" stroke-width="3" stroke-linecap="round"/></svg>`;
 const arrow=left=>`<svg class="arrow" viewBox="0 0 300 28" preserveAspectRatio="none" role="img" aria-label="${left?'左から右へ':'右から左へ'}"><g ${left?'':'transform="matrix(-1 0 0 1 300 0)"'}><path d="M10 14H280M266 4L284 14L266 24" fill="none" stroke="#c93a56" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
 const say=(who,t,joy)=>t?`<div class="say ${who}">${chara(who,joy)}<div><small>${NAME[who]}</small><span>${t.replaceAll('@',END[who])}</span></div></div>`:'';
 // 編み図。c は右はしが0。cls(row,c) でマスの見た目、btn でタップできる
@@ -44,10 +46,11 @@ function lesson(){const L=LESSONS[cur.l],N=L.pages.length;
  const yf='q'in P?P.q:P.flip||cur.l===0&&cur.p===0,yo=()=>P.bu?say('budou',P.bu):say('pocha',P.po),talk=yf?yo()+say('meri',P.me):say('meri',P.me)+yo();
  let mid='';
  if(P.pair)mid=`<div class="pair"><figure><div id="f"></div><figcaption>編み地</figcaption></figure><figure>${grid(P.pair,{btn:!!P.touch,rowCls:i=>i===P.band?'now':''})}<figcaption>編み図</figcaption></figure></div><p class="note">${P.note}</p>`;
- else if(P.one)mid=`<div class="pair"><figure><div id="f"></div><figcaption>編み地</figcaption></figure><figure><div class="bigsym">${sym(P.one)}</div><figcaption>${RB[P.one]}の記号</figcaption></figure></div>`;
+ else if(P.one)mid=`<div class="pair"><figure><div id="f"></div><figcaption>編み地</figcaption></figure><figure><div class="bigsym">${sym(P.one)}</div><figcaption>${RB[P.one]}の記号</figcaption></figure></div>${P.how?`<ol class="how">${P.how.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}${P.note?`<p class="note">${P.note}</p>`:''}`;
  else if(P.grid1)mid=grid(P.grid1.rows,P.grid1)+(P.note?`<p class="note">${P.note}</p>`:'');
  else if(P.fab)mid='<div id="f"></div>'+(P.note?`<p class="note">${P.note}</p>`:'');
  else if(P.tbl)mid=`<table class="sw tb">${P.tbl.map((q,i)=>`<tr>${q.map(x=>i?`<td>${x}</td>`:`<th>${x}</th>`).join('')}</tr>`).join('')}</table>`;
+ else if(P.tbl2)mid=`<div class="pair">${P.tbl2.map(c=>`<figure><div class="bigsym">${sym(c)}</div><figcaption>${RB[c]}</figcaption></figure>`).join('')}</div>`;
  else if(P.start)mid=grid(P.grid,{cls:(a,c)=>a===0&&c===0?'cur':''})+'<p class="note">光っているマスがスタート。</p>';
  else if(P.walk)mid=grid(rep(4,()=>'kkkkk'))+'<p class="out" id="wt">「歩いてみる」をおしてね</p><div class="row"><button class="go" id="wk">歩いてみる</button></div>';
  else if('band'in P)mid=grid(P.grid,{rowCls:i=>i===P.band?'now':''})+'<p class="note">光っている列が、作り目の1だんめ。</p>';
@@ -61,7 +64,7 @@ function lesson(){const L=LESSONS[cur.l],N=L.pages.length;
  if(P.pair){const w=putFabric($('#f'),P.pair);if('band'in P)glow(w,P.pair,P.band,0,P.pair[0].length);
   if(P.touch)on('.ch button',b=>{const d=b.parentNode.dataset;V.querySelectorAll('td.cur').forEach(x=>x.classList.remove('cur'));b.parentNode.classList.add('cur');glow(w,P.pair,+d.r,+d.c);V.querySelectorAll('.chara').forEach(hop)})}
  if(P.fab)putFabric($('#f'),P.fab,false,P.tint?[190,150,110]:PINK,P.tint);
- if(P.one)putFabric($('#f'),rep(4,()=>P.one.repeat(4)));
+ if(P.one){const w=putFabric($('#f'),P.rows||rep(4,()=>P.one.repeat(4)));if(P.at)glow(w,P.rows,...P.at)}
  if(P.flip){const show=()=>{const w=putFabric($('#f'),P.rows||MIX,st.back);$('#t').innerHTML=P.ft?P.ft[st.back?1:0]:st.back?'裏がわ：<b>左</b>の3列が、ぽこぽこの裏目に見える。':'表がわ：<b>右</b>の3列が、Vの形の表目に見える。';w.classList.add('turn')};show();on('#fl',()=>{st.back=!st.back;st.ok=true;$('#next').disabled=false;show()})}
  on('#st',()=>{st.i++;draw()});
  on('#wk',b=>{b.disabled=true;V.querySelectorAll('.ch td').forEach(x=>x.className='');let k=0;const me=cur.st;const go=()=>{if(!cur||cur.st!==me)return;
@@ -69,7 +72,7 @@ function lesson(){const L=LESSONS[cur.l],N=L.pages.length;
    const row=Math.floor(k/5),ws=row%2===1,c=ws?4-k%5:k%5;V.querySelectorAll('td.cur').forEach(x=>x.className='ok');cellAt(row,c).className='cur';
    $('#wt').textContent=(k%5===0&&k?'くるっと返して、':'')+`${row+1}だんめは${ws?'左から右へ':'右から左へ'}`;const turn=k%5===4;k++;setTimeout(go,turn?900:380)};go()})}
 function askPage(P,st,top,foot,bind){
- const g=P.charts?'':P.cell?`<div class="bigsym">${sym(P.cell)}</div>`:grid(P.grid,{cols:P.cols,blank:P.blank,rep:P.rep,btn:!!P.tap&&!st.ok,cls:(a,c)=>P.mark&&P.mark[0]===a&&P.mark[1]===c?'cur':st.ok&&P.tap&&st.hit&&st.hit[0]===a&&st.hit[1]===c?'ok':''});
+ const g=P.charts||!P.cell&&!P.grid?'':P.cell?`<div class="bigsym">${sym(P.cell)}</div>`:grid(P.grid,{cols:P.cols,blank:P.blank,rep:P.rep,btn:!!P.tap&&!st.ok,cls:(a,c)=>P.mark&&P.mark[0]===a&&P.mark[1]===c?'cur':st.ok&&P.tap&&st.hit&&st.hit[0]===a&&st.hit[1]===c?'ok':''});
  V.innerHTML=top+`<h2>${P.ask}</h2>`+say(st.ok?P.bu?'budou':'pocha':!st.msg&&P.bu?'budou':'meri',st.ok?(P.bu?'そうだったんだ@！ ':'せいかい@！ ')+P.why:st.msg||P.bu||'まちがえても、だいじょうぶ@。ゆっくり考えて@。',st.ok)+g+(P.charts?`<div class="charts">${P.charts.map((c,i)=>`<button data-o="${i}" aria-label="${i+1}つめの編み図" ${st.ok?'disabled':''} class="${st.ok&&i===P.ans?'hit':''}">${grid(c)}</button>`).join('')}</div>`:'')+(P.opts?`<div class="opts">${P.opts.map((o,i)=>`<button data-o="${i}" ${st.ok?'disabled':''} class="${st.ok&&i===P.ans?'hit':''}">${o}</button>`).join('')}</div>`:'')+foot(st.ok);bind();
  const judge=(ok,hit)=>{if(ok){st.ok=true;st.hit=hit}else{st.miss++;st.msg='おしい@！ '+P.why+' もう一回やってみて@。'}draw()};
  on('[data-o]',b=>judge(+b.dataset.o===P.ans));on('.ch button',b=>{const d=b.parentNode.dataset;judge(P.tap(+d.r,+d.c),[+d.r,+d.c])})}
@@ -77,7 +80,7 @@ function readPage(P,st,top,foot,bind){const[n,row]=P.read,ws=isWS(n),seq=read(ro
  V.innerHTML=top+`<h2>${n}だんめを読もう</h2>`+say(fin?P.bu?'budou':'pocha':!st.msg&&P.bu?'budou':'meri',st.msg||P.bu||'どっちのはしから編む@？ 編みはじめのマスをタップして@。',fin)+
  grid([row],{first:n,btn:st.i<0,nums:false,cls:(_,c)=>ord(c)===st.i?'cur':ord(c)<st.i?'ok':''}).replace('class="ch"','class="ch big"')+
  `<p class="out">${fin?'文章にすると：'+words(seq):st.i>0?seq.slice(0,st.i).map(c=>JP[c]).join('・'):'編んだ目が、ここにならぶよ'}</p>`+
- (fin?'':`<div class="row"><button data-k="k" ${st.i<0?'disabled':''}>${RB.k}</button><button data-k="p" ${st.i<0?'disabled':''}>${RB.p}</button></div>`)+foot(fin);bind();
+ (fin?'':`<div class="row keys">${['k','p',...(P.keys||'')].map(k=>`<button data-k="${k}" ${st.i<0?'disabled':''}>${P.keys?sym(k):''}<span>${RB[k]}</span></button>`).join('')}</div>`)+foot(fin);bind();
  on('.ch button',b=>{const o=ord(+b.parentNode.dataset.c);if(o===0){st.i=0;st.msg=`そのとおり@！ ${n}だんめは${ws?'裏':'表'}のだんなの@。1目ずつ、どう編む@？`}else{st.miss++;st.msg=`${n}は${ws?'偶数だから裏のだん。左はし':'奇数だから表のだん。右はし'}からはじめる@。`}draw()});
  on('[data-k]',b=>{if(b.dataset.k===seq[st.i]){st.i++;st.msg=st.i<len?'うん、いいかんじ@。つぎの目は@？':st.miss?'さいごまで読めた@！':'まよわず読めた@！ すごい@！'}else{st.miss++;const c=JP[flip(seq[st.i])];st.msg=ws?`記号は${c}だけど、裏のだんは逆に編む@。だから${JP[seq[st.i]]}なの@。`:`表のだんは、記号のとおりに編む@。記号は${JP[seq[st.i]]}なの@。`}draw()})}
 function finish(L){S.les[cur.l]=true;chap=-1;S.at[cur.l]=0;save();quilt();checkBadges();const last=cur.l===LESSONS.length-1;
