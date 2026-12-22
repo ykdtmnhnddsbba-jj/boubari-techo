@@ -6,7 +6,7 @@ const save=()=>{if(JSON.stringify(S)===last)return;stamp(S,JSON.parse(last));kee
 // ドライブの記録と合わせたあとの描き直し。レッスンの途中では、画面を動かさない
 const refresh=()=>{quilt();if(!(cur&&page()==='lesson'))draw();checkBadges()};
 const V=document.getElementById('view'),$=s=>V.querySelector(s),on=(s,f)=>V.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
-const wb=t=>t.replace(/(.)編み$/,'$1<wbr>編み').replace('ドウォ','ド<wbr>ウォ');
+const wb=t=>t.replace(/(.)編み$/,'$1<wbr>編み').replace('ドウォ','ド<wbr>ウォ').replace('のマフ','の<wbr>マフ');
 const PINK=[232,140,145];
 // 記号の形は JIS。長い線の目が、上にかさなる
 const SYM={k:'M10 2V18',p:'M2 10H18',o:'M10 3.5a6.5 6.5 0 1 0 .01 0Z',l:'M17 3 3 17M10 10l7 7',r:'M3 3 17 17M10 10l-7 7',c:'M10 2V18M10 8 3 17M10 8l7 9',R:'M4 3 76 13M4 7.5 76 17.5M4 13 31 9.2M4 17.5 31 13.7M49 6.8 76 3M49 11.3 76 7.5',L:'M76 3 4 13M76 7.5 4 17.5M76 13 49 9.2M76 17.5 49 13.7M31 6.8 4 3M31 11.3 4 7.5'};
@@ -44,7 +44,7 @@ function lesson(){if(cur.quiz)return quizPage();const L=LESSONS[cur.l],N=L.pages
  const foot=(ok=true,t='つぎへ')=>`<div class="row">${cur.p?'<button id="back">もどる</button>':''}<button class="go" id="next" ${ok?'':'disabled'}>${t}</button></div>`;
  const bind=()=>{on('#map',()=>{cur=null;draw(true)});on('#back',()=>{cur.p--;cur.st=null;draw(true)});on('#next',()=>{cur.p++;cur.st=null;draw(true)})};
  if(P.tale){V.innerHTML=top+`<h2>${P.h}</h2>`+tale(P.tale)+foot();return bind()}
- if(P.calc)return calcPage(P,st,top,foot,bind);
+ if(P.calc)return(P.calc===2?fesPage:calcPage)(P,st,top,foot,bind);
  if(P.make)return makePage(P,st,top,foot,bind);
  if(P.draw)return drawPage(P,st,top,foot,bind);
  if(P.cread)return colorPage(P,st,top,foot,bind);
@@ -102,19 +102,21 @@ function finish(L){S.les[cur.l]=typeof S.les[cur.l]==='string'?S.les[cur.l]:S.le
 // les のある模様は、そのレッスンをクリアしたらふえる
 const pats=()=>Object.entries(PAT).filter(([k,v])=>v.les==null||S.les[v.les]||S.done[k]);
 let hint=false;
-function knit(){if(!pats().some(([k])=>k===S.pat))S.pat='mery';const p=PAT[S.pat],n=S.row[S.pat]||1,N=p.rows.length,ws=isWS(n),end=n>N;
+// loop=[はじめのだん, おわりのだん] の模様は、その間のだんを何回でもくり返す。S.row には「おわった回数×1000＋図のだん」を入れる
+function knit(){if(!pats().some(([k])=>k===S.pat))S.pat='mery';const p=PAT[S.pat],at=S.row[S.pat]||1,LP=p.loop,k=LP?Math.floor(at/1000):0,n=LP?at%1000||1:at,ws=isWS(n),end=n>p.rows.length,
+  more=LP?(n>LP[1]?Math.max(0,k-1):k)*(LP[1]-LP[0]+1):0,N=p.rows.length+more,lpEnd=LP&&n===LP[1],full=lpEnd&&k+1>=p.loops();
  V.innerHTML=`<h2>編むモード</h2><div class="pick">${pats().map(([k,v])=>`<button data-p="${k}" aria-pressed="${k===S.pat}"><i></i><span>${wb(v.name)}</span></button>`).join('')}</div>`+
- (end?`<p class="big">${N}だん編めた！</p><p>${p.fin||r('伏せ止め','ふせどめ')+'（目がほどけないように、とじるやり方）をして、糸を切ろう。'}</p>`:n===1?`<p class="big">1だんめ：作り目</p><p>毛糸の${r('帯','おび')}（まいてある紙）に「棒針15号」が入っている毛糸をえらんで、${p.sts?p.sts():p.rows[0].length+'目'}作ろう。つぎの2だんめは、裏のだんからはじまるよ。</p>${p.cast?`<p>${p.cast}</p>`:''}`:`<p class="big">${n}だんめ：${ws?'裏':'表'}のだん</p><p>${p.hue?(ws?'左から右へ、ぜんぶ<b>裏目</b>':'右から左へ、ぜんぶ<b>表目</b>')+'で編む。色は、見えたとおり。':ws?'左から右へ。記号と<b>逆</b>に編む。':'右から左へ。記号の<b>とおり</b>に編む。'}</p>`)+
- (p.hue&&!end?hueNote(p,n):'')+(end&&p.two&&!S.done[S.pat]?`<p class="big">いま編めたのは、どっち？</p><div class="row"><button id="again">1枚め。つぎは、2枚めを編む</button></div><div class="row"><button class="go" id="fin">2枚め。2枚そろった！</button></div>`:'')+(p.mem&&!end&&n>1?`<p class="note">${p.mem()}</p>`:'')+(p.tips&&p.tips[n]?`<p class="out">${p.tips[n]}</p>`:'')+(end||n===1?'':arrow(ws))+grid(p.rows,{hue:p.hue,rep:p.rep,rowCls:i=>i+1===n?'now':i+1<n?'done':'dim'})+
+ (end?`<p class="big">${N}だん編めた！</p><p>${p.fin||r('伏せ止め','ふせどめ')+'（目がほどけないように、とじるやり方）をして、糸を切ろう。'}</p>`:n===1?`<p class="big">1だんめ：作り目</p><p>毛糸の${r('帯','おび')}（まいてある紙）に「棒針15号」が入っている毛糸をえらんで、${p.sts?p.sts():p.rows[0].length+'目'}作ろう。つぎの2だんめは、裏のだんからはじまるよ。</p>${p.cast?`<p>${p.cast}</p>`:''}`:`<p class="big">${n}だんめ：${ws?'裏':'表'}のだん</p>${more?`<p class="note">図の${n}だんめ。はじめから数えると、${n+more}だんめだよ。</p>`:''}<p>${p.hue?(ws?'左から右へ、ぜんぶ<b>裏目</b>':'右から左へ、ぜんぶ<b>表目</b>')+'で編む。色は、見えたとおり。':ws?'左から右へ。記号と<b>逆</b>に編む。':'右から左へ。記号の<b>とおり</b>に編む。'}</p>`)+
+ (p.hue&&!end?hueNote(p,n):'')+(end&&p.two&&!S.done[S.pat]?`<p class="big">いま編めたのは、どっち？</p><div class="row"><button id="again">1枚め。つぎは、2枚めを編む</button></div><div class="row"><button class="go" id="fin">2枚め。2枚そろった！</button></div>`:'')+(p.mem&&!end&&n>1?`<p class="note">${p.mem(n,k)}</p>`:'')+(p.tips&&p.tips[n]?`<p class="out">${p.tips[n]}</p>`:'')+(end||n===1?'':arrow(ws))+grid(p.rows,{hue:p.hue,rep:p.rep,rowCls:i=>i+1===n?'now':i+1<n?'done':'dim'})+
  (end||n===1?'':hint?`<p class="out">${p.hint?p.hint(n):words(read(p.rows[n-1],n))}</p>`:'<div class="row"><button id="hint">文章のヒントを見る</button></div>')+
  (end||n===1?'':[...new Set(p.rows[n-1])].filter(c=>HOW[c]).map(c=>`<details class="hw"><summary>${sym(c)}<span>${RB[c]}の編み方</span></summary><ol>${HOW[c].map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join(''))+
- `<div class="row"><button id="prev" ${n===1?'disabled':''}>1だん<wbr>もどる</button>${end&&p.two&&!S.done[S.pat]?'':end?`<button class="go" id="fin">${S.done[S.pat]?'もう一度編む':'編めた！'}</button>`:`<button class="go" id="nx" style="flex:2">${n===1?'作り目ができた':'このだん、編めた'}</button>`}</div><div class="btns t2">${timeBtns('_k',ymd())}</div>`;bindTime(ymd());
+ `<div class="row"><button id="prev" ${n===1?'disabled':''}>1だん<wbr>もどる</button>${end&&p.two&&!S.done[S.pat]?'':end?`<button class="go" id="fin">${S.done[S.pat]?'もう一度編む':'編めた！'}</button>`:lpEnd?'':`<button class="go" id="nx" style="flex:2">${n===1?'作り目ができた':'このだん、編めた'}</button>`}</div>${lpEnd?`<div class="row"><button class="${full?'':'go'}" id="lp">編めた。${LP[0]}だんめにもどって、もう1回</button></div><div class="row"><button class="${full?'go':''}" id="nx">編めた。さいごのふちに進む</button></div>`:''}<div class="btns t2">${timeBtns('_k',ymd())}</div>`;bindTime(ymd());
  const go=v=>{S.row[S.pat]=v;hint=false;save();draw();document.querySelectorAll('header .chara').forEach(hop);
   // 長い図でも、つぎに見る所（題と案内、または、いまの段）を画面に出す
-  const w=V.querySelector('tr.now'),q=w&&w.getBoundingClientRect();if(!w||v===1||PAT[S.pat].tips?.[v])V.querySelector('.big').scrollIntoView();else if(q.top<60||q.bottom>innerHeight-140)w.scrollIntoView({block:'center'})};
+  const w=V.querySelector('tr.now'),q=w&&w.getBoundingClientRect();if(!w||v===1||PAT[S.pat].tips?.[LP?v%1000:v])V.querySelector('.big').scrollIntoView();else if(q.top<60||q.bottom>innerHeight-140)w.scrollIntoView({block:'center'})};
  V.querySelectorAll('[data-p] i').forEach(e=>{const v=PAT[e.parentNode.dataset.p];e.append(thumb(v.rows,v.col))});
- on('[data-p]',b=>{S.pat=b.dataset.p;hint=false;save();draw()});on('#hint',()=>{hint=true;draw()});on('#prev',()=>{addRows('_k',-1);go(n-1)});on('#nx',()=>{addRows('_k',1);go(n+1);checkBadges()});
- on('#again',()=>go(1));on('#fin',()=>{if(S.done[S.pat])return go(1);S.done[S.pat]=ymd();save();quilt();go(n);checkBadges()})}
+ on('[data-p]',b=>{S.pat=b.dataset.p;hint=false;save();draw()});on('#hint',()=>{hint=true;draw()});on('#prev',()=>{addRows('_k',-1);go(k&&(n===LP[0]||n===LP[1]+1)?(k-1)*1000+LP[1]:at-1)});on('#nx',()=>{addRows('_k',1);go(lpEnd?(k+1)*1000+n+1:at+1);checkBadges()});on('#lp',()=>{addRows('_k',1);go((k+1)*1000+LP[0]);checkBadges()});
+ on('#again',()=>go(1));on('#fin',()=>{if(S.done[S.pat])return go(1);S.done[S.pat]=ymd();save();quilt();go(at);checkBadges()})}
 function quilt(){document.getElementById('quilt').replaceChildren(...pats().map(([k,v])=>{const l=document.createElement('li');l.innerHTML='<b>'+wb(v.name)+'</b>';l.prepend(S.done[k]?thumb(v.rows,v.col):document.createElement('span'));return l}))}
 const page=()=>{const h=location.hash.slice(1);return['lesson','knit','log','memo','works','shop','badge','hall'].includes(h)?h:'room'};
 function draw(top){RND=false;const p=page(),B=document.body;if(p!=='shop'){pv=tryOn=null;dSel='';document.querySelector('.st-r').innerHTML=''}B.dataset.p=p;B.classList.toggle('in-les',p==='lesson'&&!!cur);
