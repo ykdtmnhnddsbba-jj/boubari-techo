@@ -185,3 +185,9 @@ details{margin-top:8px;font-size:15px}summary{cursor:pointer;font-weight:700;pad
 footer{color:#eaf5dd;font-size:14px;padding:22px 4px 0;text-shadow:0 1px 3px #0c2219}
 @media(min-width:700px){.say .chara{width:120px;height:120px}main{padding-top:28px}header .bk,header .fr{object-position:50% 78%}header .fr{object-position:50% 100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.motes{display:none}}
+
+/* 章のえらびと、お話 */
+.chaps{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}.chaps button{flex:1 1 30%;min-height:58px;padding:6px 8px;font-size:16px;line-height:1.3}.chaps small{display:block;font-size:12px}.chaps [aria-pressed=true]{border-image-source:url(img/ui/btn-sun.webp?v=1)}.chap-s{text-align:center;font-size:15px;margin:0}
+.tale{margin:14px 0 0;padding:16px 10px 6px;border-radius:20px;background:#fdf1d3;box-shadow:inset 0 0 0 2px #ecd09a}.tale .say .chara{width:86px;height:86px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.charts button{padding:10px 6px}.charts .ch{width:calc(100% - 12px);margin:6px auto}.charts .ch td{height:26px}.charts .ch th{width:15px;font-size:12px}.charts .hit{opacity:1;border-image-source:url(img/ui/btn-sun.webp?v=1)}
+.tb td{width:50%}
