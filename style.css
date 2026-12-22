@@ -27,6 +27,11 @@ dialog{width:min(92vw,460px);max-height:92dvh;padding:0;border:0;border-radius:2
 #signs{display:flex;gap:10px;max-width:640px;margin:-22px auto 0;padding:0 16px;position:relative;z-index:2}
 #signs a{flex:1;text-align:center;padding:13px 6px;text-decoration:none;font-weight:900;font-size:18px;line-height:1.4;color:#fff3dc;text-shadow:0 1px 2px #2d1a0c;border:1px solid transparent;border-image:url(img/ui/btn-dark.webp?v=1) 46 fill/17px stretch;filter:drop-shadow(0 4px 5px #12241a80)}
 #signs a[aria-current]{color:var(--ink);text-shadow:0 1px 0 #fff4c9;border-image-source:url(img/ui/btn-sun.webp?v=1)}
+/* おした時に、ブラウザが出す青い四角（タップの色と、文字や絵の選択）を消す。おしたことは、動きと明るさで見せる */
+html{-webkit-tap-highlight-color:transparent}
+button,a,summary,label,canvas,img,.rm,nav,table.ch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus:not(:focus-visible){outline:none}
+nav a:active{filter:brightness(1.08)}summary:active{opacity:.7}
 button{font-family:inherit;font-weight:900;font-size:18px;line-height:1.35;min-height:58px;padding:12px 20px;border:1px solid transparent;border-image:url(img/ui/btn-wood.webp?v=1) 46 fill/17px stretch;background:none;color:var(--ink);cursor:pointer;filter:drop-shadow(0 3px 3px #5a3d2447);transition:translate .1s,filter .1s}
 button.go{color:#fff;text-shadow:0 1px 3px #5e0f24,0 0 2px #5e0f24;border-image:url(img/ui/btn-go.webp?v=1) 56 fill/23px round;min-height:62px}
 button,h2{text-wrap:balance}button:active{translate:0 2px;filter:drop-shadow(0 1px 1px #5a3d2447) brightness(.96)}
