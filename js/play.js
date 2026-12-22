@@ -58,7 +58,7 @@ function timeDlg(p,d,add,timer){const was=timeOf(d,p),k=d+'|'+p+'|'+DEV,rest=was
 // ---- お知らせの窓。1つずつ順番に出す ----
 const pop=$id('pop'),popQ=[];
 function say2(html,then){popQ.push([html,then]);nextPop()}
-function nextPop(){if(pop.open||!popQ.length||cloudDlg.open||$id('sheet').open)return;const[h,f]=popQ.shift();pop.firstElementChild.innerHTML=h;pop.showModal();pop.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{pop.close();if(b.dataset.x&&f)f(b.dataset.x)})}
+function nextPop(){if(pop.open||!popQ.length||cloudDlg.open||$id('sheet').open)return;const[h,f]=popQ.shift();pop.firstElementChild.innerHTML=h;pop.showModal();pop.scrollTop=0;pop.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{pop.close();if(b.dataset.x&&f)f(b.dataset.x)})}
 pop.addEventListener('close',()=>{const y=room.querySelector('#r-yarn b');if(y)y.textContent=yarnNow()});
 pop.addEventListener('close',()=>setTimeout(nextPop,120));cloudDlg.addEventListener('close',()=>setTimeout(nextPop,120));$id('sheet').addEventListener('close',()=>setTimeout(nextPop,120));
 // 天井・かべ紙・ゆかの小さい見本は、t- の小さい絵を使う（full は大きく見せる時）
@@ -112,7 +112,7 @@ function roomPage(){const st=stats(),keepX=room.querySelector('.rm')?.scrollLeft
   ${edit?'':['pocha','budou'].map(w=>`<div class="po ${w}"><p hidden></p>${w==='pocha'&&news?'<button class="bang" aria-label="おしゃべりを聞く">！</button>':''}${chara(w)}</div>`).join('')}</div></div>
   <p class="chip" id="r-yarn">${YARN}<b>${yarnNow(st)}</b></p>
   ${sky.t==='night'?'<div class="dark"></div>':''}
-  <div class="rm-b">${edit?''+DECO.map(([k,n])=>`<button data-d="${k}">${n}</button>`).join(''):'<button id="r-edit">もようがえ</button><button id="r-badge">コレクション</button><button id="r-wear">きせかえ</button><button id="r-hall">トロフィー<wbr>の部屋</button>'}</div>${edit?'<button class="go" id="r-ok">できた</button><p class="chip tip">＋をおすと、小物をえらべるよ</p>':''}`;
+  <div class="rm-b">${edit?''+DECO.map(([k,n])=>`<button data-d="${k}">${n}</button>`).join(''):'<button id="r-edit">もようがえ</button><button id="r-badge">コレクション</button><button id="r-wear">きせかえ</button><button id="r-hall">トロフィー<wbr>の部屋</button>'}</div>${edit?'<button class="go" id="r-ok">できた</button><p class="chip tip">＋をおすと、小物をえらべるよ</p>':Object.keys(S.les).length?'':'<p class="chip tip">下の「レッスン」から、はじめよう！</p>'}`;
  if(!edit){if(sky.w==='snow'||sky.w==='rainbow')flag(sky.w);const h=new Date().getHours();if(h>=5&&h<7)flag('early')}
  const rm=room.querySelector('.rm');if(keepX!=null)rm.scrollLeft=keepX;else{const f=room.querySelector('.pn');rm.scrollLeft=Math.max(0,(f.offsetWidth-rm.clientWidth)*.55)}
  const c=(s,f)=>room.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b));
@@ -174,10 +174,10 @@ function show(i){if(isWear(i)){location.hash='room';const go=()=>pop.open||popQ.
 let logD=ymd(),calM=ymd().slice(0,7);
 const TOOL={k:'かぎ針',b:'棒針'};
 function logPage(){if(logD>ymd())logD=ymd();const st=stats(),today=logD===ymd(),d=unymd(logD),mine=id=>Object.keys(S.log).reduce((a,k)=>k.startsWith(logD+'|'+id+'|')?a+S.log[k]:a,0),L=Object.entries(S.pj).filter(([,p])=>!p.x).sort((a,b)=>(a[1].d?1:0)-(b[1].d?1:0)||b[1].a-a[1].a),on1=L.filter(([,p])=>!p.d);
- const [y,m]=calM.split('-').map(Number),first=new Date(y,m-1,1).getDay(),len=new Date(y,m,0).getDate();
+ const [y,m]=calM.split('-').map(Number),first=new Date(y,m-1,1).getDay(),len=new Date(y,m,0).getDate(),newB=`<div class="row"><button id="l-new" class="${on1.length?'':'go'}">＋ 新しい作品</button></div>`;      // 編んでいる物がない時は、いちばん上に出す
  V.innerHTML=recTabs('log')+`<div class="td"><h2>${today?'きょう':d.getMonth()+1+'月'+d.getDate()+'日に'}<wbr>編んだ記録</h2><p class="num"><b>${st.day[logD]||0}</b>だん<i></i><b>${st.min[logD]||0}</b>分${today?'':' <button id="l-today">きょうにもどる</button>'}</p></div>
  ${on1.map(([id,p])=>`<div class="pj"><p><b>${esc(p.n)}</b><small>${TOOL[p.t]}・ぜんぶで${st.pj[id]||0}だん${st.pmin[id]?'・'+hm(st.pmin[id]):''}</small></p><p class="cnt">${mine(id)}<small>だん</small>${timeOf(logD,id)?`<em>${hm(timeOf(logD,id))}</em>`:''}</p><div class="btns"><button data-a="${id}" data-n="-1" aria-label="${esc(p.n)}を1だんへらす" ${S.log[logD+'|'+id+'|'+DEV]?'':'disabled'}>−1</button><button class="go" data-a="${id}" data-n="1">+1だん</button><button data-a="${id}" data-n="5">+5</button><button data-a="${id}" data-n="10">+10</button></div><div class="btns t2">${timeBtns(id,logD)}</div><button class="lnk" data-f="${id}">完成した！</button></div>`).join('')||say('pocha','いま編んでいる物を、教えてほしい@！ かぎ針でも、棒針でもいい@。')}
- ${nextCards(st,1)}${nextBadge(st)}<div class="row"><button id="l-new" class="${on1.length?'':'go'}">＋ 新しい作品</button></div>
+ ${on1.length?nextCards(st,1)+nextBadge(st)+newB:newB+nextCards(st,1)+nextBadge(st)}
  ${osasoiCard()}<h2 class="sub">編み物カレンダー</h2><div class="cal-h"><button id="c-p" aria-label="前の月">‹</button><b>${y}年${m}月</b><button id="c-n" aria-label="次の月" ${calM>=ymd().slice(0,7)?'disabled':''}>›</button></div>
  <div class="cal">${['日','月','火','水','木','金','土'].map(x=>`<i>${x}</i>`).join('')}${rep(first,()=>'<s></s>').join('')}${rep(len,i=>{const k=calM+'-'+String(i+1).padStart(2,'0'),n=st.day[k]||0,t=st.min[k]||0,g=n?n<10?1:n<30?2:3:t?t<20?1:t<60?2:3:0;return`<button data-day="${k}" class="g${g}${k===logD?' cur':''}" ${k>ymd()?'disabled':''} aria-label="${i+1}日 ${n}だん ${t}分">${i+1}${n?`<b>${n}</b>`:t?`<b class="mi">${t<100?t+'分':Math.floor(t/60)+'時間'}</b>`:''}</button>`}).join('')}</div><p class="note">日にちをおすと、その日の記録をつけられるよ。</p>`;
  buddyIn($('.td'));
@@ -292,5 +292,5 @@ function stage(st,y){const A=$id('stall'),q=s=>A.querySelector(s),i=ITEM[dSel],m
  const put1=()=>{if(wr){S.wear[dWho+'.'+i.k]=i.id;if(tryOn)delete tryOn[i.k];save()}else if(at)put(...at,i.id);else{S.deco[i.k]=i.id;save()}};
  A.querySelectorAll('[data-z]').forEach(e=>e.onclick=()=>{const z=e.dataset.z;
   if(z==='next')pv.n=(pv.n+1)%pv.list.length;else if(z==='off'){S.wear[dWho+'.'+i.k]='';if(tryOn)delete tryOn[i.k];dSel='';save()}
-  else if(z==='buy')return say2(`<div class="big-it">${itemPic(i,1)}</div><h2>${i.n}</h2><p>毛糸${i.c}と、こうかんするめり？ のこりは${y-i.c}になるめり。</p><div class="row"><button data-x="">やめる</button><button class="go" data-x="buy">こうかんする</button></div>`,()=>{if(owned(i)||yarnNow()<i.c)return;S.own[i.id]=1;if(wr||at&&!slotOf(...at))put1();else save();shopPage();A.querySelectorAll('.chara').forEach(hop);checkBadges()});
+  else if(z==='buy')return say2(`<div class="big-it">${itemPic(i,1)}</div><h2>${i.n}</h2><p>毛糸${i.c}と、こうかんするめり？ のこりは${y-i.c}になるめり。</p><div class="row"><button data-x="">やめる</button><button class="go" data-x="buy">こうかん</button></div>`,()=>{if(owned(i)||yarnNow()<i.c)return;S.own[i.id]=1;if(wr||at&&!slotOf(...at))put1();else save();shopPage();A.querySelectorAll('.chara').forEach(hop);checkBadges()});
   else{put1();checkBadges()}shopPage();if(z==='on')hop(q('.st-w .chara'))})}
