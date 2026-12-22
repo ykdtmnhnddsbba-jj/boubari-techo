@@ -1,43 +1,56 @@
-// メリとぽちゃまるの絵と動き。class の a-… が動く部品（呼吸 body、まばたき eyes、腕 armL/armR、頭のゆれ head）
-const eye=(x,y,r)=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="#33211c"/><circle cx="${x+r*.32}" cy="${y-r*.36}" r="${r*.38}" fill="#fff"/><circle cx="${x-r*.35}" cy="${y+r*.4}" r="${r*.18}" fill="#fff" opacity=".85"/></g>`;
-const smile=(x,y,r)=>`<path d="M${x-r} ${y+r*.4}q${r} ${-r*1.7} ${r*2} 0" fill="none" stroke="#33211c" stroke-width="3" stroke-linecap="round"/>`;
-// 背中のとげ。頭のまわりにぐるっと
-const spikes=(n,cx,cy,R,Ry,r0,c)=>{const p=[];for(let i=0;i<=n*2;i++){const a=Math.PI*(.86+i/(n*2)*1.28),k=i%2;p.push(`${(cx+Math.cos(a)*(k?R:r0)).toFixed(1)} ${(cy+Math.sin(a)*(k?Ry:r0*.9)).toFixed(1)}`)}
- return`<path d="M${p.join('L')}Z" fill="${c}" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`};
-const needle=(x,y,a,c)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0V-24" stroke="#d9a566" stroke-width="4" stroke-linecap="round"/><circle cy="-26" r="5.500" fill="${c}"/><circle cx="-1.500" cy="-28" r="1.600" fill="#fff" opacity=".7"/></g>`;
-const ART={
- meri:()=>`<g class="a-body"><ellipse cx="60" cy="96" rx="25" ry="19" fill="#8a5a3c"/><ellipse cx="60" cy="98" rx="17" ry="14" fill="#fbe7c9"/><ellipse cx="48" cy="114" rx="8" ry="5" fill="#e9b98d"/><ellipse cx="72" cy="114" rx="8" ry="5" fill="#e9b98d"/>
-  <g class="a-armL" style="transform-origin:40px 90px"><ellipse cx="35" cy="95" rx="6" ry="9" fill="#e9b98d" transform="rotate(28 35 95)"/></g><g class="a-armR" style="transform-origin:80px 90px"><ellipse cx="85" cy="95" rx="6" ry="9" fill="#e9b98d" transform="rotate(-28 85 95)"/></g>
-  <g class="a-head" style="transform-origin:60px 88px">${needle(34,14,-28,'#c93a56')}${needle(60,6,0,'#ffd166')}${needle(86,14,28,'#5aa9a0')}${spikes(19,60,58,60,55,42,'#6f452e')}${spikes(16,60,57,50,46,34,'#8a5a3c')}<ellipse cx="60" cy="58" rx="42" ry="33" fill="#8a5a3c"/>
-  <circle cx="29" cy="40" r="9" fill="#a8744f"/><circle cx="29" cy="40" r="5" fill="#f4b3a6"/><circle cx="91" cy="40" r="9" fill="#a8744f"/><circle cx="91" cy="40" r="5" fill="#f4b3a6"/>
-  <path d="M60 48C50 30 22 38 22 62c0 18 18 27 38 27s38-9 38-27c0-24-28-32-38-14Z" fill="#fbe7c9"/><ellipse cx="31" cy="72" rx="8" ry="5" fill="#f79c98" opacity=".75"/><ellipse cx="89" cy="72" rx="8" ry="5" fill="#f79c98" opacity=".75"/>
-  <g class="a-eyes" style="transform-origin:60px 61px">${eye(41,61,8)}${eye(79,61,8)}</g><g class="a-joy" display="none">${smile(41,61,8)}${smile(79,61,8)}</g>
-  <ellipse cx="60" cy="69" rx="4.500" ry="3.500" fill="#5b3328"/><path d="M53 75q3.500 5 7 0q3.500 5 7 0" fill="none" stroke="#5b3328" stroke-width="2.500" stroke-linecap="round"/></g>
-  <path d="M38 86q22 13 44 0q4 7-1 10q-21 11-42 0q-5-3-1-10Z" fill="#2f7a57"/><path d="M74 95l9 2 1 17q-6 3-11 0Z" fill="#2f7a57"/><path d="M44 92l3 4 3-3M54 95l3 4 3-4M64 95l3 3 3-4M76 102l3 3 3-3" fill="none" stroke="#7fc29c" stroke-width="2" stroke-linecap="round"/></g>`,
- pocha:()=>`<g class="a-body"><path d="M39 66c-4 16-13 24-11 38 2 12 14 15 32 15s30-3 32-15c2-14-7-22-11-38Z" fill="#c4e79a"/><path d="M33 100c3 12 14 15 27 15s24-3 27-15c2 14-9 19-27 19s-29-5-27-19Z" fill="#a9d57f"/>
-  <g class="a-armL" style="transform-origin:32px 92px"><ellipse cx="26" cy="95" rx="6" ry="9" fill="#b5dd8b" transform="rotate(40 26 95)"/></g><g class="a-armR" style="transform-origin:88px 92px"><ellipse cx="94" cy="95" rx="6" ry="9" fill="#b5dd8b" transform="rotate(-40 94 95)"/></g>
-  <g class="a-head" style="transform-origin:60px 70px"><circle cx="24" cy="50" r="18" fill="#3b8f4a"/><circle cx="96" cy="50" r="18" fill="#3b8f4a"/><circle cx="38" cy="29" r="20" fill="#46a155"/><circle cx="82" cy="29" r="20" fill="#46a155"/><circle cx="60" cy="21" r="20" fill="#56b563"/><circle cx="44" cy="50" r="19" fill="#46a155"/><circle cx="76" cy="50" r="19" fill="#46a155"/><circle cx="60" cy="42" r="19" fill="#56b563"/>
-  ${[[52,14],[66,20],[34,24],[86,24],[20,46],[99,46],[46,42],[73,42],[60,34]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.500" fill="#8fd48f"/>`).join('')}<path d="M88 12q10-10 16 0q-6 9-16 0Z" fill="#c4e79a"/></g>
-  <ellipse cx="37" cy="87" rx="7" ry="4.500" fill="#f79c98" opacity=".75"/><ellipse cx="83" cy="87" rx="7" ry="4.500" fill="#f79c98" opacity=".75"/><g class="a-eyes" style="transform-origin:60px 78px">${eye(46,78,6.5)}${eye(74,78,6.5)}</g><g class="a-joy" display="none">${smile(46,78,7)}${smile(74,78,7)}</g>
-  <path d="M54 85q6 8 12 0Z" fill="#c8515c" stroke="#33211c" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M34 97q26 11 52 0l2 8q-28 12-56 0Z" fill="#f2b33d"/><path d="M42 103l3 3 3-3M55 106l3 3 3-3M69 105l3 3 3-3" fill="none" stroke="#fbe0a0" stroke-width="2" stroke-linecap="round"/></g>`};
-const NAME={meri:'メリ',pocha:'ぽちゃまる'};
-const chara=(who,joy)=>`<svg class="chara" data-who="${who}" data-joy="${joy?1:0}" viewBox="-6 -30 132 152" role="img" aria-label="${NAME[who]}">${ART[who]()}</svg>`;
-// 動き。全員を1つのループで動かす
-const still=matchMedia('(prefers-reduced-motion: reduce)');
-const M=new WeakMap();
+// メリとぽちゃまる。1枚の絵を細かい網目で曲げて動かす（呼吸・ゆれ・手ふり・ジャンプ・まばたき）。
+// 絵: img/<名前>.webp（ふつう）と <名前>_happy.webp（うれしい）。2枚は顔だけがちがい、体の位置は同じ。
+const NAME={meri:'メリ',pocha:'ぽちゃまる'},END={meri:'めり',pocha:'ぽちゃ'};   // END は語尾。セリフの @ がこれになる
+const RIG={                                    // 位置は絵の左上を0、右下を1とした割合
+ meri:{L:[.33,.655],R:[.665,.655],y:[.62,.65,.725,.76],reach:.055,neck:.60,eyes:[.41,.54]},
+ pocha:{L:[.36,.735],R:[.64,.735],y:[.668,.70,.785,.83],reach:.07,neck:.57,eyes:[.59,.67]}};
+const chara=(who,joy)=>`<canvas class="chara" width="8" height="8" data-who="${who}" data-joy="${joy?1:0}" role="img" aria-label="${NAME[who]}"></canvas>`;
+const still=matchMedia('(prefers-reduced-motion: reduce)'),PIC={},M=new WeakMap();
+for(const w in RIG)PIC[w]=['','_happy'].map(s=>{const i=new Image();i.src=`img/${w}${s}.webp?v=20261222b`;return i});
+const ready=w=>PIC[w].every(i=>i.complete&&i.naturalWidth);
+
+// ---- WebGL。使えない端末では、曲げずに絵をそのまま動かす ----
+const GL=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=512;
+ const g=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});if(!g)return null;
+ const vs=`attribute vec2 p;varying vec2 v;uniform vec4 b,arm,yy;uniform vec3 k;uniform float neck,reach;uniform vec2 wave;
+ void turn(inout vec2 q,vec2 o,float s,float a){float w=smoothstep(0.,reach,(q.x-o.x)*s)*smoothstep(yy.x,yy.y,q.y)*(1.-smoothstep(yy.z,yy.w,q.y));a*=w;vec2 d=q-o;q=o+vec2(d.x*cos(a)-d.y*sin(a),d.x*sin(a)+d.y*cos(a));}
+ void main(){v=p;vec2 q=p;turn(q,arm.xy,-1.,wave.x);turn(q,arm.zw,1.,wave.y);
+  float up=clamp((.92-q.y)/.82,0.,1.),h=smoothstep(neck+.06,neck-.25,q.y);
+  q.x+=b.x*up*up+b.y*h*(.4+.6*up);q.y+=b.y*(q.x-.5)*h*.5;
+  q=vec2(.5+(q.x-.5)*k.x,.92+(q.y-.92)*k.y-k.z);
+  gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0.,1.);}`;
+ const fs=`precision mediump float;varying vec2 v;uniform sampler2D a,c;uniform float joy,blink;uniform vec2 eyes;
+ void main(){float e=smoothstep(eyes.x-.02,eyes.x,v.y)*(1.-smoothstep(eyes.y,eyes.y+.02,v.y));gl_FragColor=mix(texture2D(a,v),texture2D(c,v),max(joy,blink*e));}`;
+ const P=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]]){const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)){console.warn(g.getShaderInfoLog(o));return null}g.attachShader(P,o)}
+ g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))return null;g.useProgram(P);
+ const n=36,a=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++){const q=(i,j)=>a.push((x+i)/n,(y+j)/n);q(0,0);q(1,0);q(0,1);q(0,1);q(1,0);q(1,1)}
+ g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array(a),g.STATIC_DRAW);const l=g.getAttribLocation(P,'p');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);
+ g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+ const u=Object.fromEntries(['b','arm','yy','k','neck','reach','wave','a','c','joy','blink','eyes'].map(x=>[x,g.getUniformLocation(P,x)])),T={};let dead=false;
+ cv.addEventListener('webglcontextlost',()=>{dead=true});
+ const load=w=>T[w]=PIC[w].map(i=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,i);for(const[k,v]of[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,v);return t});
+ return{cv,draw(w,s,m){if(dead)return false;const r=RIG[w];try{const t=T[w]||load(w);t.forEach((x,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,x)})}catch(e){dead=true;return false}
+  g.viewport(0,512-s,s,s);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
+  g.uniform1i(u.a,0);g.uniform1i(u.c,1);g.uniform4f(u.b,m.sway,m.head,0,0);g.uniform4f(u.arm,...r.L,...r.R);g.uniform4f(u.yy,...r.y);g.uniform3f(u.k,m.sx,m.sy,m.up);
+  g.uniform1f(u.neck,r.neck);g.uniform1f(u.reach,r.reach);g.uniform2f(u.wave,m.wave,-m.wave);g.uniform1f(u.joy,m.joy);g.uniform1f(u.blink,m.blink);g.uniform2f(u.eyes,...r.eyes);
+  g.drawArrays(g.TRIANGLES,0,n*n*6);return true}}})();
+
+// ---- 動き。画面にいる全員を1つのループで描く ----
 function hop(el){const m=M.get(el);if(m)m.hop=performance.now()}
 function animate(t){
- for(const el of document.querySelectorAll('.chara')){
-  let m=M.get(el);if(!m){const g=c=>el.querySelector('.a-'+c);m={s:el.dataset.who==='meri'?0:1.7,hop:el.dataset.joy==='1'?t:-9e9,next:t+1500+Math.random()*2500,body:g('body'),head:g('head'),eyes:g('eyes'),joy:g('joy'),L:g('armL'),R:g('armR')};
-   m.body.style.transformOrigin='60px 118px';M.set(el,m);el.addEventListener('click',()=>hop(el))}
-  const h=(t-m.hop)/1000,joy=h<1.6||el.dataset.joy==='1';m.eyes.setAttribute('display',joy?'none':'');m.joy.setAttribute('display',joy?'':'none');
-  if(still.matches)continue;
-  const a=t/1000+m.s,b=Math.sin(a*2.2),J=h<1.2?Math.abs(Math.sin(h/1.2*Math.PI*3))*(1-h/1.3):0,sq=h<1.2?Math.cos(h/1.2*Math.PI*6)*.05*(1-h/1.2):0;
-  m.body.style.transform=`translateY(${(-J*15).toFixed(2)}px) scale(${(1-b*.012+sq).toFixed(4)},${(1+b*.02-sq).toFixed(4)})`;
-  m.head.style.transform=`rotate(${(Math.sin(a*1.1)*2.4).toFixed(2)}deg) translateY(${(b*.8).toFixed(2)}px)`;
-  const w=joy?Math.sin(t/90)*16+24:b*5;m.L.style.transform=`rotate(${w.toFixed(1)}deg)`;m.R.style.transform=`rotate(${(-w).toFixed(1)}deg)`;
-  if(t>m.next+140)m.next=t+(Math.random()<.2?200:1800+Math.random()*3200);
-  const k=t>m.next?Math.abs((t-m.next)/70-1):1;m.eyes.style.transform=`scaleY(${Math.max(.08,k).toFixed(2)})`}
+ for(const el of document.querySelectorAll('.chara')){const w=el.dataset.who;if(!ready(w))continue;
+  let m=M.get(el);if(!m){m={s:w==='meri'?0:1.7,hop:el.dataset.joy==='1'?t:-9e9,next:t+1200+Math.random()*2500,joy:el.dataset.joy==='1'?1:0,x:el.getContext('2d')};M.set(el,m);el.addEventListener('click',()=>hop(el))}
+  const box=el.getBoundingClientRect();if(box.bottom<0||box.top>innerHeight)continue;
+  if(still.matches&&m.drawn&&t-m.hop>2000&&m.joy===(el.dataset.joy==='1'?1:0))continue;
+  const s=Math.min(512,Math.max(16,Math.round(box.width*Math.min(devicePixelRatio||1,2))));if(el.width!==s)el.width=el.height=s;
+  const h=(t-m.hop)/1000,glad=h<1.6||el.dataset.joy==='1',mv=still.matches?0:1,a=t/1000+m.s;
+  m.joy+=((glad?1:0)-m.joy)*.35;if(Math.abs(m.joy-(glad?1:0))<.02||!mv)m.joy=glad?1:0;
+  const live=h<1.2?1-h/1.2:0,J=mv*Math.abs(Math.sin(h/1.2*Math.PI*3))*live,sq=mv*Math.cos(h/1.2*Math.PI*6)*.07*live,b=mv*Math.sin(a*2.1);
+  if(t>m.next+150)m.next=t+(Math.random()<.2?220:1800+Math.random()*3200);
+  const f={sway:mv*Math.sin(a*1.05)*.016,head:mv*(Math.sin(a*1.05-.7)*.022+Math.sin(a*2.1)*.004),sx:1-b*.007+sq*.8,sy:1+b*.013-sq,up:J*.075,joy:m.joy,blink:mv&&t>m.next?1:0,wave:mv*(glad?.16+Math.sin(t/95)*.24:b*.05)};
+  m.x.clearRect(0,0,s,s);
+  if(GL&&GL.draw(w,s,f))m.x.drawImage(GL.cv,0,0,s,s,0,0,s,s);
+  else{m.x.save();m.x.translate(s*.5,s*(.92-f.up));m.x.rotate(f.sway*1.5);m.x.scale(f.sx,f.sy);m.x.drawImage(PIC[w][glad?1:0],-s*.5,-s*.92,s,s);m.x.restore()}
+  m.drawn=true}
  requestAnimationFrame(animate)}
 requestAnimationFrame(animate);
