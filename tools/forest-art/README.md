@@ -15,7 +15,7 @@
 | `season.py` | 季節の品（節分〜ハロウィン） |
 | `trophy.py` | 1つずつ形のちがうトロフィー `tp-名前-1`（`room.py` の道具を使う） |
 | `trophy5.py` | 5章のトロフィー2つ（`trophy.py` の道具を使い、`img/room/` まで書き出す） |
-| `trophy6.py` `trophy7.py` `trophy8.py` `trophy9.py` `trophy10.py` | 6章〜10章のトロフィー2つずつ（`trophy5.py` の書き出し方を使う） |
+| `trophy6.py` `trophy7.py` `trophy8.py` `trophy9.py` `trophy10.py` `trophy11.py` | 6章〜11章のトロフィー2つずつ（`trophy5.py` の書き出し方を使う） |
 | `hall.py` | トロフィーを飾る部屋の絵 `hall-名前`。物を置く場所の数字も `hall-名前.json` に出る |
 | `icon.py` | ホーム画面のアイコン（3人ならび）。人物の絵を変えたら作り直して、`index.html` と `manifest.webmanifest` の `?v=` を上げる |
 | `cut-budou.py` | ぶどうくんの絵の切り抜きと、ほっぺの赤み取り。緑の地の元絵はリポジトリに入れていない |
