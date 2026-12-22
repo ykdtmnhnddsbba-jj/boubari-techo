@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>【見本】あみ図の森</title><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="font-family:sans-serif;padding:24px">
+<p id="dm-msg">見本を用意しています…</p>
+<!-- 見本モード（開発者用）。index.html をそのまま読みこみ、作り物の記録を入れて見せる。ふつうの画面からはリンクしない。
+  ・本物の記録（localStorage・ドライブ）には、読みも書きもしない。端末の保存場所を、最初にメモリの中の物とすりかえる。
+    すりかえられなかったら、そこで止まる。Google の部品は読みこまず、通信も止める（CSP）
+  ・見本は data.js などの一覧から作る。小物・トロフィー・実績・レッスン・模様・季節がふえても、ここは直さなくてよい
+  ・選んだ内容は URL に置く。s=段階 d=日づけ h=時 y=足した毛糸。開き直すと、見本の最初の状態にもどる -->
+<script>
+const DM=(()=>{
+ const q=new URLSearchParams(location.search),STAGE={first:['まっさら',0],week:['1週間',7],month:['1か月',30],year:['1年',365],all:['ぜんぶ',0]};
+ const stage=STAGE[q.get('s')]?q.get('s'):'year',day=/^\d{4}-\d\d-\d\d$/.test(q.get('d')||'')?q.get('d'):'',hour=/^([01]?\d|2[0-3])$/.test(q.get('h')||'')?+q.get('h'):-1;
+ let yarn=Math.max(0,Math.min(1e6,+q.get('y')||0));
+
+ /* ---- 保存場所のすりかえ。どのファイルよりも先に行う ---- */
+ const mem=()=>{const m=new Map();return{getItem:k=>m.has(String(k))?m.get(String(k)):null,setItem:(k,v)=>{m.set(String(k),String(v))},removeItem:k=>{m.delete(String(k))},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}};
+ for(const n of['localStorage','sessionStorage']){const s=mem();Object.defineProperty(window,n,{value:s,configurable:false,writable:false});if(window[n]!==s)throw new Error('保存場所を分けられませんでした')}
+
+ /* ---- 日づけと時刻。季節の物を見るため ---- */
+ if(day||hour>=0){const R=Date,t=new R();if(day){const[y,m,d]=day.split('-');t.setFullYear(+y,m-1,+d)}if(hour>=0)t.setHours(hour,0,0,0);const off=t-R.now();
+  window.Date=class extends R{constructor(...a){if(a.length)super(...a);else super(R.now()+off)}static now(){return R.now()+off}}}
+
+ /* ---- 見本の記録を作る。app.js のすぐ前で呼ぶ ---- */
+ let seed=20261222;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},pick=a=>a[Math.floor(rnd()*a.length)];
+ const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const NAMES=['マフラー','コースター','あみぐるみ','ポットマット','ぼうし','小さなバッグ','ヘアバンド','ゆびなし手ぶくろ','ブランケット','くつした','ペンケース','ティッシュケース','ネックウォーマー','お花のモチーフ','ペットボトルカバー','クッションカバー','レッグウォーマー','スマホポーチ','きんちゃくぶくろ','ミニマフラー'];
+ const NOTE=['ふちの編み方をがんばった','色のくみあわせがお気に入り','とちゅうで3回ほどいた','プレゼントにした','つぎは、もっと長くしたい','','',''];
+ function make(){
+  const y0=yarnNow;yarnNow=st=>y0(st)+yarn;                              // 足した毛糸
+  if(stage==='first')return;
+  const all=stage==='all',now=new Date(),goal=k=>Math.max(0,...BADGES.filter(b=>b.k===k).map(b=>b.g),...TROPHY.filter(t=>t.s===k).map(t=>Math.max(...t.g)));
+  const N=all?Math.ceil(Math.max(goal('vis'),goal('days'),400)*1.4):STAGE[stage][1],part={week:.15,month:.45}[stage]||1,rate={week:.7,month:.65,year:.55}[stage]||.8;
+  // S は、このあと app.js が作る。集計の関数を使うために、いまだけ仮に置く（window の持ち物なので、app.js の let とぶつからない）
+  const s=window.S=blank(),D=Array.from({length:N},(_,i)=>{const d=new Date(now);d.setHours(12);d.setDate(d.getDate()-(N-1-i));return ymd(d)});
+  const V=D.map((d,i)=>i===0||i===N-1||rnd()<.88),K=D.map((d,i)=>V[i]&&(i===N-2||rnd()<rate)),kn=K.filter(Boolean).length;
+  // 1日の段数と分。「ぜんぶ」は、一覧の中のいちばん大きな目標にとどくようにする
+  const rowAvg=all?goal('rows')*1.1/kn:{week:7,month:10}[stage]||13,minAvg=all?Math.max(goal('hours')*60,goal('mins'))*1.1/kn:{week:18,month:22}[stage]||26;
+  // 作品。編んだ日を順番に分ける。最後の1つか2つは、まだ途中
+  const pn=all?Math.max(goal('fin'),goal('finK')+goal('finB'),goal('pjn'))+2:{week:1,month:3}[stage]||12,cut=Array.from({length:pn},(_,i)=>Math.round(kn*(i+1)/pn));
+  const PJ=cut.map((c,i)=>({id:'demo'+(i*7919+11).toString(36),n:NAMES[i%NAMES.length]+(i>=NAMES.length?' '+(Math.floor(i/NAMES.length)+1):''),t:i%5<3?'k':'b',end:c}));
+  const nl=Math.ceil(LESSONS.length*part),les=D.map(()=>0);for(let i=0;i<nl;i++)les[Math.floor(i/nl*(N-1)*(all||stage==='year'?.7:1))]++;
+  const pats0=Object.keys(PAT),np=Math.ceil(pats0.length*({week:.1,month:.3,year:.8}[stage]||1)),TR=mix(TREASURE),step=Math.max(1,Math.round(N/80));let li=0,ki=0,fi=0,done=0;
+  const award=d=>{for(let r=0;r<2;r++){const st=stats();for(const t of TROPHY)t.g.forEach((g,j)=>{if(st[t.s]>=g&&!s.seen[t.id+'.'+(j+1)])s.seen[t.id+'.'+(j+1)]=d});for(const b of BADGES)if(!s.seen[b.id]&&st[b.k]>=b.g)s.seen[b.id]=d}};
+  D.forEach((d,i)=>{const date=unymd(d),last=i===N-1;
+   for(let n=les[i];n--;)s.les[li++]=true;
+   if(V[i]){s.vis[d]=1;if(!i)s.seen.budou=d;for(const x of ITEMS)if(x.c==='gift'&&inSeason(x.sea,date))s.own[x.id]=1;
+    if(!last){if(rnd()<.6)s.talk[d]=1;if(rnd()<.8&&(all||fi<TREASURE.length*{week:.15,month:.5,year:.9}[stage]))s.find[d]=TR[fi++%TR.length].id}}        // きょうの分は残して、落とし物とおしゃべりを見られるようにする
+   if(K[i]){let p=PJ.findIndex(x=>ki<x.end);if(p<0)p=pn-1;const P=PJ[p],put=(id,k)=>{s.log[d+'|'+id+'|'+DEV]=Math.max(1,Math.round(rowAvg*(.3+rnd()*1.4)*k));if(rnd()<.9)s.time[d+'|'+id+'|'+DEV]=Math.max(3,Math.round(minAvg*(.35+rnd()*1.5)*k))};
+    if(!s.pj[P.id])s.pj[P.id]={n:P.n,t:P.t,a:+date};put(P.id,1);ki++;
+    const k=pats0.find(k=>!s.done[k]&&(PAT[k].les==null||s.les[PAT[k].les]));if(k&&done<np&&i>N*.1&&rnd()<Math.max(.15,np*2/kn)){s.log[d+'|_k|'+DEV]=PAT[k].rows.length;s.done[k]=true;s.row[k]=PAT[k].rows.length+1;done++}
+    if(ki>=P.end&&p<pn-(pn>4?2:1)){const m=pick(NOTE);Object.assign(s.pj[P.id],{d,m})}}
+   if(i%step&&!last)return;award(d);
+   const y=yarnNow()-yarn,L=ITEMS.filter(x=>typeof x.c==='number'&&x.c&&!s.own[x.id]&&(!x.sea||inSeason(x.sea,date))&&x.c<=y*.8);if(L.length)s.own[pick(L).id]=1});
+  if(all){                                                              // のこりも、ぜんぶそろえる
+   for(let i=0;i<LESSONS.length;i++)s.les[i]=true;for(const k in PAT){s.done[k]=true;s.row[k]=PAT[k].rows.length+1}
+   for(const x of ITEMS)if(typeof x.c==='number'&&x.c||x.c==='gift')s.own[x.id]=1;
+   const past=D.filter((d,i)=>V[i]&&i>N*.3);TREASURE.forEach((t,i)=>{if(!Object.values(s.find).includes(t.id))s.find[past[i]]=t.id});award(D[N-1]);
+   for(const b of BADGES)if(!s.seen[b.id])s.seen[b.id]=pick(past);for(const t of TROPHY)t.g.forEach((g,j)=>{const k=t.id+'.'+(j+1);if(!s.seen[k])s.seen[k]=pick(past)})}
+  else award(D[N-1]);
+  const k=Object.keys(PAT).find(k=>!s.done[k]&&(PAT[k].les==null||s.les[PAT[k].les]))||Object.keys(PAT)[0];s.pat=k;s.row[k]=Math.ceil(PAT[k].rows.length/2);
+  // 部屋のかざりと、きせかえ。季節の物は、その季節だけ
+  if(stage!=='week'){const ok=mix([...ITEMS,...TROPHY].filter(x=>owned(x)&&(!x.sea||inSeason(x.sea,now)))),used={},fill=all?1:{month:.6,year:.85}[stage],nr=stats().room;ok.sort((a,b)=>(b.sea?1:0)-(a.sea?1:0));
+   ROOMS.slice(0,nr).forEach((R,r)=>R.sp.forEach(([kind],i)=>{const x=rnd()<fill&&ok.find(x=>x.k===kind&&!used[x.id]);s.slot[r+'.'+i]=x?x.id:'';if(x)used[x.id]=1}));
+   for(const kind of['W','F']){const x=ok.find(x=>x.k===kind);if(x)s.deco[kind]=x.id}
+   for(const w of WHO_WEAR)for(const[kind]of WSLOT){const L=ok.filter(x=>x.k===kind);if(L.length)s.wear[w+'.'+kind]=(L.find(x=>!used[w+x.id]&&!Object.values(s.wear).includes(x.id))||L[0]).id}
+   award(D[N-1])}
+  localStorage.setItem('amizu.v1',JSON.stringify(s));delete window.S}
+
+ /* ---- 目じるしと、切りかえの窓。サイトの見た目とまざらないように、shadow DOM に置く ---- */
+ function panel(){
+  if(stage!=='first'){popQ.length=0;if(pop.open)pop.close()}                 // 開いたとたんのお知らせは出さない（まっさらのときだけ、はじめての人と同じに出す）
+  const go=o=>{const n=new URLSearchParams(location.search);for(const k in o)o[k]===''?n.delete(k):n.set(k,o[k]);const t='?'+n;if(t===location.search||t==='?'&&!location.search)location.reload();else location.search=t};
+  const now=new Date(),Y=now.getFullYear(),on=(mmdd)=>{const m=Math.floor(mmdd/100),d=mmdd%100,p=n=>String(n).padStart(2,'0');return`${Y}-${p(m)}-${p(d)}`},plus=n=>{const d=unymd(on(n));d.setDate(d.getDate()+3);return ymd(d)};
+  const SE=[['','きょう'],[on(410),'春'],[on(715),'夏'],[on(1015),'秋'],...Object.values(SEASONS).map(([n,a])=>[plus(a),n])],PG=[['room','へや'],['lesson','レッスン'],['knit','編むモード'],['log','きょうの記録'],['memo','ふりかえり'],['works','作品'],['badge','コレクション・実績'],['shop','お店'],['hall','トロフィーの部屋']];
+  const h=document.createElement('div'),R=h.attachShadow({mode:'open'}),b=(a,v,t,c)=>`<button data-${a}="${v}" aria-pressed="${!!c}">${t}</button>`;h.id='dm';document.body.append(h);
+  R.innerHTML=`<style>:host{all:initial}*{box-sizing:border-box;font-family:'Zen Maru Gothic',sans-serif;font-weight:700}.tag{position:fixed;right:6px;top:calc(var(--dm-y,6px) + env(safe-area-inset-top));z-index:90;padding:5px 11px;border:2px solid #fff;border-radius:99px;background:#6a3fa0;color:#fff;font-size:12px;line-height:1.3;box-shadow:0 2px 6px #0006;cursor:pointer}
+dialog{width:min(420px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px;border:0;border-radius:18px;background:#fffaf0;color:#2b2438;font-size:15px;line-height:1.6;box-shadow:0 8px 40px #0008}dialog::backdrop{background:#1a1030aa}h2{margin:0;font-size:18px}p{margin:4px 0;font-size:13px;color:#5b5468}h3{margin:14px 0 6px;font-size:14px}div{display:flex;flex-wrap:wrap;gap:6px}
+button,a,input{min-height:42px;padding:6px 12px;border:1.5px solid #b9a9d3;border-radius:12px;background:#fff;color:#2b2438;font-size:14px;line-height:1.4;text-decoration:none;cursor:pointer}button[aria-pressed=true]{background:#6a3fa0;border-color:#6a3fa0;color:#fff}:focus-visible{outline:3px solid #e2a33c;outline-offset:2px}.end{margin-top:16px;justify-content:space-between}</style>
+<button class="tag" type="button">見本モード</button><dialog aria-label="見本モード"><h2>見本モード</h2><p>入っているのは作り物の記録。本物の記録とGoogleドライブには、つながっていません。開き直すと、最初の見本にもどります。</p>
+<h3>どのくらい続けた状態？</h3><div>${Object.entries(STAGE).map(([k,[n]])=>b('s',k,n,k===stage)).join('')}</div>
+<h3>画面を見る</h3><div>${PG.map(([k,n])=>b('p',k,n)).join('')}${b('x','wear','きせかえ')}${b('x','bonus','ログインボーナス')}</div>
+<h3>日づけ（いま ${now.getMonth()+1}月${now.getDate()}日）</h3><div>${SE.map(([d,n])=>b('d',d,n,d===day)).join('')}<input type="date" aria-label="日づけをえらぶ" value="${ymd()}"></div>
+<h3>時間（空の色がかわる）</h3><div>${[['','いま'],[6,'朝'],[12,'昼'],[17,'夕方'],[21,'夜']].map(([v,n])=>b('h',v,n,v===''?hour<0:v===hour)).join('')}</div>
+<h3>毛糸をふやす</h3><div>${b('y',100,'+100')}${b('y',1000,'+1000')}</div>
+<p>レッスンは、問題に答えなくても「つぎへ」で進めます。</p><div class="end"><a href="./">見本をやめる</a><button data-x="close">とじる</button></div></dialog>`;
+  const d=R.querySelector('dialog'),c=(s,f)=>R.querySelectorAll(s).forEach(e=>e.onclick=()=>f(e.dataset));
+  R.querySelector('.tag').onclick=()=>d.showModal();d.onclick=e=>{if(e.target===d)d.close()};
+  c('[data-s]',o=>go({s:o.s}));c('[data-d]',o=>go({d:o.d}));c('[data-h]',o=>go({h:o.h}));R.querySelector('input').onchange=e=>e.target.value&&go({d:e.target.value});
+  c('[data-p]',o=>{d.close();cur=null;location.hash===`#${o.p}`?draw(true):location.hash=o.p});
+  c('[data-y]',o=>{yarn+=+o.y;const n=new URLSearchParams(location.search);n.set('y',yarn);history.replaceState(null,'','?'+n+location.hash);d.close();draw()});
+  c('[data-x]',({x})=>{d.close();if(x==='wear'){location.hash='room';wearSheet()}if(x==='bonus'){delete S.vis[ymd()];bonus();draw()}});
+  const free=()=>{const n=document.querySelector('#view #next:disabled');if(n)n.disabled=false};new MutationObserver(free).observe(V,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});free()}
+
+ /* ---- index.html を読んで、少しだけ変えて出す。思った形でなければ、出さずに止まる ---- */
+ async function start(){
+  const r=await fetch('index.html?dm='+Math.random(),{cache:'no-store'});if(!r.ok)throw new Error('ページを読みこめませんでした');let t=await r.text();
+  const app=/<script src="js\/app\.js[^>]*><\/script>/;
+  t=t.replace(/<script[^>]*src="(?:\.\.|https?:|\/)[^>]*><\/script>/g,'').replace(/<link rel="manifest"[^>]*>/,'').replace(/<title>/,'<title>【見本】');
+  if(!app.test(t)||/techo-google/.test(t))throw new Error('index.html の形が変わったので、止めました');
+  t=t.replace(/<meta charset="utf-8">/,m=>m+`<meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; frame-src 'none'; form-action 'none'"><style>#cloud,#a2hs{display:none!important}body[data-p=hall] #dm{--dm-y:58px}</style>`);
+  if(!t.includes('connect-src'))throw new Error('index.html の形が変わったので、止めました');
+  t=t.replace(app,m=>`<script>DM.make()<\/script>${m}<script>DM.panel()<\/script>`);
+  document.open();document.write(t);document.close()}
+ return{make,panel,start}})();
+DM.start().catch(e=>{document.getElementById('dm-msg').textContent='見本を出せませんでした。'+e.message});
+</script></body></html>
