@@ -11,6 +11,7 @@
 | `ui.py` | 看板 `sign`、紙のふち `frame`、かざり `sprig`、ボタン `btn-*`、吹き出し `bub-*`・`tail-*`、地図の小物 `stops`、`peg`・`beads`・`medals` |
 | `room.py` | ぽちゃまるの部屋。壁 `wall-*`、床 `floor-*`、ラグ `rug-*`、窓・たな・とびら `fix-*`、小物 `it-*`、お店 `shop-*`、メニューの絵 `ic-*` |
 | `trophy.py` | 1つずつ形のちがうトロフィー `tp-名前-1`（`room.py` の道具を使う） |
+| `hall.py` | トロフィーを飾る部屋の絵 `hall-名前`。物を置く場所の数字も `hall-名前.json` に出る |
 | `icon.py` | ホーム画面のアイコン（3人ならび）。人物の絵を変えたら作り直して、`index.html` と `manifest.webmanifest` の `?v=` を上げる |
 | `cut-budou.py` | ぶどうくんの絵の切り抜きと、ほっぺの赤み取り。緑の地の元絵はリポジトリに入れていない |
 | `post.py` | 筆あと・光の帯をつけて、軽い WebP を `img/ui/` に書き出す |
@@ -49,3 +50,9 @@ python3 post.py                       # 名前をつけると、その絵だけ
 4. `js/data.js` の `ITEMS` に1行足す。季節の物は最後に季節の名前をつける
 
 部屋は、少し上（20°）から見た絵で、物を置く場所は1部屋が 10×12 マスで、壁と床のさかいは上から3分の2。壁と床の絵だけは、引いて見せるために、上に1.4マス、下に2マス広い（`style.css` の `.bg`）。
+
+## トロフィーを飾る部屋を足す
+1. `hall.py` に `h_名前()` を作り、`HALL` に足す。物を置く台は `spot(x, y, z)` で場所を記録する。最後に `view(); out('名前')`
+2. 下書き `ART_S=6 ART_SCALE=.6 python3 hall.py 名前`、本番 `ART_S=16 python3 hall.py 名前`（2つ同時なら `ART_T=2`。1枚4分ほど）
+3. `python3 post.py hall` で `img/hall/名前.webp`（80〜130KB）ができる
+4. `js/data.js` の `HALL` に1行。`sp` は `hall-名前.json` の数字をそのまま写す

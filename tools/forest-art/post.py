@@ -57,12 +57,17 @@ def room(n):
     elif n.startswith('wall-'): i = i.crop((0, 0, i.width, round(i.height * .611))).convert('RGB')
     elif n.startswith('floor-'): i = i.crop((0, round(i.height * .607), i.width, i.height)).convert('RGB')
     name = n[3:] if n.startswith('it-') else n; i.save(f'{out}/{name}.webp', quality=84, method=6); return name, s
+def hall(n):
+    """トロフィーを飾る部屋。img/hall/ へ"""
+    a = load(n); a = bloom(brush(a, 1) * .45 + a * .55, .14); out = os.path.join(HERE, '../../img/hall'); os.makedirs(out, exist_ok=True); i = Image.fromarray((np.clip(a, 0, 1) * 255).astype('u1')).resize((1000, 1500), Image.LANCZOS); f = f'{out}/{n[5:]}.webp'; i.save(f, quality=78, method=6); print(n, i.size, os.path.getsize(f) // 1024, 'KB')
 def wear(n):
     """身につける小物。水彩の人物に合わせて、茶色のふちどりをつける。img/wear/ へ"""
     i = Image.open(f'{SRC}/{n}.png').convert('RGBA'); i = i.crop(i.getchannel('A').point(lambda v: 255 * (v > 40)).getbbox()); i.thumbnail((300, 300), Image.LANCZOS)
     c = Image.new('RGBA', (i.width + 12, i.height + 12)); c.paste(i, (6, 6)); a = c.getchannel('A'); f = np.asarray(c).astype('f4') / 255; f[..., :3] = brush(f[..., :3], 1) * .45 + f[..., :3] * .55
     e = np.asarray(a.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(.8))).astype('f4') / 255 * .85; A = f[..., 3]; o = A + e * (1 - A); rgb = (f[..., :3] * A[..., None] + np.array([.40, .27, .17]) * (e * (1 - A))[..., None]) / np.maximum(o, 1e-4)[..., None]
     q = Image.fromarray((np.dstack([np.clip(rgb, 0, 1), o]) * 255).astype('u1')); out = os.path.join(HERE, '../../img/wear'); os.makedirs(out, exist_ok=True); q.save(f'{out}/{n[3:]}.webp', quality=86, method=6); return n[3:], q.size
+if __name__ == '__main__' and 'hall' in sys.argv:
+    [hall(f[:-4]) for f in sorted(os.listdir(SRC)) if f.startswith('hall-') and f.endswith('.png')]; sys.exit()
 if __name__ == '__main__' and 'wear' in sys.argv:
     for f in sorted(os.listdir(SRC)):
         if f.startswith('wr-'): print(*wear(f[:-4]))
