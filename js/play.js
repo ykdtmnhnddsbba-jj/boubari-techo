@@ -245,9 +245,10 @@ function stage(st,y){const A=$id('stall'),q=s=>A.querySelector(s),i=ITEM[dSel],m
    w.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.w){dWho=b.dataset.w;tryOn=null}else dSlot=b.dataset.k;dSel='';shopPage()})}
   w.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===dSlot))}
  const at=pv&&pv.list[pv.n];
- if(mode==='r'){const e=q('.st-r'),W=e.clientWidth,H=e.clientHeight,k=i.k,h=Math.max(H*(k==='s'?3.4:2.1),W*1.2/st.room),pw=h*10/12;e.innerHTML=`<div class="rm-in" style="height:${h}px">${panels(st,skyNow(),roomBg())}</div>`;
-  const[x,v]=at?[at[0]*pw+pw*ROOMS[at[0]].sp[at[1]][1]/100,h*ROOMS[at[0]].sp[at[1]][2]/100-(k==='w'?0:SIZE[id2(i)][1]*pw/20)]:[pw/2,k==='F'?h:h*.33],lim=(a,m)=>Math.min(0,Math.max(-m,a));
-  e.firstChild.style.transform=`translate(${lim(W/2-x,pw*st.room-W)}px,${lim(H/2-v,h-H)}px)`}
+ // 部屋がまるごと入る引き。部屋の外がわは、同じ壁とゆかをつづけて見せる
+ if(mode==='r'){const e=q('.st-r'),W=e.clientWidth,h=e.clientHeight,pw=h*10/12,all=pw*st.room,sp=at&&ROOMS[at[0]].sp[at[1]],x=at?(at[0]+sp[1]/100)*pw:pw/2,c=at?(at[0]+.5)*pw:pw/2,X0=all<=W?(W-all)/2:Math.min(0,Math.max(W-all,W/2-(x+c)/2)),X=at&&i.k==='w'&&sp[2]<30?Math.min(X0,W-158-x):X0,bg=roomBg();      // 右上のボタンに、かくれないように
+  let y=0;if(at){const[iw,ih]=SIZE[art(i.id)],k=i.k,q1=k==='s'?Math.min(.62,1.32/ih):k==='w'&&sp[2]<19?Math.min(1,2.15/ih):1;y=h*sp[2]/100-ih*q1*pw/10*(k==='w'?.5:1)}
+  e.innerHTML=`<div class="st-bg" style="${bg};background-size:${pw}px 66.8%,${pw}px 33.6%;background-position:${X}px 0,${X}px 100%"></div><div class="rm-in" style="height:${h}px;transform:translateX(${X}px)">${panels(st,skyNow(),bg)}</div>${at?`<i class="here" style="left:${X+x}px;top:${Math.max(30,y)}px"></i>`:''}`}
  else q('.st-r').innerHTML='';
  // メリのひとことと、ボタン
  const o=i&&owned(i),b=i&&bdOf(i),wr=i&&isWear(i),can=i&&!o&&typeof i.c==='number'&&y>=i.c,now=o&&(wr?S.wear[dWho+'.'+i.k]===i.id:at?slotOf(...at)===i.id:S.deco[i.k]===i.id);
@@ -259,4 +260,3 @@ function stage(st,y){const A=$id('stall'),q=s=>A.querySelector(s),i=ITEM[dSel],m
   if(z==='next')pv.n=(pv.n+1)%pv.list.length;else if(z==='off'){S.wear[dWho+'.'+i.k]='';if(tryOn)delete tryOn[i.k];dSel='';save()}
   else if(z==='buy')return say2(`<div class="big-it">${itemPic(i)}</div><h2>${i.n}</h2><p>毛糸${i.c}と、こうかんするめり？ のこりは${y-i.c}になるめり。</p><div class="row"><button data-x="">やめる</button><button class="go" data-x="buy">こうかんする</button></div>`,()=>{if(owned(i)||yarnNow()<i.c)return;S.own[i.id]=1;if(wr||at&&!slotOf(...at))put1();else save();shopPage();A.querySelectorAll('.chara').forEach(hop);checkBadges()});
   else{put1();checkBadges()}shopPage();if(z==='on')hop(q('.st-w .chara'))})}
-const id2=i=>art(i.id);
