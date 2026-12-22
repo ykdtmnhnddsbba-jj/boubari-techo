@@ -7,7 +7,15 @@ const RIG={                                    // 位置は絵の左上を0、�
  budou:{L:[.375,.80],R:[.63,.80],y:[.74,.86,.97,1],reach:.10,neck:.45,eyes:[.417,.289,.563,.285],eye:[.021,.017],amp:.4}};
 const chara=(who,joy)=>`<canvas class="chara" width="8" height="8" data-who="${who}" data-joy="${joy?1:0}" role="img" aria-label="${NAME[who]}"></canvas>`;
 const still=matchMedia('(prefers-reduced-motion: reduce)'),PIC={},M=new WeakMap();
-for(const w in RIG)PIC[w]=['','_happy'].map(s=>{const i=new Image();i.src=`img/${w}${s}.webp?v=20261222c`;return i});
+// ---- 絵を読む順番。いま見えている物を先に読み、見えていない物（横の部屋、ほかの画面の絵、手紙の絵）は、そのあとで読む ----
+// picWarm() のあとは、ぜんぶふつうに読む。whenWarm(f) は、見えている物がそろってから f をする
+let warmed=false;const warmQ=[],whenWarm=f=>{warmed?f():warmQ.push(f)},saver=()=>!!(navigator.connection&&navigator.connection.saveData);
+const picNow=e=>{const d=e.dataset;if(d.bg){e.style.cssText=d.bg;delete d.bg}else{e.src=d.src;delete d.src}};
+function picWarm(){if(warmed)return;warmed=true;document.querySelectorAll('.pn [data-src],.pn [data-bg]').forEach(picNow);for(const f of warmQ.splice(0))f()}
+addEventListener('load',()=>setTimeout(picWarm,50));addEventListener('pointerdown',picWarm,{once:true,capture:true});setTimeout(picWarm,8000);
+const picUrl=(w,s='')=>`img/${w}${s}.webp?v=20261222c`,need=w=>{for(const i of PIC[w])if(!i.src){i.fetchPriority=warmed?'auto':'high';i.src=i.dataset.u}};
+for(const w in RIG)PIC[w]=['','_happy'].map(s=>{const i=new Image();i.dataset.u=picUrl(w,s);return i});
+whenWarm(()=>{for(const w in PIC)need(w);if(saver())return;document.querySelectorAll('header img,#stall img').forEach(i=>{i.loading='eager'});new Image().src='img/ui/trail.webp?v=1'});
 // ---- きせかえ。小物を、もとの絵（2枚とも）に重ねてから動かすので、ジャンプやまばたきでも、ずれない ----
 // SPOT: 人ごとのつける場所 [よこ, たて, 大きさの倍率]。H=あたま E=め N=くび G=両手 Gr=手ぶくろの向き I=手に持つ物 B=むね C=せなか
 // PLACE: 小物ごとの [よこずれ, たてずれ, はば, かたむき, 'hold'=かた手に持つ]。PLACE_W: その人だけ場所を変える小物
@@ -67,11 +75,13 @@ const GL=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=512;
 const SMILE=3000,SMILE_SELF=2600,nextSmile=t=>t+7000+Math.random()*7000;
 function hop(el){const m=M.get(el);if(m){m.hop=performance.now();m.till=m.hop+SMILE}}
 function animate(t){
- for(const el of document.querySelectorAll('.chara')){const w=el.dataset.who;if(!ready(w))continue;const dk=dress(w);
+ for(const el of document.querySelectorAll('.chara')){const w=el.dataset.who,box=el.getBoundingClientRect();if(!box.width)continue;if(!ready(w)){need(w);continue}const dk=dress(w);
   let m=M.get(el);if(!m){m={s:{meri:0,pocha:1.7,budou:3.1}[w],hop:el.dataset.joy==='1'?t:-9e9,till:el.dataset.joy==='1'?t+SMILE:0,self:nextSmile(t)-4000,arm:0,t,next:t+1200+Math.random()*2500,joy:el.dataset.joy==='1'?1:0,x:el.getContext('2d')};M.set(el,m);el.addEventListener('click',()=>hop(el))}
-  const box=el.getBoundingClientRect();if(!box.width||box.bottom<0||box.top>innerHeight)continue;
+  if(box.bottom<0||box.top>innerHeight)continue;
   const s=Math.min(512,Math.max(16,Math.round(box.width*Math.min(devicePixelRatio||1,2)))),same=el.width===s;if(!same)el.width=el.height=s;
   if(still.matches&&same&&m.drawn&&m.dk===dk&&t>m.till+100&&m.joy===(el.dataset.joy==='1'?1:0))continue;
+  // ゆっくり息をしているだけの時は、1秒に30回かけば、なめらかに見える（電池と、ほかの動きのため）。ジャンプ、手ふり、笑顔、まばたきの間は、毎回かく
+  const joy1=t<m.till||el.dataset.joy==='1';if(same&&m.drawn&&m.dk===dk&&t-m.t<28&&t<=m.next&&t<=m.self&&t>m.hop+1300&&!joy1&&m.joy===0&&m.arm<.01)continue;
   const h=(t-m.hop)/1000,mv=still.matches?0:1,a=t/1000+m.s,dt=Math.min(100,t-m.t);m.t=t;
   if(mv&&t>m.self){m.till=Math.max(m.till,t+SMILE_SELF);m.self=nextSmile(t+SMILE_SELF)}
   const glad=t<m.till||el.dataset.joy==='1',arm=h<SMILE/1000||el.dataset.joy==='1'?1:0;

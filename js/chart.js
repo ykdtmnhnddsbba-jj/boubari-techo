@@ -32,11 +32,15 @@ function words(seq){const g=[];for(const c of seq){const l=g[g.length-1];l&&l[0]
   return'「'+g.slice(0,u).map(WN).join('、')+'」を'+g.length/u+'回くり返す';
  return g.map(WN).join('、')}
 // ---- 編み地の絵 ----
+const newCv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 function fabric(rows,col,back,tint){            // tint=裏目の所だけ、ちがう色にする
  if(back)rows=rows.map(r=>[...r].reverse().map(flip).join(''));
- const W=44,H=34,R=8.5,nr=rows.length,nc=rows[0].length,w=nc*W+40,h=nr*H+70,cv=document.createElement('canvas');cv.width=w;cv.height=h;
- const cx=cv.getContext('2d'),im=cx.createImageData(w,h),d=im.data,z=new Float32Array(w*h).fill(-1e9),b=[];
+ const W=44,H=34,R=8.5,nr=rows.length,nc=rows[0].length,w=nc*W+40,h=nr*H+70,cv=newCv(w,h);
+ const cx=cv.getContext('2d'),im=cx.createImageData(w,h),d=im.data,z=new Float32Array(w*h).fill(-1e9),b=[],m1=nc*150;
  for(let y=-9;y<10;y++)for(let x=-9;x<10;x++){const q=x*x+y*y;if(q<=R*R){const e=Math.sqrt(R*R-q);b.push([x,y,e,Math.max(0,Math.min(1,.45+.55*(-.35*x-.5*y+.78*e)/R))])}}
+ // 速くかくための表（かき上がりは同じ）。玉の1点ごとの [ずれ, 高さ, 明るさ, 糸の目の番号] と、糸の目の明るさ。sin は同じ値を何度も使うので、先に1回だけ計算する
+ const K=b.length,bi=new Int32Array(K),be=new Float64Array(K),bl=new Float64Array(K),bs=new Int32Array(K),tw=new Float64Array(m1*33);
+ b.forEach(([x,y,e,l],i)=>{bi[i]=y*w+x;be[i]=e;bl[i]=l;bs[i]=x+y+16});for(let n=0;n<m1;n++)for(let i=0;i<33;i++)tw[n*33+i]=.9+.1*Math.sin((i-16)*.45+n*.32);
  // 上のだんの記号が、この目をどこへ引っぱるか（かけ目の下は目がいなくなって、穴があく）
  const pull=rows.map((_,r)=>{const m=Array(nc).fill(0),up=Array(nc).fill(0),R1=rows[r+1];if(R1&&/[olrc]/.test(R1)){let j=rows[r].search(/\S/);[...R1].forEach((x,i)=>{if(x===' ')return;const n=use(x);for(let q=0;q<n&&j<nc;q++,j++){m[nc-1-j]=(j-i)*W;up[nc-1-j]=x==='l'&&q===1||x==='r'&&q===0||x==='c'&&q===1?6:0}})}return[m,up]});
  const holes=rows.flatMap((row,r)=>[...row].flatMap((x,i)=>x==='o'?[[20+(nc-i-.5)*W,h-35-(r+.5)*H+H*.25]]:[]));   // かけ目の穴を、まるく広げる
@@ -48,8 +52,9 @@ function fabric(rows,col,back,tint){            // tint=裏目の所だけ、ち
    const hd=(1-Math.cos(a))/2;let X=Math.round(20+t*W+W*.2*Math.sin(2*a)*(pm[c]?1-.5*hd:1)+pm[c]*hd**1.3),Y=Math.round(h-35-(r+.5)*H+H*.86*Math.cos(a));let Z=-7*g*Math.cos(2*a)+pu[c]*hd;
    if(CR.length){const v=(h-35-Y)/H,A=cross(c,r,v),B=o===c?A:cross(o,r,v),D=A[0]*m+B[0]*(1-m);X=Math.round(X+D);Z+=A[1]*m+B[1]*(1-m)-(Math.abs(A[0]-B[0])>W?22*(1-m):0)}
    for(const[hx,hy]of holes){const dx=X-hx,dy=Y-hy,q=Math.hypot(dx,dy)||1;if(q<44){const k=(19+q*25/44)/q;X=Math.round(hx+dx*k);Y=Math.round(hy+dy*k)}}
-   for(const[x,y,e,l]of b){const px=X+x,py=Y+y;if(px<0||py<0||px>=w||py>=h)continue;const i=py*w+px;if(Z+e<=z[i])continue;z[i]=Z+e;
-    const k=l*(.9+.1*Math.sin((x+y)*.45+n*.32))*(1+Z*.018),q=tint&&s[c]<0?tint:col.hue?col.pal[col.hue[r][back?c:nc-1-c]]:col;d[i*4]=q[0]*k;d[i*4+1]=q[1]*k;d[i*4+2]=q[2]*k;d[i*4+3]=255}}});
+   const q=tint&&s[c]<0?tint:col.hue?col.pal[col.hue[r][back?c:nc-1-c]]:col,q0=q[0],q1=q[1],q2=q[2],zk=1+Z*.018,T=n*33,O=Y*w+X,edge=X<8||Y<8||X>=w-8||Y>=h-8;
+   for(let j=0;j<K;j++){if(edge){const px=X+b[j][0],py=Y+b[j][1];if(px<0||py<0||px>=w||py>=h)continue}const i=O+bi[j],Q=Z+be[j];if(Q<=z[i])continue;z[i]=Q;
+    const k=bl[j]*tw[T+bs[j]]*zk,p=i*4;d[p]=q0*k;d[p+1]=q1*k;d[p+2]=q2*k;d[p+3]=255}}});
  // なわのすきまは、うしろの毛糸のかげで暗く見える
  for(const[q,a]of CR){const x0=20+(a-3.2)*W,x1=20+(a+1.2)*W,y0=h-35-(q+1.9)*H,y1=h-35-(q-1.9)*H;for(let y=y0|0;y<y1;y++)for(let x=x0|0;x<x1;x++){const i=y*w+x;if(z[i]<-1e8){d[i*4]=col[0]*.42;d[i*4+1]=col[1]*.38;d[i*4+2]=col[2]*.36;d[i*4+3]=255}}}
  cx.putImageData(im,0,0);return cv}
@@ -60,6 +65,13 @@ const THO=new IntersectionObserver(L=>{for(const e of L)if(e.isIntersecting){THO
 function thumb(rows,col){const key=rows.join()+'|'+col,cv=document.createElement('canvas');cv.width=280;cv.height=Math.round(280*(rows.length*34+70)/(rows[0].length*44+40));
  const put=src=>cv.getContext('2d').drawImage(src,0,0),old=TH.get(key);if(old){put(old);return cv}
  cv.job=[key,rows,col,cv,put];THO.observe(cv);return cv}
-function thumbs(){const[key,rows,col,cv,put]=THQ[0];
- try{if(!cv.isConnected)return;if(!TH.has(key)){const s=document.createElement('canvas'),x=s.getContext('2d');s.width=cv.width;s.height=cv.height;x.imageSmoothingQuality='high';x.drawImage(fabric(rows,col),0,0,s.width,s.height);if(TH.size>59)TH.delete(TH.keys().next().value);TH.set(key,s)}
- put(TH.get(key))}finally{THQ.shift();if(THQ.length)setTimeout(thumbs)}}
+// かくのは、画面とは別の所（Worker）。かいている間も、画面は止まらない。Worker が使えない端末では、これまでどおり画面の側でかく
+const small=(rows,col,w,h)=>{const s=newCv(w,h),x=s.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(fabric(rows,col),0,0,w,h);return s};
+let THW=null;try{if(window.Worker&&window.OffscreenCanvas&&OffscreenCanvas.prototype.transferToImageBitmap){const u=URL.createObjectURL(new Blob([`const newCv=(w,h)=>new OffscreenCanvas(w,h),flip=${flip},USE=${JSON.stringify(USE)},use=${use},small=${small};${fabric}
+onmessage=e=>{const b=small(...e.data).transferToImageBitmap();postMessage(b,[b])}`],{type:'text/javascript'}));THW=new Worker(u)}}catch(e){THW=null}
+if(THW){THW.onmessage=e=>thumbs(e.data);THW.onerror=THW.onmessageerror=()=>{THW=null;if(THQ.length)setTimeout(thumbs)}}
+function thumbs(bmp){if(!THQ.length)return;const[key,rows,col,cv,put]=THQ[0];
+ try{if(!TH.has(key)&&(bmp||cv.isConnected)){if(!bmp&&THW){THW.postMessage([rows,Object.assign([...col],{hue:col.hue,pal:col.pal}),cv.width,cv.height]);return}
+   if(TH.size>59)TH.delete(TH.keys().next().value);let s=bmp;if(bmp){s=newCv(cv.width,cv.height);s.getContext('2d').drawImage(bmp,0,0);bmp.close()}TH.set(key,s||small(rows,col,cv.width,cv.height))}
+  if(cv.isConnected)put(TH.get(key))}catch(e){if(THW)THW=null;else THQ.shift();if(THQ.length)setTimeout(thumbs);return}
+ THQ.shift();if(THQ.length)setTimeout(thumbs)}

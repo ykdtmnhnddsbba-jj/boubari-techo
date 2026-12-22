@@ -1,6 +1,6 @@
 /* トロフィーを飾る部屋（#hall）。部屋の絵は tools/forest-art/hall.py、中身の表は data.js の HALL。
    えらんでいない場所には、持っているトロフィーを自動でかざる。S.hall に残すのは、自分でえらんだ所だけ（'' は「何も置かない」） */
-let hR='',hSaid='',hT=0;
+let hR='',hSaid='',hT=0,hPre=0;
 const hallOk=(r,t)=>!r.w||t.sr===r.w||(t.m||'').includes(r.w[0]),hallOpen=(r,st)=>!r.u||!!S.flag['hr.'+r.id]||st[r.u]>=r.at,hallWho=r=>r.c&&(r.c[0]==='day'?['meri','pocha','budou'][(dayNo(ymd(),'hall')+HALL.indexOf(r))%3]:r.c[0]);
 const hallSlots=r=>{const own=TROPHY.filter(t=>hallOk(r,t)&&tier(t.id)),pick=r.sp.map((_,i)=>S.hall[r.id+'.'+i]),used=new Set(pick.filter(Boolean)),rest=own.filter(t=>!used.has(t.id)&&(!r.f||r.f.includes(t.sr))).sort((a,b)=>r.f?r.f.indexOf(a.sr)-r.f.indexOf(b.sr):(b.sr===r.w)-(a.sr===r.w));
  return pick.map(v=>v===''?'':v&&ITEM[v]&&tier(v)?v:(rest.shift()||{id:''}).id)};
@@ -17,7 +17,9 @@ function hallPage(){const st=stats(),H=$id('hall');checkBadges();if(!HALL.some(r
  on1('[data-r]',b=>{hR=b.dataset.r;hallPage()});on1('[data-h]',b=>{const i=+b.dataset.h,k='h.'+r.id+'.'+i,nw=!S.flag[k];flag(k);hallSay(r,r.hot[i][4]);if(nw)checkBadges()});
  on1('.h-s',b=>{const i=+b.dataset.i,id=L[i];if(b.dataset.n)return trophyDlg(ITEM[b.dataset.n]);if(!id)return hallPick(r,i,'');const t=ITEM[id],k=tier(id);
   say2(`<div class="big-it">${itemPic(t)}</div><h2>${t.n}${t.g.length===3?`（${RANK[k]}）`:''}</h2><p>${t.d}</p>${typeof S.seen[id+'.'+k]==='string'?`<p class="note">${md(S.seen[id+'.'+k])}にもらったよ</p>`:''}<div class="row"><button data-x="">とじる</button><button class="go" data-x="c">かざる物をかえる</button></div>`,()=>hallPick(r,i,id))});
- const c=H.querySelector('.h-c canvas');if(c)c.addEventListener('click',()=>hallSay(r))}
+ const c=H.querySelector('.h-c canvas');if(c)c.addEventListener('click',()=>hallSay(r))
+ // ほかの部屋へ、すぐうつれるように、ひらいている部屋の絵も先に読んでおく（1回だけ）
+ if(!hPre&&!saver()){hPre=1;const bg=H.querySelector('.h-bg'),go=()=>HALL.forEach(q=>{if(q!==r&&hallOpen(q,st))new Image().src=`img/hall/${q.id}.webp?v=1`});if(bg)bg.complete?go():bg.addEventListener('load',go,{once:true})}}
 function hallPick(r,i,cur){const L=TROPHY.filter(t=>hallOk(r,t)&&tier(t.id)),now=hallSlots(r);
  sheet.firstElementChild.innerHTML=`<h2>かざるトロフィー</h2>${L.length?'':'<p>この部屋にかざれるトロフィーは、まだないよ。編んで集めよう。</p>'}${cur?OFF_NOTE:''}<div class="grid">${L.map(t=>`<button data-i="${t.id}" aria-pressed="${t.id===cur}">${itemPic(t)}<span>${t.n}</span></button>`).join('')}</div><div class="row"><button data-z>とじる</button></div>`;
  sheet.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const v=b.dataset.i===cur?'':b.dataset.i,j=now.indexOf(v);now.forEach((x,q)=>{if(x)S.hall[r.id+'.'+q]=x});if(v&&j>=0&&j!==i)S.hall[r.id+'.'+j]=cur;S.hall[r.id+'.'+i]=v;save();sheet.close();hallPage()});

@@ -45,7 +45,7 @@ async function osasoiSaved(){
 
 function osasoiCard(){
  const on=osOn(),no=osCan&&Notification.permission==='denied';
- return`<section class="os${on?' on':''}"><span class="os-p"><img src="img/pocha.webp" alt=""><img src="img/budou.webp" alt=""></span><div><h3>おさそい通知</h3><p>${!osCan?'このブラウザでは使えないよ。ホーム画面に追加したアプリか、Chromeで開いてね。':no?'スマホの設定で、通知が止まっているよ。サイトの設定で「通知」を許可にすると使えるよ。':on?'18時・19時・20時に、まだ記録がない日だけ、さそいに行くよ。':'オンにすると、まだ編んでいない日の夕方に、ぽちゃまるかぶどうくんがさそいに来るよ。'}</p><p class="os-m" role="status">${osMsg}</p></div>${osCan&&!no?`<button id="os-b" type="button" role="switch" aria-checked="${on}" aria-label="おさそい通知" ${osBusy?'disabled':''}><i></i><b>${osBusy?'…':on?'オン':'オフ'}</b></button>`:''}</section>`}
+ return`<section class="os${on?' on':''}"><span class="os-p"><img src="${picUrl('pocha')}" alt=""><img src="${picUrl('budou')}" alt=""></span><div><h3>おさそい通知</h3><p>${!osCan?'このブラウザでは使えないよ。ホーム画面に追加したアプリか、Chromeで開いてね。':no?'スマホの設定で、通知が止まっているよ。サイトの設定で「通知」を許可にすると使えるよ。':on?'18時・19時・20時に、まだ記録がない日だけ、さそいに行くよ。':'オンにすると、まだ編んでいない日の夕方に、ぽちゃまるかぶどうくんがさそいに来るよ。'}</p><p class="os-m" role="status">${osMsg}</p></div>${osCan&&!no?`<button id="os-b" type="button" role="switch" aria-checked="${on}" aria-label="おさそい通知" ${osBusy?'disabled':''}><i></i><b>${osBusy?'…':on?'オン':'オフ'}</b></button>`:''}</section>`}
 function osasoiBind(){const b=document.getElementById('os-b');if(!b)return;b.onclick=async()=>{if(osBusy)return;const was=osOn();osBusy=true;osMsg='';osDraw();try{await(was?osasoiOff():osasoiOn())}finally{osBusy=false;osDraw()}}}
 function osDraw(){const c=document.querySelector('.os');if(!c)return;c.outerHTML=osasoiCard();osasoiBind()}
 
