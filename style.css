@@ -259,3 +259,5 @@ footer{color:#eaf5dd;font-size:14px;padding:22px 4px 0;text-shadow:0 1px 3px #0c
 [data-p=room] #a2hs{padding:5px 11px}[data-p=room] #a2hs span{display:none}
 #sheet:not(.tall)>div>.row:last-child{position:sticky;bottom:0;z-index:2;padding:8px 0;background:#fbf0d8}
 #st-c button{flex:1 1 auto}
+/* 長いお知らせは、頭から見せて、ボタンはいつも下に出しておく */
+#pop>div>.row{position:sticky;bottom:0;z-index:2;padding:8px 0;background:#fbf0d8}

@@ -112,7 +112,7 @@ function roomPage(){const st=stats(),keepX=room.querySelector('.rm')?.scrollLeft
   ${edit?'':['pocha','budou'].map(w=>`<div class="po ${w}"><p hidden></p>${w==='pocha'&&news?'<button class="bang" aria-label="おしゃべりを聞く">！</button>':''}${chara(w)}</div>`).join('')}</div></div>
   <p class="chip" id="r-yarn">${YARN}<b>${yarnNow(st)}</b></p>
   ${sky.t==='night'?'<div class="dark"></div>':''}
-  <div class="rm-b">${edit?''+DECO.map(([k,n])=>`<button data-d="${k}">${n}</button>`).join(''):'<button id="r-edit">もようがえ</button><button id="r-badge">コレクション</button><button id="r-wear">きせかえ</button><button id="r-hall">トロフィー<wbr>の部屋</button>'}</div>${edit?'<button class="go" id="r-ok">できた</button><p class="chip tip">＋をおすと、小物をえらべるよ</p>':Object.keys(S.les).length?'':'<p class="chip tip">下の「レッスン」から、はじめよう！</p>'}`;
+  <div class="rm-b">${edit?''+DECO.map(([k,n])=>`<button data-d="${k}">${n}</button>`).join(''):'<button id="r-edit">もようがえ</button><button id="r-badge">コレクション</button><button id="r-wear">きせかえ</button><button id="r-hall">トロフィー<wbr>の部屋</button>'}</div>${edit?'<button class="go" id="r-ok">できた</button><p class="chip tip">＋をおすと、小物をえらべるよ</p>':Object.keys(S.les).length?'':'<p class="chip tip" style="right:auto;max-width:none;white-space:nowrap">「レッスン」から、はじめよう！</p>'}`;
  if(!edit){if(sky.w==='snow'||sky.w==='rainbow')flag(sky.w);const h=new Date().getHours();if(h>=5&&h<7)flag('early')}
  const rm=room.querySelector('.rm');if(keepX!=null)rm.scrollLeft=keepX;else{const f=room.querySelector('.pn');rm.scrollLeft=Math.max(0,(f.offsetWidth-rm.clientWidth)*.55)}
  const c=(s,f)=>room.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b));
