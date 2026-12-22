@@ -3,7 +3,7 @@
 [data-p=room] #post{display:block}body:has(#room.edit) #post{display:none}
 #post img{display:block;width:62px;height:auto;margin:0 auto}#post span{display:block;width:max-content;margin:-5px auto 0;padding:1px 10px 2px;border-radius:12px;background:#fffaee;box-shadow:0 0 0 2px #e6c48c;font-size:12.5px;line-height:1.4;position:relative}
 #post b{display:none;position:absolute;right:0;top:0;z-index:1;min-width:25px;height:25px;border-radius:13px;background:#d8304f;color:#fff;font-size:15px;line-height:25px;box-shadow:0 0 0 3px #fff}#post.on b{display:block}
-#post.on::before{content:"";position:absolute;inset:-12px -8px 0;z-index:-1;border-radius:50%;background:radial-gradient(#fff6c0,#ffe58a99 45%,transparent 70%);animation:glow 2.2s ease-in-out infinite}#post.on img{transform-origin:50% 100%;animation:m-nod 2.4s ease-in-out infinite}
+#post.on::before{content:"";position:absolute;inset:-12px 0 0;z-index:-1;border-radius:50%;background:radial-gradient(#fff6c0,#ffe58a99 45%,transparent 70%);animation:glow 2.2s ease-in-out infinite}#post.on img{transform-origin:50% 100%;animation:m-nod 2.4s ease-in-out infinite}
 @keyframes m-nod{0%,60%,100%{rotate:0deg}68%{rotate:-7deg}76%{rotate:6deg}84%{rotate:-4deg}92%{rotate:2deg}}
 
 #mail{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;box-shadow:none;background:radial-gradient(90% 60% at 50% 42%,#3f7a5fdd,transparent),linear-gradient(#17382be6,#12302ce6),url(img/ui/woods.webp?v=1) center/cover;overflow:hidden auto;overscroll-behavior:contain}
