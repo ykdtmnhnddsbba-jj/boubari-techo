@@ -49,7 +49,7 @@ function fabric(rows,col,back,tint){            // tint=裏目の所だけ、ち
    if(CR.length){const v=(h-35-Y)/H,A=cross(c,r,v),B=o===c?A:cross(o,r,v),D=A[0]*m+B[0]*(1-m);X=Math.round(X+D);Z+=A[1]*m+B[1]*(1-m)-(Math.abs(A[0]-B[0])>W?22*(1-m):0)}
    for(const[hx,hy]of holes){const dx=X-hx,dy=Y-hy,q=Math.hypot(dx,dy)||1;if(q<44){const k=(19+q*25/44)/q;X=Math.round(hx+dx*k);Y=Math.round(hy+dy*k)}}
    for(const[x,y,e,l]of b){const px=X+x,py=Y+y;if(px<0||py<0||px>=w||py>=h)continue;const i=py*w+px;if(Z+e<=z[i])continue;z[i]=Z+e;
-    const k=l*(.9+.1*Math.sin((x+y)*.45+n*.32))*(1+Z*.018),q=tint&&s[c]<0?tint:col;d[i*4]=q[0]*k;d[i*4+1]=q[1]*k;d[i*4+2]=q[2]*k;d[i*4+3]=255}}});
+    const k=l*(.9+.1*Math.sin((x+y)*.45+n*.32))*(1+Z*.018),q=tint&&s[c]<0?tint:col.hue?col.pal[col.hue[r][back?c:nc-1-c]]:col;d[i*4]=q[0]*k;d[i*4+1]=q[1]*k;d[i*4+2]=q[2]*k;d[i*4+3]=255}}});
  // なわのすきまは、うしろの毛糸のかげで暗く見える
  for(const[q,a]of CR){const x0=20+(a-3.2)*W,x1=20+(a+1.2)*W,y0=h-35-(q+1.9)*H,y1=h-35-(q-1.9)*H;for(let y=y0|0;y<y1;y++)for(let x=x0|0;x<x1;x++){const i=y*w+x;if(z[i]<-1e8){d[i*4]=col[0]*.42;d[i*4+1]=col[1]*.38;d[i*4+2]=col[2]*.36;d[i*4+3]=255}}}
  cx.putImageData(im,0,0);return cv}
