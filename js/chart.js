@@ -53,4 +53,11 @@ function fabric(rows,col,back,tint){            // tint=裏目の所だけ、ち
  // なわのすきまは、うしろの毛糸のかげで暗く見える
  for(const[q,a]of CR){const x0=20+(a-3.2)*W,x1=20+(a+1.2)*W,y0=h-35-(q+1.9)*H,y1=h-35-(q-1.9)*H;for(let y=y0|0;y<y1;y++)for(let x=x0|0;x<x1;x++){const i=y*w+x;if(z[i]<-1e8){d[i*4]=col[0]*.42;d[i*4+1]=col[1]*.38;d[i*4+2]=col[2]*.36;d[i*4+3]=255}}}
  cx.putImageData(im,0,0);return cv}
-
+// 一覧に並べる小さな編み地。1枚 0.2秒ほどかかるので、かいた絵は取っておき、まだの物は1枚ずつ後からかく（画面が止まらない）
+const TH=new Map(),THQ=[];
+function thumb(rows,col){const key=rows.join()+'|'+col,cv=document.createElement('canvas');cv.width=280;cv.height=Math.round(280*(rows.length*34+70)/(rows[0].length*44+40));
+ const put=src=>cv.getContext('2d').drawImage(src,0,0),old=TH.get(key);if(old){put(old);return cv}
+ THQ.push([key,rows,col,cv,put]);if(THQ.length===1)setTimeout(thumbs);return cv}
+function thumbs(){const[key,rows,col,cv,put]=THQ[0];
+ try{if(!TH.has(key)){const s=document.createElement('canvas'),x=s.getContext('2d');s.width=cv.width;s.height=cv.height;x.imageSmoothingQuality='high';x.drawImage(fabric(rows,col),0,0,s.width,s.height);if(TH.size>59)TH.delete(TH.keys().next().value);TH.set(key,s)}
+ put(TH.get(key))}finally{THQ.shift();if(THQ.length)setTimeout(thumbs)}}
