@@ -199,3 +199,4 @@ footer{color:#eaf5dd;font-size:14px;padding:22px 4px 0;text-shadow:0 1px 3px #0c
 :is([data-p=log],[data-p=badge],[data-p=memo],[data-p=works]) #a2hs{display:none}
 .how{margin:16px 0 0;padding:12px 16px 12px 2.3em;border-radius:16px;background:#fff6df;border:2px dashed #d8b57c;font-weight:700}.how li{margin:4px 0}.how li::marker{color:var(--berry);font-weight:900}
 .keys{flex-wrap:wrap}.keys>button{flex:1 1 40%;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 8px;font-size:16px;line-height:1.6}.keys svg{width:24px;height:24px;flex:none}
+.hw{margin:10px 0 0;padding:8px 14px;border-radius:16px;background:#fff6df;border:2px dashed #d8b57c}.hw summary{min-height:40px;display:flex;align-items:center;gap:8px;font-weight:900;cursor:pointer}.hw summary svg{width:24px;height:24px}.hw ol{margin:4px 0;padding-left:1.5em;font-weight:700}
