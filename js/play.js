@@ -2,7 +2,7 @@
    毛糸の数は保存しない。記録から毎回計算する（端末どうしで合わせても、二重にふえたり消えたりしない） */
 const $id=s=>document.getElementById(s),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ymd=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),unymd=s=>new Date(+s.slice(0,4),s.slice(5,7)-1,+s.slice(8));
-const tier=id=>S.seen[id+'.3']?3:S.seen[id+'.2']?2:S.seen[id+'.1']?1:0,art=id=>ITEM[id]&&ITEM[id].c==='tp'?id+'-'+(tier(id)||1):id,pic=id=>ITEM[id]&&isWear(ITEM[id])?`img/wear/${id}.webp?v=1`:`img/room/${art(id)}.webp?v=${/^(wall|floor)-/.test(id)?4:3}`,YARN='<img class="yn" src="img/ui/bead-on.webp?v=1" alt="毛糸">';
+const tier=id=>S.seen[id+'.3']?3:S.seen[id+'.2']?2:S.seen[id+'.1']?1:0,art=id=>ITEM[id]&&ITEM[id].c==='tp'?id+'-'+(tier(id)||1):id,pic=id=>ITEM[id]&&isWear(ITEM[id])?`img/wear/${id}.webp?v=1`:`img/room/${art(id)}.webp?v=4`,YARN='<img class="yn" src="img/ui/bead-on.webp?v=1" alt="毛糸">';
 // この端末の名前。同じ日に2台で記録しても、足し算できるように分けておく
 const DEV=(()=>{try{let d=localStorage.getItem('amizu.dev');if(!d)localStorage.setItem('amizu.dev',d=Math.random().toString(36).slice(2,7));return d}catch(e){return'x'}})();
 

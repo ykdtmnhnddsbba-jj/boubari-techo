@@ -7,7 +7,7 @@ const RIG={                                    // 位置は絵の左上を0、�
  budou:{L:[.375,.80],R:[.63,.80],y:[.74,.86,.97,1],reach:.10,neck:.45,eyes:[.255,.315],amp:.4}};
 const chara=(who,joy)=>`<canvas class="chara" width="8" height="8" data-who="${who}" data-joy="${joy?1:0}" role="img" aria-label="${NAME[who]}"></canvas>`;
 const still=matchMedia('(prefers-reduced-motion: reduce)'),PIC={},M=new WeakMap();
-for(const w in RIG)PIC[w]=['','_happy'].map(s=>{const i=new Image();i.src=`img/${w}${s}.webp?v=20261222b`;return i});
+for(const w in RIG)PIC[w]=['','_happy'].map(s=>{const i=new Image();i.src=`img/${w}${s}.webp?v=20261222c`;return i});
 // ---- きせかえ。小物を、もとの絵（2枚とも）に重ねてから動かすので、ジャンプやまばたきでも、ずれない ----
 // SPOT: つける場所 [よこ, たて, 大きさの倍率]。PLACE: 小物ごとの [よこずれ, たてずれ, はば, かたむき]
 const SPOT={pocha:{H:[.5,.13,1],N:[.4935,.70,1],G:[[.307,.713],[.673,.715]],Gs:1,B:[.415,.845,1]}};
