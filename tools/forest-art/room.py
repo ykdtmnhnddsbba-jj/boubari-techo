@@ -401,6 +401,13 @@ WL.update({'meri-wall': (lambda: felt_wall('meri', '#f7e3c0', '#cf5a6e'), 2.7, 3
 for t in (1, 2, 3): FL.update({f'tp-rows-{t}': (lambda t=t: tp_statue('pocha_happy', t), 2, 2.6), f'tp-hours-{t}': (lambda t=t: tp_statue('meri_happy', t), 2, 2.6), f'tp-days-{t}': (lambda t=t: tp_shield('meri', t), 2.3, 3), f'tp-read-{t}': (lambda t=t: tp_shield('budou', t), 2.3, 3), f'tp-fin-{t}': (lambda t=t: tp_cup(t), 3.4, 3.9)}); WL[f'tp-vis-{t}'] = (lambda t=t: tp_medal(t), 2.6, 3.6)
 FL.update({'tp-les1-1': (tp_first, 2.3, 2.5), 'tp-ch1-1': (tp_sign, 2.3, 3.2), 'tp-ch2-1': (tp_door, 2.8, 3.7), 'tp-ch3-1': (tp_bird, 3, 3.4), 'tp-ch4-1': (tp_bridge, 3, 3.2)})
 # ---- 身につける小物。正面から見た形。置く場所は js/wear.js ----
+def soft(o, n=8):
+    """角のあるりんかくを、なめらかな曲線にする"""
+    k = len(o); R = []
+    for i in range(k):
+        a, b, c, d = (np.array(o[(i + j) % k], float) for j in (-1, 0, 1, 2))
+        for t in np.linspace(0, 1, n, endpoint=False): R.append(tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
+    return R
 def stitches(L, m):
     """V の編み目をたくさん、1つの網にまとめる。L=[(まん中, 向き, 長さ, 太さ, m の番号)]"""
     import bpy
@@ -422,17 +429,17 @@ def _muff(c, c2=None, mode=''):
     M = [yarn(c), yarn(c2 or c)]; st = (lambda i, j: (i // 3) % 2) if c2 else (lambda i, j: 0); tl = (lambda i, j: (j // 3) % 2) if c2 else (lambda i, j: 0); y0 = lambda x: -.75 * math.sqrt(max(0, 1 - (x / 1.62) ** 2))
     band = lambda u, v: ((u * 2 - 1) * 1.5, y0((u * 2 - 1) * 1.5) - .16 * math.sin(math.pi * v), .12 - .34 * (1 - (u * 2 - 1) ** 2) + (v - .5) * .62)
     knitted(band, 30, 5, M, st, .07, mode == 'rib'); tube([(x, y0(x) + .12, .12 - .34 * (1 - (x / 1.5) ** 2)) for x in np.linspace(-1.5, 1.5, 40)], .27, yarn(c))
-    tail = lambda u, v: (.62 + (u - .5) * .74 + .16 * (1 - v), -.86 - .1 * math.sin(math.pi * u), -.2 - (1 - v) * 1.45); knitted(tail, 8, 14, M, tl, .07, mode == 'rib'); slab([(.28, -.2), (.98, -.2), (1.14, -1.62), (.44, -1.62)], -.82, -.7, yarn(c), .03)
-    [tube([(.5 + i * .115, -.85, -1.6), (.52 + i * .118, -.87, -1.92 + .03 * (i % 2))], .045, M[i % 2]) for i in range(6)]
+    tail = lambda u, v: (.62 + (u - .5) * .74 + .16 * (1 - v), -.86 - .1 * math.sin(math.pi * u), -.2 - (1 - v) * 1.05); knitted(tail, 8, 11, M, tl, .07, mode == 'rib'); slab([(.28, -.2), (.98, -.2), (1.1, -1.22), (.4, -1.22)], -.82, -.7, yarn(c), .03)
+    [tube([(.47 + i * .115, -.85, -1.2), (.49 + i * .118, -.87, -1.48 + .03 * (i % 2))], .045, M[i % 2]) for i in range(6)]
     ball(M[0], (.6, -.92, -.2), (.42, .2, .36)); knitted(lambda u, v: (.6 + (u - .5) * .84, -1.02 - .12 * math.sin(math.pi * u) * math.sin(math.pi * v), -.2 + (v - .5) * .66), 7, 5, M, r=.07)
     if mode == 'rope':
         for k in range(2):
             c3 = yarn('#fff6e0')
-            tube([(.68 + .16 * (1 - t) + .13 * math.sin(t * 13 + k * math.pi), -1.04 - .06 * math.cos(t * 13 + k * math.pi), -.55 - (t) * 1.0) for t in np.linspace(0, 1, 60)], .085, c3); tube([(x, y0(x) - .24 - .06 * math.cos(x * 9 + k * math.pi), .12 - .34 * (1 - (x / 1.5) ** 2) + .13 * math.sin(x * 9 + k * math.pi)) for x in np.linspace(-1.42, 1.42, 110)], .085, c3)
+            tube([(.68 + .16 * (1 - t) + .13 * math.sin(t * 9 + k * math.pi), -1.04 - .06 * math.cos(t * 9 + k * math.pi), -.55 - t * .62) for t in np.linspace(0, 1, 60)], .085, c3); tube([(x, y0(x) - .24 - .06 * math.cos(x * 9 + k * math.pi), .12 - .34 * (1 - (x / 1.5) ** 2) + .13 * math.sin(x * 9 + k * math.pi)) for x in np.linspace(-1.42, 1.42, 110)], .085, c3)
 def _ribbon(c, c2, dots=True):
     m, k = yarn(c), yarn(c2)
     for s in (-1, 1):
-        o = [(.08, .1), (.45, .5), (.95, .68), (1.25, .5), (1.3, 0), (1.25, -.42), (.95, -.55), (.45, -.36), (.08, -.1)]; slab([(s * x, z) for x, z in o][::s], -.3, .06, m, .16); slab([(s * x, z) for x, z in ((.1, -.12), (.42, -.05), (.95, -1.12), (.62, -1.02), (.42, -1.25))][::-s], .02, .16, m, .06)
+        o = [(.08, .1), (.45, .5), (.95, .68), (1.25, .5), (1.3, 0), (1.25, -.42), (.95, -.55), (.45, -.36), (.08, -.1)]; slab(soft([(s * x, z) for x, z in o][::s], 4), -.3, .06, m, .16); slab([(s * x, z) for x, z in ((.1, -.12), (.42, -.05), (.95, -1.12), (.62, -1.02), (.42, -1.25))][::-s], .02, .16, m, .06)
         tube([(s * .2, -.33, .05), (s * .6, -.35, .12), (s * .85, -.33, .1)], .035, k); tube([(s * .2, -.33, -.04), (s * .55, -.35, -.12)], .03, k)
         if dots: [ball(mat('#fff6e4', None, .9), (s * x, -.3, z), (.085, .04, .085)) for x, z in ((.62, .33), (1.02, .38), (1.08, -.05), (.72, -.24), (1.0, -.36))]
     ball(m, (0, -.28, 0), (.27, .2, .28)); [tube([(x, -.47, .17), (x * 1.1, -.49, 0), (x, -.47, -.17)], .02, k) for x in (-.08, .08)]
@@ -442,23 +449,23 @@ def _crownf():
     for i, a in enumerate(np.linspace(.3, math.pi - .3, 7)): x, y, z = arc(a, 1.03); _bloom((x, -.35, z), ['#f2a6b0', '#fff3df', '#b9a3dd', '#f7d27a'][i % 4], .42 if i % 2 else .34)
     for a in np.linspace(.42, math.pi - .42, 6): x, y, z = arc(a, 1.12); ball(mat('#86b35c', '#a9cf78', .8), (x, -.2, z), (.2, .07, .1), (0, -a + 1.2, 0))
 def _cap(c, c2):
-    M = [yarn(c), yarn(c2)]; dome = lambda u, v: (1.18 * math.cos(v * 1.45) * math.sin((u - .5) * 3.1), -1.0 * math.cos(v * 1.45) * math.cos((u - .5) * 3.1), 1.25 * math.sin(v * 1.45)); ball(M[0], (0, 0, 0), (1.12, .95, 1.2)); knitted(dome, 22, 13, M, lambda i, j: 1 if j in (3, 4, 7) else 0, .075)
+    M = [yarn(c), yarn(c2)]; dome = lambda u, v: (1.18 * math.cos(v * 1.45) * math.sin((u - .5) * 3.1), -1.0 * math.cos(v * 1.45) * math.cos((u - .5) * 3.1), 1.25 * math.sin(v * 1.45)); lathe([(1.1, -.1), (1.05, .4), (.8, .85), (.4, 1.15), (0, 1.22)], M[0], n=40); knitted(dome, 22, 13, M, lambda i, j: 1 if j in (3, 4, 7) else 0, .075)
     knitted(lambda u, v: (1.3 * math.sin((u - .5) * 3.1), -1.12 * math.cos((u - .5) * 3.1), -.34 + v * .5), 26, 4, [yarn(c2)], r=.08, rib=True); lathe([(0, -.32), (1.2, -.32), (1.2, .12), (0, .12)], yarn(c2), n=40)
     rnd = random.Random(2); w = yarn('#fff6e4'); [ball(w, (.3 * math.cos(i * 2.4) * math.sqrt(1 - q * q), -.3 * abs(math.sin(i * 2.4)) * math.sqrt(1 - q * q) - .02, 1.5 + .3 * q), .13) for i in range(60) for q in [1 - 2 * (i + .5) / 60]]; ball(w, (0, 0, 1.5), .33)
 def _beret(c):
     M = [yarn(c)]; ball(M[0], (.1, 0, .1), (1.3, .9, .52)); knitted(lambda u, v: (.1 + 1.36 * math.sin((u - .5) * 3) * math.cos(v * 1.4 - .3), -.95 * math.cos((u - .5) * 3) * math.cos(v * 1.4 - .3), .1 + .58 * math.sin(v * 1.4 - .3)), 26, 8, M, r=.08); knitted(lambda u, v: (.86 * math.sin((u - .5) * 3), -.85 * math.cos((u - .5) * 3), -.42 + v * .26), 20, 2, M, r=.08, rib=True); tube([(.1, 0, .6), (.13, 0, .85), (.25, 0, .95)], .06, M[0]); _bloom((-.72, -.9, .02), '#fff3df', .3)
 def _pins():
     needle2((-.95, -.1, .95), (.9, -.1, -.75), '#cf5a6e', r=.085); needle2((.95, -.2, .95), (-.9, -.2, -.75), '#7a63b4', r=.085); yarnball((0, -.45, .1), .52, '#eec05c', tail=False)
-def _starpin(): g = gold(3); slab([((.8 if i % 2 == 0 else .4) * math.sin(i * math.pi / 5), (.8 if i % 2 == 0 else .4) * math.cos(i * math.pi / 5)) for i in range(10)][::-1], -.3, 0, yarn('#f6cf62'), .16); [ball(yarn('#fff6e4'), (x, -.34, z), .09) for x, z in ((0, .1), (-.2, -.1), (.2, -.1))]; [ball(yarn(c), (x, -.1, z), .13) for x, z, c in ((-.85, -.5, '#f2a6b0'), (.88, -.42, '#8fc3cf'))]
+def _starpin(): g = gold(3); slab([((.8 if i % 2 == 0 else .4) * math.sin(i * math.pi / 5), (.8 if i % 2 == 0 else .4) * math.cos(i * math.pi / 5)) for i in range(10)][::-1], -.3, 0, yarn('#f6cf62'), .16); [ball(yarn('#fff6e4'), (x, -.34, z), .09) for x, z in ((0, .1), (-.2, -.1), (.2, -.1))]; ball(mat('#ffffff', None, .5), (-.12, -.36, .38), (.09, .04, .05), (0, .5, 0))
 def _grad():
     k = mat('#39406b', '#4b5488', .85, 4, .2); lathe([(0, -.6), (.82, -.6), (.86, 0), (0, 0)], k, n=40); [tube([(.86 * math.sin(a), -.86 * math.cos(a), z) for a in np.linspace(-1.55, 1.55, 30)], .045, yarn('#f3c04c')) for z in (-.52,)]; g = gold(3)
     slab([(-1.55, .12), (0, -.22), (1.55, .12), (0, .46)][::-1], -.3, -.18, k, .05); ball(g, (0, -.36, .13), .1); tube([(0, -.4, .13), (.6, -.42, .06), (1.1, -.44, -.05), (1.12, -.44, -.7)], .04, yarn('#f3c04c')); lathe([(0, 0), (.09, -.05), (.14, -.45), (0, -.45)], yarn('#f3c04c'), (1.12, -.44, -.62), n=20)
 def _king():
     g = gold(3); o = [(-1.1, -.55), (1.1, -.55), (1.25, .65), (.62, .05), (0, .85), (-.62, .05), (-1.25, .65)]; slab(o, -.3, -.12, g, .09); tube([(-1.1, -.36, -.42), (1.1, -.36, -.42)], .07, yarn('#cf5a6e')); [ball(g, (x, -.2, z), .15) for x, z in ((-1.25, .72), (0, .95), (1.25, .72))]; [ball(mat(c, None, .2), (x, -.34, z), r) for x, z, c, r in ((0, .1, '#e2556c', .17), (-.62, -.1, '#7fb9d8', .12), (.62, -.1, '#8fc37a', .12))]
 def _santa():
-    r = yarn('#cf3f50'); P = [(0, 0), (.02, .45), (.12, .85), (.42, 1.12), (.8, 1.1), (1.05, .8)]; tube([(x, 0, z) for x, z in P], 1, r, radii=[1.0, .84, .62, .42, .26, .16]); w = yarn('#fff8ea'); ball(w, (1.1, -.1, .62), .27); [ball(w, (1.02 * math.sin(a), -.95 * math.cos(a), -.05 + .1 * math.sin(a * 9)), .25) for a in np.linspace(-1.6, 1.6, 15)]
+    r = yarn('#cf3f50'); P = [(0, 0), (.02, .45), (.12, .85), (.42, 1.12), (.8, 1.1), (1.05, .8)]; tube([(x, 0, z) for x, z in soft([(0, -.4)] + P + [(1.1, .5)], 6)[6:37]], 1, r, radii=list(np.interp(np.linspace(0, 5, 31), range(6), [1.0, .84, .62, .42, .26, .16]))); w = yarn('#fff8ea'); ball(w, (1.1, -.1, .62), .27); [ball(w, (1.02 * math.sin(a), -.95 * math.cos(a), -.05), .24) for a in np.linspace(-1.6, 1.6, 19)]
 def _tie(c, c2):
-    m = yarn(c); [slab([(s * x, z) for x, z in ((.08, .13), (.5, .42), (1.05, .5), (1.1, 0), (1.05, -.5), (.5, -.42), (.08, -.13))][::s], -.28, 0, m, .13) for s in (-1, 1)]; [ball(yarn(c2), (s * x, -.27, z), (.07, .04, .07)) for s in (-1, 1) for x, z in ((.5, .12), (.8, .28), (.85, -.05), (.55, -.2), (.85, -.32))]; ball(yarn(c2), (0, -.24, 0), (.22, .16, .22))
+    m = yarn(c); [slab([(s * x, z) for x, z in ((.08, .13), (.5, .42), (1.05, .5), (1.1, 0), (1.05, -.5), (.5, -.42), (.08, -.13))][::s], -.28, 0, m, .08) for s in (-1, 1)]; [ball(yarn(c2), (s * x, -.27, z), (.07, .04, .07)) for s in (-1, 1) for x, z in ((.5, .12), (.8, .28), (.85, -.05), (.55, -.2), (.85, -.32))]; ball(yarn(c2), (0, -.24, 0), (.22, .16, .22))
 def _bell():
     r = yarn('#cf5a6e'); tube([(x, -.5 * math.sqrt(max(0, 1 - (x / 1.6) ** 2)), .25 - .4 * (1 - (x / 1.5) ** 2)) for x in np.linspace(-1.5, 1.5, 40)], .13, r); g = gold(3); ball(g, (0, -.7, -.45), .4); tube([(.42 * math.sin(a), -.7 - .42 * math.cos(a), -.45) for a in np.linspace(-1.6, 1.6, 24)], .045, g); ball(mat('#5a3a1a'), (0, -1.05, -.6), (.1, .06, .1)); tube([(0, -1.08, -.65), (0, -1.02, -.8)], .035, mat('#5a3a1a'))
 def _lace():
@@ -468,19 +475,19 @@ def _lace():
         x = -1.38 + i * .23; q = pt(x, .42); tube([(q[0] + .125 * math.cos(a), q[1], q[2] + .16 * math.sin(a)) for a in np.linspace(0, 6.2832, 20, endpoint=False)], .04, w, True); tube([(q[0] + .06 * math.cos(a), q[1], q[2] - .24 + .06 * math.sin(a)) for a in np.linspace(0, 6.2832, 12, endpoint=False)], .035, yarn('#9fd0da'), True); ball(w, pt(x + .115, .12), .045)
     _bloom((0, -.78, -.18), '#9fd0da', .3)
 def _mitt(c, c2, pat=''):
-    M = [yarn(c), yarn(c2)]; H = {(2, 4), (3, 5), (3, 4), (4, 4), (4, 3), (5, 4), (5, 5), (6, 4), (3, 6), (5, 6), (4, 5)}
+    M = [yarn(c), yarn(c2)]; H = {(4, 2), (3, 3), (4, 3), (5, 3), (2, 4), (3, 4), (4, 4), (5, 4), (6, 4), (2, 5), (3, 5), (5, 5), (6, 5), (2, 6), (6, 6)} | {(3, 6), (5, 6)}
     ball(M[0], (0, 0, .25), (.74, .4, .95)); knitted(lambda u, v: ((u - .5) * 1.6 * math.sqrt(max(.05, 1 - max(0, v * 1.5 - .5) ** 2.4)), -.46 * math.cos((u - .5) * 2.8), -.55 + v * 1.75), 9, 11, M, (lambda i, j: 1 if (i, j) in H else 0) if pat == 'heart' else (lambda i, j: 1 if j in (3, 6) or (j in (4, 5) and i % 2) else 0), .085)
     ball(M[0], (.82, -.05, .12), (.25, .24, .5), (0, .5, 0)); knitted(lambda u, v: (.62 + v * .42 + (u - .5) * .42, -.28 - .06 * math.sin(3.14 * u), -.15 + v * .55), 3, 5, M, r=.075); knitted(lambda u, v: ((u - .5) * 1.5, -.46 * math.cos((u - .5) * 2.6), -1.05 + v * .48), 11, 3, [M[1]], r=.085, rib=True); ball(M[1], (0, 0, -.82), (.68, .36, .28))
 def _wrist(): [ball(yarn(['#f2a6b0', '#fff3df', '#8fc3cf', '#f7d27a'][i % 4]), (-.8 + i * .32, -.35 * math.cos((i - 2.5) * .5), .06 * (i % 2)), .22) for i in range(6)]; ball(yarn('#cf5a6e'), (0, -.62, .02), .3)
 def _bdg(kind):
-    if kind == 'heart': m = yarn('#e2637a'); slab([(.0, -.72), (.72, .02), (.76, .4), (.5, .64), (.2, .58), (0, .34), (-.2, .58), (-.5, .64), (-.76, .4), (-.72, .02)], -.3, 0, m, .17); tube([(-.4, -.36, .36), (-.5, -.35, .2)], .05, mat('#ffd9dd', None, .8)); return
+    if kind == 'heart': m = yarn('#e2637a'); slab([(.052 * 16 * math.sin(t) ** 3, .052 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) + .06) for t in np.linspace(0, 6.2832, 60, endpoint=False)][::-1], -.34, 0, m, .16); ball(yarn('#e2637a'), (0, -.26, .05), (.56, .16, .5)); ball(mat('#ffd9dd', None, .8), (-.4, -.42, .3), (.11, .05, .07), (0, .7, 0)); return
     if kind == 'flower': _bloom((0, -.1, 0), '#f7b7c0', 1.15); ball(mat('#fff3df', None, .5), (0, -.45, 0), (.3, .1, .3)); [ball(mat('#a5653a'), (x, -.55, z), .05) for x in (-.09, .09) for z in (-.09, .09)]; return
     g = gold(3); lathe([(0, 0), (.95, 0), (1.0, .1), (.92, .2), (0, .16)], g, r=(math.pi / 2, 0, 0), n=60); lathe([(0, .18), (.82, .18), (.8, .22), (0, .24)], {'yarn': mat('#5f9a7a', '#74b08e', .9), 'key': mat('#7a5aa8', '#9276bd', .9), 'meri': mat('#f7e3c0', None, .9)}[kind], r=(math.pi / 2, 0, 0), n=60)
     if kind == 'yarn': yarnball((0, -.4, -.06), .42, '#e58f94', tail=False); needle2((-.55, -.5, .55), (.5, -.5, -.5), '#cf5a6e', r=.05); needle2((.55, -.55, .55), (-.5, -.55, -.5), '#eec05c', r=.05)
     if kind == 'key': tube([(.24 * math.cos(a), -.34, .25 + .24 * math.sin(a)) for a in np.linspace(0, 6.2832, 24, endpoint=False)], .075, g, True); tube([(0, -.34, .02), (0, -.34, -.58)], .075, g); [box(g, (.13, -.34, z), (.24, .1, .1), bevel=.02) for z in (-.36, -.54)]
     if kind == 'meri': relief('meri_happy', 1.3, (0, -.28, -.68), .16)
-WR = {'muff-red': (lambda: _muff('#cf5a6e', '#fff1dc'), 3.6, 3.2), 'muff-rib': (lambda: _muff('#e9b85c', mode='rib'), 3.6, 3.2), 'muff-rope': (lambda: _muff('#5f8fae', mode='rope'), 3.6, 3.2), 'lace': (_lace, 3.6, 2), 'tie': (lambda: _tie('#5b7fc0', '#fff1dc'), 2.6, 1.5), 'bell': (_bell, 3.5, 2),
- 'rib-red': (lambda: _ribbon('#d9546c', '#9c2f45'), 3, 2.6), 'rib-sky': (lambda: _ribbon('#7fbcd6', '#4d87a3'), 3, 2.6), 'crownf': (_crownf, 4.2, 2.4), 'cap': (lambda: _cap('#5f9a9a', '#fff1dc'), 3, 3.4), 'beret': (lambda: _beret('#c4566a'), 3.2, 2.4), 'pins': (_pins, 2.8, 2.6), 'star': (_starpin, 2.4, 2.2), 'grad': (_grad, 3.6, 2.4), 'king': (_king, 3.2, 2.6), 'santa': (_santa, 3.4, 3),
+WR = {'muff-red': (lambda: _muff('#cf5a6e', '#fff1dc'), 3.6, 4.2), 'muff-rib': (lambda: _muff('#e9b85c', mode='rib'), 3.6, 4.2), 'muff-rope': (lambda: _muff('#5f8fae', mode='rope'), 3.6, 4.2), 'lace': (_lace, 3.6, 2.6), 'tie': (lambda: _tie('#5b7fc0', '#fff1dc'), 2.6, 1.5), 'bell': (_bell, 3.5, 2.6),
+ 'rib-red': (lambda: _ribbon('#d9546c', '#9c2f45'), 3, 2.6), 'rib-sky': (lambda: _ribbon('#7fbcd6', '#4d87a3'), 3, 2.6), 'crownf': (_crownf, 4.2, 2.4), 'cap': (lambda: _cap('#5f9a9a', '#fff1dc'), 3, 4), 'beret': (lambda: _beret('#c4566a'), 3.2, 2.4), 'pins': (_pins, 2.8, 2.6), 'star': (_starpin, 2.4, 2.2), 'grad': (_grad, 3.6, 2.4), 'king': (_king, 3.2, 2.6), 'santa': (_santa, 3.4, 3),
  'mitt-red': (lambda: _mitt('#d9546c', '#fff1dc', 'heart'), 2.6, 2.8), 'mitt-sky': (lambda: _mitt('#5f8fbe', '#fff1dc'), 2.6, 2.8), 'wrist': (_wrist, 2.4, 1.2), 'b-heart': (lambda: _bdg('heart'), 2, 2), 'b-flower': (lambda: _bdg('flower'), 2.6, 2.6), 'b-yarn': (lambda: _bdg('yarn'), 2.3, 2.3), 'b-key': (lambda: _bdg('key'), 2.3, 2.3), 'b-meri': (lambda: _bdg('meri'), 2.3, 2.3)}
 JOBS = {'wall-wood': wall_wood, 'wall-flower': wall_flower, 'wall-sky': wall_sky, 'floor-wood': floor_wood, 'floor-tile': floor_tile, 'floor-moss': floor_moss,
         'rug-round': lambda: rug('rug-round', ['#fff1da', '#d9727f', '#fff1da', '#8fb573']), 'rug-flower': lambda: rug('rug-flower', ['#eec05c', '#eec05c', '#e9a2a8', '#e9a2a8', '#d9727f', '#fff1da'], 8), 'rug-forest': lambda: rug('rug-forest', ['#4f8a6a', '#8fb573', '#cfdc9a', '#fff1da', '#5f9fa8']),
