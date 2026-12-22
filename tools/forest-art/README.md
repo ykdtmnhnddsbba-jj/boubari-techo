@@ -1,0 +1,26 @@
+# あみ図の森 絵の作り方
+
+森・看板・ボタン・吹き出し・毛糸のふちは、無料の3Dソフト Blender を Python（`bpy`）から動かして作っている。
+画像生成 AI は使っていない。形はこのフォルダーの計算だけで作るので、いつでも作り直せる。
+（メリとぽちゃまるの絵だけは別で、`img/meri*.webp`・`img/pocha*.webp`）
+
+| ファイル | 中身 |
+|---|---|
+| `lib.py` | 道具箱。毛糸（`yarnball`・`cord`・`knit`）、木、草、花、きのこ、ランタン、毛糸の家、もや |
+| `scenes.py` | 背景。`hero-back`＝見出しの森、`hero-front`＝その手前の草花、`woods`＝ページのうしろ、`trail`＝レッスンの地図 |
+| `ui.py` | 看板 `sign`、紙のふち `frame`、かざり `sprig`、ボタン `btn-*`、吹き出し `bub-*`・`tail-*`、地図の小物 `stops`、`peg`・`beads`・`medals` |
+| `post.py` | 筆あと・光の帯をつけて、軽い WebP を `img/ui/` に書き出す |
+
+```
+pip install bpy numpy pillow          # Python は bpy に合う版（bpy 5.3 は 3.13）
+# 看板の字: Zen Maru Gothic Black（OFL）の ttf を /tmp/ZenMaru.ttf に置く（ART_FONT で変えられる）
+ART_S=8 ART_SCALE=.5 python3 scenes.py hero-back      # 下書き
+ART_S=24 ART_SCALE=.9 python3 scenes.py hero-back hero-front && ART_S=24 python3 scenes.py trail woods
+ART_S=40 python3 ui.py all
+python3 post.py                       # 名前をつけると、その絵だけ
+```
+
+- 絵は `ART_OUT`（はじめは `/tmp/forest-out`）に出る。同時に動かすのは2つまで（`ART_T=2`）
+- 絵を変えたら、`style.css`・`index.html`・`js/app.js` の `img/ui/…?v=` を1つ上げる
+- 地図の場所は `scenes.py` の `STOP`。レッスンを6つ以上にするときは、地図をもう1枚つなげる
+- `stop3`・`stop4` の表のだん・裏のだんの編み地は、同じ編み方を表と裏から見たもの（表＝V、裏＝よこのこぶ）

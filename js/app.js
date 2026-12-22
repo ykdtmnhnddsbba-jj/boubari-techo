@@ -2,6 +2,7 @@ let S={les:{},at:{},pat:'mery',row:{},done:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('amizu.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('amizu.v1',JSON.stringify(S))}catch(e){}};
 const V=document.getElementById('view'),$=s=>V.querySelector(s),on=(s,f)=>V.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
+const wb=t=>t.replace(/(.)編み$/,'$1<wbr>編み');
 const PINK=[232,140,145];
 const sym=c=>`<svg viewBox="0 0 20 20" role="img" aria-label="${JP[c]}の記号"><path d="${c==='k'?'M10 2V18':'M2 10H18'}" stroke="#20332b" stroke-width="3" stroke-linecap="round"/></svg>`;
 const arrow=left=>`<svg class="arrow" viewBox="0 0 300 28" preserveAspectRatio="none" role="img" aria-label="${left?'左から右へ':'右から左へ'}"><g ${left?'':'transform="matrix(-1 0 0 1 300 0)"'}><path d="M10 14H280M266 4L284 14L266 24" fill="none" stroke="#c93a56" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
@@ -20,7 +21,7 @@ function glow(w,rows,row,c,wide=1){const nc=rows[0].length,W=nc*44+40,H=rows.len
 let cur=null;                                  // {l:レッスン, p:ページ, st:ページの中の状態}
 function home(){const next=LESSONS.findIndex((_,i)=>!S.les[i]);
  V.innerHTML=(next<0?say('pocha','ぜんぶ読めるようになった@！ ぼく、もう編み図がこわくない@！',1)+say('meri','つぎは「編むモード」で、ほんとうに編んでみる@！',1):next?say('meri','おかえり@！ つぎは「'+LESSONS[next].name+'」に行く@。',1):say('meri','ようこそ、あみ図の森へ@！ わたしはメリ。編み図の読み方を、いっしょに見ていく@。',1)+say('pocha','ぼくは、ぽちゃまる。編み図は1つも読めないんだ@。いっしょにおぼえてほしい@！'))+
- `<ol class="map">${LESSONS.map((l,i)=>`<li class="${S.les[i]?'ok':i===next?'next':''}"><button data-l="${i}"><b>${S.les[i]?'<svg viewBox="0 0 20 20" aria-label="おわった"><path d="M4 11l4 4 8-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':i+1}</b><span>${l.name}<small>${l.sub}</small></span></button></li>`).join('')}</ol>`;
+ `<ol class="map">${LESSONS.map((l,i)=>`<li class="${S.les[i]?'ok':i===next?'next':''}" style="top:${10+i*20}%"><button data-l="${i}"><i class="spot"><img src="img/ui/stop${i%5+1}.webp?v=1" alt="" width="300" height="300"><b>${S.les[i]?'<em>おわった</em>':i+1}</b></i><span>${l.name}<small>${l.sub}</small></span></button></li>`).join('')}</ol>`;
  on('[data-l]',b=>{const i=+b.dataset.l;cur={l:i,p:S.les[i]?0:Math.min(S.at[i]||0,LESSONS[i].pages.length-1),st:null};draw(true)})}
 
 // ---- レッスンの1ページ ----
@@ -75,18 +76,19 @@ function finish(L){S.les[cur.l]=true;S.at[cur.l]=0;save();const last=cur.l===LES
 // ---- 編むモード ----
 let hint=false;
 function knit(){const p=PAT[S.pat],n=S.row[S.pat]||1,N=p.rows.length,ws=isWS(n),end=n>N;
- V.innerHTML=`<h2>編むモード</h2><div class="pick">${Object.entries(PAT).map(([k,v])=>`<button data-p="${k}" aria-pressed="${k===S.pat}">${v.name}</button>`).join('')}</div>`+
+ V.innerHTML=`<h2>編むモード</h2><div class="pick">${Object.entries(PAT).map(([k,v])=>`<button data-p="${k}" aria-pressed="${k===S.pat}"><i></i><span>${wb(v.name)}</span></button>`).join('')}</div>`+
  (end?`<p class="big">10だん編めた！</p><p>${r('伏せ止め','ふせどめ')}（目がほどけないように、とじるやり方）をして、糸を切ろう。</p>`:n===1?`<p class="big">1だんめ：作り目</p><p>毛糸の${r('帯','おび')}（まいてある紙）に「棒針15号」が入っている毛糸をえらんで、10目作ろう。つぎの2だんめは、裏のだんからはじまるよ。</p>`:`<p class="big">${n}だんめ：${ws?'裏':'表'}のだん</p><p>${ws?'左から右へ。記号と<b>逆</b>に編む。':'右から左へ。記号の<b>とおり</b>に編む。'}</p>`)+
  (end||n===1?'':arrow(ws))+grid(p.rows,{rowCls:i=>i+1===n?'now':i+1<n?'done':'dim'})+
  (end||n===1?'':hint?`<p class="out">${words(read(p.rows[n-1],n))}</p>`:'<div class="row"><button id="hint">文章のヒントを見る</button></div>')+
- `<div class="row"><button id="prev" ${n===1?'disabled':''}>1だんもどる</button>${end?`<button class="go" id="fin">${S.done[S.pat]?'もう一度編む':'編めた！'}</button>`:`<button class="go" id="nx" style="flex:2">${n===1?'作り目ができた':'このだん、編めた'}</button>`}</div>`;
+ `<div class="row"><button id="prev" ${n===1?'disabled':''}>1だん<wbr>もどる</button>${end?`<button class="go" id="fin">${S.done[S.pat]?'もう一度編む':'編めた！'}</button>`:`<button class="go" id="nx" style="flex:2">${n===1?'作り目ができた':'このだん、編めた'}</button>`}</div>`;
  const go=v=>{S.row[S.pat]=v;hint=false;save();draw();document.querySelectorAll('header .chara').forEach(hop)};
+ V.querySelectorAll('[data-p] i').forEach(e=>{const v=PAT[e.parentNode.dataset.p];e.append(fabric(v.rows,v.col))});
  on('[data-p]',b=>{S.pat=b.dataset.p;hint=false;save();draw()});on('#hint',()=>{hint=true;draw()});on('#prev',()=>go(n-1));on('#nx',()=>go(n+1));
  on('#fin',()=>{if(S.done[S.pat])return go(1);S.done[S.pat]=true;save();quilt();go(n)})}
-function quilt(){document.getElementById('quilt').replaceChildren(...Object.entries(PAT).map(([k,v])=>{const l=document.createElement('li');l.append(S.done[k]?fabric(v.rows,v.col):document.createElement('span'),v.name);return l}))}
+function quilt(){document.getElementById('quilt').replaceChildren(...Object.entries(PAT).map(([k,v])=>{const l=document.createElement('li');l.innerHTML='<b>'+wb(v.name)+'</b>';l.prepend(S.done[k]?fabric(v.rows,v.col):document.createElement('span'));return l}))}
 function draw(top){const k=location.hash==='#knit';for(const[i,a]of[['n-lesson',!k],['n-knit',k]]){const e=document.getElementById(i);a?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')}
  k?knit():cur?lesson():home();if(top===true)document.querySelector('nav').scrollIntoView({block:'start'})}
-const tree=(x,y,s,c)=>`<path d="M${x} ${y-150*s}c${34*s} ${40*s} ${52*s} ${84*s} ${50*s} ${118*s}h${-100*s}c${-2*s}-${34*s} ${16*s}-${78*s} ${50*s}-${118*s}Z" fill="${c}"/><rect x="${x-6*s}" y="${y-34*s}" width="${12*s}" height="${36*s}" fill="#6b4a33"/>`;
-document.getElementById('scene').innerHTML='<circle cx="650" cy="60" r="34" fill="#ffd166"/>'+[40,130,250,370,480,590,720,790].map((x,i)=>tree(x,205,.8+i%3*.12,'#9ccbae')).join('')+'<path d="M0 190Q200 160 420 192T800 180V260H0Z" fill="#6aa886"/>'+[[60,1],[180,.8],[610,.95],[745,1.15]].map(([x,s])=>tree(x,232,s,'#2f6b50')).join('')+'<path d="M0 222Q300 196 520 222T800 214V260H0Z" fill="#1d4b3b"/>';
+// 森にただよう光のつぶ
+document.querySelector('.motes').innerHTML=rep(14,i=>`<i style="left:${(i*37+9)%100}%;top:${20+i*23%62}%;--d:${7+i%5*1.7}s;--w:${-i*1.3}s;--s:${3+i%4*1.5}px"></i>`).join('');
 document.getElementById('duo').innerHTML=chara('meri')+chara('pocha');
 addEventListener('hashchange',()=>draw(true));quilt();draw();
