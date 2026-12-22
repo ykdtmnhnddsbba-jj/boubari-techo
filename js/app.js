@@ -1,7 +1,7 @@
 const KEY='amizu.v1';let S=blank();
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'),{v:2})}catch(e){}
 let last=JSON.stringify(S);
-const keep=s=>{S=s;last=JSON.stringify(S);try{localStorage.setItem(KEY,last)}catch(e){}};
+const keep=s=>{S=s;last=JSON.stringify(S);try{localStorage.setItem(KEY,last)}catch(e){}osasoiSaved()};
 const save=()=>{if(JSON.stringify(S)===last)return;stamp(S,JSON.parse(last));keep(S);cloudSaved()};
 // ドライブの記録と合わせたあとの描き直し。レッスンの途中では、画面を動かさない
 const refresh=()=>{quilt();if(!(cur&&page()==='lesson'))draw();checkBadges()};
