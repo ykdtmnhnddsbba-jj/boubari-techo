@@ -43,17 +43,17 @@ const DM=(()=>{
   const pats0=Object.keys(PAT),np=Math.ceil(pats0.length*({week:.1,month:.3,year:.8}[stage]||1)),TR=mix(TREASURE),step=Math.max(1,Math.round(N/80));let li=0,ki=0,fi=0,done=0;
   const award=d=>{for(let r=0;r<2;r++){const st=stats();for(const t of TROPHY)t.g.forEach((g,j)=>{if(st[t.s]>=g&&!s.seen[t.id+'.'+(j+1)])s.seen[t.id+'.'+(j+1)]=d});for(const b of BADGES)if(!s.seen[b.id]&&st[b.k]>=b.g)s.seen[b.id]=d}};
   D.forEach((d,i)=>{const date=unymd(d),last=i===N-1;
-   for(let n=les[i];n--;)s.les[li++]=true;
+   for(let n=les[i];n--;)s.les[li++]=d;
    if(V[i]){s.vis[d]=1;if(!i)s.seen.budou=d;for(const x of ITEMS)if(x.c==='gift'&&inSeason(x.sea,date))s.own[x.id]=1;
     if(!last){if(rnd()<.6)s.talk[d]=1;if(rnd()<.8&&(all||fi<TREASURE.length*{week:.15,month:.5,year:.9}[stage]))s.find[d]=TR[fi++%TR.length].id}}        // きょうの分は残して、落とし物とおしゃべりを見られるようにする
    if(K[i]){let p=PJ.findIndex(x=>ki<x.end);if(p<0)p=pn-1;const P=PJ[p],put=(id,k)=>{s.log[d+'|'+id+'|'+DEV]=Math.max(1,Math.round(rowAvg*(.3+rnd()*1.4)*k));if(rnd()<.9)s.time[d+'|'+id+'|'+DEV]=Math.max(3,Math.round(minAvg*(.35+rnd()*1.5)*k))};
     if(!s.pj[P.id])s.pj[P.id]={n:P.n,t:P.t,a:+date};put(P.id,1);ki++;
-    const k=pats0.find(k=>!s.done[k]&&(PAT[k].les==null||s.les[PAT[k].les]));if(k&&done<np&&i>N*.1&&rnd()<Math.max(.15,np*2/kn)){s.log[d+'|_k|'+DEV]=PAT[k].rows.length;s.done[k]=true;s.row[k]=PAT[k].rows.length+1;done++}
+    const k=pats0.find(k=>!s.done[k]&&(PAT[k].les==null||s.les[PAT[k].les]));if(k&&done<np&&i>N*.1&&rnd()<Math.max(.15,np*2/kn)){s.log[d+'|_k|'+DEV]=PAT[k].rows.length;s.done[k]=d;s.row[k]=PAT[k].rows.length+1;done++}
     if(ki>=P.end&&p<pn-(pn>4?2:1)){const m=pick(NOTE);Object.assign(s.pj[P.id],{d,m})}}
    if(i%step&&!last)return;award(d);
    const y=yarnNow()-yarn,L=ITEMS.filter(x=>typeof x.c==='number'&&x.c&&!s.own[x.id]&&(!x.sea||inSeason(x.sea,date))&&x.c<=y*.8);if(L.length)s.own[pick(L).id]=1});
   if(all){                                                              // のこりも、ぜんぶそろえる
-   for(let i=0;i<LESSONS.length;i++)s.les[i]=true;for(const k in PAT){s.done[k]=true;s.row[k]=PAT[k].rows.length+1}
+   for(let i=0;i<LESSONS.length;i++)s.les[i]||=true;for(const k in PAT){s.done[k]||=true;s.row[k]=PAT[k].rows.length+1}
    for(const x of ITEMS)if(typeof x.c==='number'&&x.c||x.c==='gift')s.own[x.id]=1;
    const past=D.filter((d,i)=>V[i]&&i>N*.3);TREASURE.forEach((t,i)=>{if(!Object.values(s.find).includes(t.id))s.find[past[i]]=t.id});award(D[N-1]);
    for(const b of BADGES)if(!s.seen[b.id])s.seen[b.id]=pick(past);for(const t of TROPHY)t.g.forEach((g,j)=>{const k=t.id+'.'+(j+1);if(!s.seen[k])s.seen[k]=pick(past)})}
@@ -79,7 +79,7 @@ dialog{width:min(420px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overfl
 button,a,input{min-height:42px;padding:6px 12px;border:1.5px solid #b9a9d3;border-radius:12px;background:#fff;color:#2b2438;font-size:14px;line-height:1.4;text-decoration:none;cursor:pointer}button[aria-pressed=true]{background:#6a3fa0;border-color:#6a3fa0;color:#fff}:focus-visible{outline:3px solid #e2a33c;outline-offset:2px}.end{margin-top:16px;justify-content:space-between}</style>
 <button class="tag" type="button">見本モード</button><dialog aria-label="見本モード"><h2>見本モード</h2><p>入っているのは作り物の記録。本物の記録とGoogleドライブには、つながっていません。開き直すと、最初の見本にもどります。</p>
 <h3>どのくらい続けた状態？</h3><div>${Object.entries(STAGE).map(([k,[n]])=>b('s',k,n,k===stage)).join('')}</div>
-<h3>画面を見る</h3><div>${PG.map(([k,n])=>b('p',k,n)).join('')}${b('x','wear','きせかえ')}${b('x','bonus','ログインボーナス')}</div>
+<h3>画面を見る</h3><div>${PG.map(([k,n])=>b('p',k,n)).join('')}${b('x','wear','きせかえ')}${b('x','bonus','ログインボーナス')}${b('x','mail','手紙ばこ')}</div>
 <h3>日づけ（いま ${now.getMonth()+1}月${now.getDate()}日）</h3><div>${SE.map(([d,n])=>b('d',d,n,d===day)).join('')}<input type="date" aria-label="日づけをえらぶ" value="${ymd()}"></div>
 <h3>時間（空の色がかわる）</h3><div>${[['','いま'],[6,'朝'],[12,'昼'],[17,'夕方'],[21,'夜']].map(([v,n])=>b('h',v,n,v===''?hour<0:v===hour)).join('')}</div>
 <h3>毛糸をふやす</h3><div>${b('y',100,'+100')}${b('y',1000,'+1000')}</div>
@@ -89,7 +89,7 @@ button,a,input{min-height:42px;padding:6px 12px;border:1.5px solid #b9a9d3;borde
   c('[data-s]',o=>go({s:o.s}));c('[data-d]',o=>go({d:o.d}));c('[data-h]',o=>go({h:o.h}));R.querySelector('input').onchange=e=>e.target.value&&go({d:e.target.value});
   c('[data-p]',o=>{d.close();cur=null;location.hash===`#${o.p}`?draw(true):location.hash=o.p});
   c('[data-y]',o=>{yarn+=+o.y;const n=new URLSearchParams(location.search);n.set('y',yarn);history.replaceState(null,'','?'+n+location.hash);d.close();draw()});
-  c('[data-x]',({x})=>{d.close();if(x==='wear'){location.hash='room';wearSheet()}if(x==='bonus'){delete S.vis[ymd()];bonus();draw()}});
+  c('[data-x]',({x})=>{d.close();if(x==='wear'){location.hash='room';wearSheet()}if(x==='mail'){mailList();mailD.showModal()}if(x==='bonus'){delete S.vis[ymd()];bonus();draw()}});
   const free=()=>{const n=document.querySelector('#view #next:disabled');if(n)n.disabled=false};new MutationObserver(free).observe(V,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});free()}
 
  /* ---- index.html を読んで、少しだけ変えて出す。思った形でなければ、出さずに止まる ---- */

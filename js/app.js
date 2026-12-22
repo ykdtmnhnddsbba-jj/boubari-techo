@@ -88,7 +88,7 @@ function readPage(P,st,top,foot,bind){const[n,row]=P.read,ws=isWS(n),seq=read(ro
  (fin?'':`<div class="row keys">${['k','p',...(P.keys||'')].map(k=>`<button data-k="${k}" ${st.i<0?'disabled':''}>${P.keys?sym(k):''}<span>${RB[k]}</span></button>`).join('')}</div>`)+foot(fin);bind();
  on('.ch button',b=>{const o=ord(+b.parentNode.dataset.c);if(o===0){st.i=0;st.msg=`そのとおり@！ ${RND?'輪の図は、記号のとおり':n+'だんめは'+(ws?'裏':'表')+'のだんなの'}@。1目ずつ、どう編む@？`}else{st.miss++;st.msg=RND?'輪に編む図は、どのだんも右はしからはじめる@。':`${n}は${ws?'偶数だから裏のだん。左はし':'奇数だから表のだん。右はし'}からはじめる@。`}draw()});
  on('[data-k]',b=>{if(b.dataset.k===seq[st.i]){st.i++;st.msg=st.i<len?'うん、いいかんじ@。つぎの目は@？':st.miss?'さいごまで読めた@！':'まよわず読めた@！ すごい@！'}else{st.miss++;const c=JP[flip(seq[st.i])];st.msg=ws?`記号は${c}だけど、裏のだんは逆に編む@。だから${JP[seq[st.i]]}なの@。`:`${RND?'輪の図':'表のだん'}は、記号のとおりに編む@。記号は${JP[seq[st.i]]}なの@。`}draw()})}
-function finish(L){S.les[cur.l]=true;chap=-1;S.at[cur.l]=0;save();quilt();checkBadges();const last=cur.l===LESSONS.length-1;
+function finish(L){S.les[cur.l]=typeof S.les[cur.l]==='string'?S.les[cur.l]:S.les[cur.l]||ymd();chap=-1;S.at[cur.l]=0;save();quilt();checkBadges();const last=cur.l===LESSONS.length-1;
  V.innerHTML=`<h2>「${L.name}」クリア！</h2>`+(L.end?tale(L.end):say(cur.l%2?'budou':'pocha',cur.l%2?'ぼくも読めた@！ いっしょだと、たのしい@！':'やった@！ 道が1本のびた@！',1)+say('meri','すごい@！ このちょうし@。つかれたら、また明日でもいい@。',1))+`${L.pat&&!last?`<div class="row"><button id="try">${PAT[L.pat].name}を編んでみる</button></div>`:''}<div class="row"><button id="map">地図へ</button><button class="go" id="nx">${last?'編むモードへ':'つぎの話へ'}</button></div>`;
  on('#map',()=>{cur=null;draw(true)});on('#try',()=>{S.pat=L.pat;save();cur=null;location.hash='knit'});on('#nx',()=>{if(last){if(L.pat)S.pat=L.pat;save();cur=null;location.hash='knit'}else{cur={l:cur.l+1,p:0,st:null};draw(true)}})}
 
@@ -106,7 +106,7 @@ function knit(){if(!pats().some(([k])=>k===S.pat))S.pat='mery';const p=PAT[S.pat
  const go=v=>{S.row[S.pat]=v;hint=false;save();draw();document.querySelectorAll('header .chara').forEach(hop)};
  V.querySelectorAll('[data-p] i').forEach(e=>{const v=PAT[e.parentNode.dataset.p];e.append(thumb(v.rows,v.col))});
  on('[data-p]',b=>{S.pat=b.dataset.p;hint=false;save();draw()});on('#hint',()=>{hint=true;draw()});on('#prev',()=>{addRows('_k',-1);go(n-1)});on('#nx',()=>{addRows('_k',1);go(n+1);checkBadges()});
- on('#fin',()=>{if(S.done[S.pat])return go(1);S.done[S.pat]=true;save();quilt();go(n);checkBadges()})}
+ on('#fin',()=>{if(S.done[S.pat])return go(1);S.done[S.pat]=ymd();save();quilt();go(n);checkBadges()})}
 function quilt(){document.getElementById('quilt').replaceChildren(...pats().map(([k,v])=>{const l=document.createElement('li');l.innerHTML='<b>'+wb(v.name)+'</b>';l.prepend(S.done[k]?thumb(v.rows,v.col):document.createElement('span'));return l}))}
 const page=()=>{const h=location.hash.slice(1);return['lesson','knit','log','memo','works','shop','badge','hall'].includes(h)?h:'room'};
 function draw(top){RND=false;const p=page(),B=document.body;if(p!=='shop'){pv=tryOn=null;dSel='';document.querySelector('.st-r').innerHTML=''}B.dataset.p=p;B.classList.toggle('in-les',p==='lesson'&&!!cur);

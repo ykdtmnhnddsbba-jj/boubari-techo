@@ -1,0 +1,42 @@
+/* ふたりからの手紙。絵は img/mail/。p=ぽちゃまる（みどり） b=ぶどうくん（むらさき） */
+#post{display:none;position:absolute;right:8px;top:114px;z-index:5;width:74px;min-height:0;padding:0;border:0;border-image:none;filter:drop-shadow(0 4px 4px #4a2d1577)}
+[data-p=room] #post{display:block}body:has(#room.edit) #post{display:none}
+#post img{display:block;width:62px;height:auto;margin:0 auto}#post span{display:block;width:max-content;margin:-5px auto 0;padding:1px 10px 2px;border-radius:12px;background:#fffaee;box-shadow:0 0 0 2px #e6c48c;font-size:12.5px;line-height:1.4;position:relative}
+#post b{display:none;position:absolute;right:0;top:0;z-index:1;min-width:25px;height:25px;border-radius:13px;background:#d8304f;color:#fff;font-size:15px;line-height:25px;box-shadow:0 0 0 3px #fff}#post.on b{display:block}
+#post.on::before{content:"";position:absolute;inset:-12px -8px 0;z-index:-1;border-radius:50%;background:radial-gradient(#fff6c0,#ffe58a99 45%,transparent 70%);animation:glow 2.2s ease-in-out infinite}#post.on img{transform-origin:50% 100%;animation:m-nod 2.4s ease-in-out infinite}
+@keyframes m-nod{0%,60%,100%{rotate:0deg}68%{rotate:-7deg}76%{rotate:6deg}84%{rotate:-4deg}92%{rotate:2deg}}
+
+#mail{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;box-shadow:none;background:radial-gradient(90% 60% at 50% 42%,#3f7a5fdd,transparent),linear-gradient(#17382be6,#12302ce6),url(img/ui/woods.webp?v=1) center/cover;overflow:hidden auto;overscroll-behavior:contain}
+#mail>div{min-height:100%;max-width:560px;margin:0 auto;padding:22px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.m-lead{margin:0 0 14px;text-align:center;font-weight:900;color:#fff3dc;font-size:18px}.m-b{width:100%;max-width:420px;margin:18px auto 0}
+
+/* ふうとう */
+.m-env{justify-content:center;align-items:center;text-align:center;color:#fff3dc;overflow:hidden}
+.env{position:relative;width:min(88vw,430px);aspect-ratio:960/660;min-height:0;margin:34px 0 10px;padding:0;border:0;border-image:none;perspective:1100px;filter:drop-shadow(0 16px 18px #0b1f18aa);animation:m-float 3.4s ease-in-out infinite}.env:active{translate:none;filter:drop-shadow(0 16px 18px #0b1f18aa)}
+@keyframes m-float{50%{transform:translateY(-8px) rotate(-1.2deg)}}
+.env img,.env i{position:absolute;left:0;top:0;width:100%;height:100%}.e-fr{z-index:3}.env .e-let{z-index:2;left:8%;top:12%;width:84%;height:80%;border-radius:6px;background:linear-gradient(#fffdf4,#fbf3dd);box-shadow:0 1px 4px #4a2d1544}.b .e-let{background:linear-gradient(#fffdff,#f4eefb)}
+.e-fl{z-index:4;transform-origin:50% 9.1%;transform-style:preserve-3d;filter:none}.e-fl img{backface-visibility:hidden}.e-fl img+img{transform:rotateX(180deg) scaleY(-1);transform-origin:50% 9.1%}
+.env .e-se{z-index:5;left:50%;top:53%;width:21%;height:auto;translate:-50% -50%;filter:drop-shadow(0 3px 3px #2a1a1077)}
+.go .env{animation:none}.go .e-se{animation:m-seal .45s ease-in forwards}.go .e-fl{animation:m-flap .6s .4s ease-in-out forwards}.go .e-let{animation:m-rise .95s .95s cubic-bezier(.3,.7,.3,1) forwards}.go .m-tap,.go .m-b,.go .m-lead,.go .m-from{opacity:0;transition:opacity .3s}
+@keyframes m-seal{35%{transform:scale(1.18)}to{transform:scale(.6) translateY(40%) rotate(25deg);opacity:0}}@keyframes m-flap{from{transform:rotateX(0);z-index:4}50%{z-index:4}51%{z-index:1}to{transform:rotateX(180deg);z-index:1}}@keyframes m-rise{to{transform:translateY(-58%)}}
+.m-from{margin:16px 0 0;font-weight:900;font-size:17px}.m-tap{margin:6px 0 0;padding:4px 18px;border-radius:18px;background:#fff3dc22;font-size:15px;font-weight:700}
+
+/* びんせん。けい線は、行の高さにあわせる */
+.m-pap{--lh:39px;--rule:#8fb58455;--pen:#3a3527;--ac:#3d7350}.m-pap.b{--rule:#a995cf55;--pen:#383049;--ac:#63509a}
+.m-pap article{position:relative;padding:26px 24px 14px;border-radius:8px;color:var(--pen);font:600 18px/var(--lh) "Klee One","Zen Maru Gothic",sans-serif;background:radial-gradient(120% 50% at 0 0,#e6f0cf,transparent 60%),radial-gradient(90% 40% at 100% 100%,#fbe6c4,transparent 70%),#fffcf2;box-shadow:inset 0 0 0 7px #fffcf2,inset 0 0 0 9px #a9c797,inset 0 0 0 13px #fffcf2,inset 0 0 0 14px #d5e3c4,0 12px 30px #0b1f1899}
+.m-pap.b article{font-family:"Zen Kurenaido","Klee One",sans-serif;font-weight:400;font-size:19.5px;-webkit-text-stroke:.35px;background:radial-gradient(120% 50% at 0 0,#e9dff8,transparent 60%),radial-gradient(90% 40% at 100% 100%,#fde3e6,transparent 70%),#fefbff;box-shadow:inset 0 0 0 7px #fefbff,inset 0 0 0 9px #bba9dd,inset 0 0 0 13px #fefbff,inset 0 0 0 14px #ddd2ef,0 12px 30px #0b1f1899}
+.m-pap .wk{box-shadow:inset 0 0 0 7px #fffcf2,inset 0 0 0 10px #dfb453,inset 0 0 0 13px #fffcf2,inset 0 0 0 14px #ecd49a,0 12px 30px #0b1f1899!important}
+.orn{position:absolute;left:-9px;top:-12px;width:min(66%,300px);pointer-events:none;filter:drop-shadow(0 3px 3px #4a2d1544)}
+.m-st{position:relative;width:74px;margin:0 0 0 auto;rotate:3deg}.m-st img{display:block;width:100%;filter:drop-shadow(0 2px 2px #4a2d1555)}.m-st svg{position:absolute;left:-46px;top:44px;width:116px;rotate:-14deg;color:#5a4a6a;opacity:.62}.m-st text{fill:currentColor;font:700 9.5px "Zen Maru Gothic",sans-serif}
+.m-d{margin:14px 0 0;text-align:right;font-size:15px;line-height:1.6;opacity:.85}.m-pap h2{margin:4px 0 6px;font:inherit;font-size:1.2em;color:var(--ac)}
+.m-t{background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 2px),var(--rule) calc(var(--lh) - 2px) var(--lh))}.m-t p{word-break:normal;text-wrap:wrap;margin:0 0 var(--lh);text-indent:1em;overflow-wrap:anywhere}.m-t p:last-child{margin-bottom:0}.m-ps b{margin-right:.6em;font-weight:inherit;color:var(--ac)}
+.m-sg{display:flex;align-items:flex-end;justify-content:flex-end;gap:2px;margin-top:14px}.m-sg .sea{width:min(23vw,104px);margin:0 auto 8px -8px}.m-sg p{margin:0 0 14px;font-size:1.08em;white-space:nowrap;color:var(--ac)}.m-sg .chara{flex:none;width:88px;height:88px;margin:0 -12px 2px 0;cursor:pointer}
+.m-pap.in article{animation:m-in .55s cubic-bezier(.2,.8,.3,1)}@keyframes m-in{from{opacity:0;transform:translateY(60px) scale(.86)}}
+
+/* 手紙ばこ */
+.m-list h2{margin:4px 0 2px;text-align:center;color:#fff3dc;font-size:25px}.m-list .m-lead{font-size:15px;font-weight:700}.m-list ul{flex:1;list-style:none;margin:0;padding:0}.m-list .mo{margin:14px 4px 6px;color:#ffe2a6;font-weight:900;font-size:15px}
+.m-list li button{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:86px;margin-bottom:10px;padding:9px 14px 9px 11px;border:0;border-image:none;border-radius:10px;text-align:left;background:linear-gradient(#dcebcd,#c7ddb3);box-shadow:inset 0 0 0 3px #fff6,0 5px 10px #0b1f1866;filter:none}.m-list li .b{background:linear-gradient(#e7dcf6,#d4c5ec)}
+.m-list .st{flex:none;align-self:center;width:54px;height:auto;rotate:-3deg;filter:drop-shadow(0 2px 2px #4a2d1555)}.m-list span{flex:1;min-width:0}.m-list small{display:block;font-size:13px;font-weight:700}.m-list b{display:block;font-size:18px;line-height:1.4}.m-list em{display:block;font-style:normal;font-weight:500;font-size:13px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-list .se{flex:none;align-self:center;height:auto;width:50px;filter:drop-shadow(0 2px 2px #2a1a1077)}.m-list .new{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px #ffd166,0 5px 14px #0b1f1888}.m-list .m-b{position:sticky;bottom:10px}
+@media(min-width:600px){.m-pap article{padding:34px 48px 20px}.m-st{width:92px}.m-sg .chara{width:128px;height:128px}}
+@media(prefers-reduced-motion:reduce){.go .e-let,.go .e-fl{transform:none}}
