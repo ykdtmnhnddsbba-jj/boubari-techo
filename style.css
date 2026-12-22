@@ -236,3 +236,14 @@ footer{color:#eaf5dd;font-size:14px;padding:22px 4px 0;text-shadow:0 1px 3px #0c
 .key{position:relative;display:inline-block;width:14px;height:11px;margin-right:6px;border-radius:3px;background:currentColor}.key::before{content:"";position:absolute;left:2px;right:2px;bottom:9px;height:8px;border:2.500px solid currentColor;border-bottom:0;border-radius:7px 7px 0 0}.h-lock .key{width:34px;height:27px;margin:20px 0 0;color:#a8703f}.h-lock .key::before{left:5px;right:5px;bottom:24px;height:18px;border-width:5px;border-radius:14px 14px 0 0}
 /* お店の「もよう」のしぼりこみ */
 .subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#sheet .subs{display:grid;grid-template-columns:repeat(3,1fr)}.subs button{flex:1 1 auto;min-height:44px;padding:4px 7px;white-space:nowrap;font-size:14px;border:0;border-image:none;border-radius:22px;background:#fffdf6;color:#5a3a22;box-shadow:inset 0 0 0 2px #e6cd9c;filter:none}.subs [aria-pressed=true]{background:#ffe9b0;box-shadow:inset 0 0 0 3px #f0b93a}
+
+/* おさそい通知（js/osasoi.js） */
+.os{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;margin:18px 0 6px;padding:16px 18px;border-radius:18px;background:#fff8e6;color:#4a3826;box-shadow:0 2px 0 #d9c39a,0 4px 12px #0002}
+.os h3{margin:0;font-size:16px;line-height:1.4}.os p{margin:2px 0 0;font-size:13px;line-height:1.6;text-align:left}.os .os-m{color:#9c2140;font-weight:700}.os .os-m:empty{display:none}
+.os-p{display:flex}.os-p img{width:44px;height:auto}.os-p img+img{margin-left:-14px}
+#os-b{all:unset;box-sizing:border-box;position:relative;width:76px;height:44px;border-radius:22px;background:#8b7a63;color:#fff;font-weight:900;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#os-b i{position:absolute;top:5px;left:5px;width:34px;height:34px;border-radius:50%;background:#fff;transition:transform .2s}#os-b b{position:absolute;top:0;right:8px;line-height:44px}
+#os-b[aria-checked=true]{background:#256238}#os-b[aria-checked=true] i{transform:translateX(32px)}#os-b[aria-checked=true] b{right:auto;left:9px}
+#os-b:focus-visible{outline:3px solid #d9942b;outline-offset:3px}#os-b:disabled{opacity:.6}
+@media(prefers-reduced-motion:reduce){#os-b i{transition:none}}
+@media(max-width:420px){.os{grid-template-columns:auto 1fr}.os-p{grid-row:1/3}#os-b{grid-column:2;justify-self:start;margin-top:4px}}
