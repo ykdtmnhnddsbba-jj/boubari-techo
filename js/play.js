@@ -18,7 +18,7 @@ function stats(){const day={},pj={},tool={},min={},pmin={},all={};let rows=0,min
  const placed=ROOMS.slice(0,st.room).map((R,r)=>R.sp.map((_,s)=>slotOf(r,s))),on3=placed.flat();
  Object.assign(st,{bmin:Math.max(0,...Object.values(min)),wk:Math.max(0,...Object.values(wk)),mo:Math.max(0,...Object.values(mo)),talk:Object.keys(S.talk).length,pjn:P.length,finK:P.filter(p=>p.d&&p.t==='k').length,finB:P.filter(p=>p.d&&p.t==='b').length,
   tps:TROPHY.reduce((a,t)=>a+(t.g.length===3?tier(t.id):0),0),find:new Set(Object.values(S.find)).size,sea:ITEMS.filter(i=>i.sea&&owned(i)).length,
-  x_zoro:Object.values(day).some(n=>n>10&&/^(\d)\1+$/.test(n))?1:0,x_long:Object.values(pj).some(n=>n>=200)?1:0,x_trio:['meri','pocha','budou'].every(i=>on3.includes(i))?1:0,x_gold:TROPHY.some(t=>tier(t.id)===3)?1:0,x_full:placed[0]&&placed[0].every(Boolean)?1:0,
+  x_zoro:Object.values(day).some(n=>n>10&&/^(\d)\1+$/.test(n))?1:0,x_long:Object.values(pj).some(n=>n>=200)?1:0,x_trio:['meri','pocha','budou'].every(i=>on3.includes(i))?1:0,x_gold:TROPHY.some(t=>tier(t.id)===3)?1:0,x_full:placed[0]&&placed[0].every((v,s)=>v||ROOMS[0].sp[s][0]==='h')?1:0,
   x_xmas:Object.keys(S.vis).some(d=>d.endsWith('-12-25'))?1:0,x_ny:Object.keys(S.vis).some(d=>d.endsWith('-01-01'))?1:0});
 
  // 模様ごと（p_名前）、1つの作品で、1週間で、曜日
