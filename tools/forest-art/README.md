@@ -11,6 +11,7 @@
 | `ui.py` | 看板 `sign`、紙のふち `frame`、かざり `sprig`、ボタン `btn-*`、吹き出し `bub-*`・`tail-*`、地図の小物 `stops`、`peg`・`beads`・`medals` |
 | `room.py` | ぽちゃまるの部屋。壁 `wall-*`、床 `floor-*`、ラグ `rug-*`、窓・たな・とびら `fix-*`、小物 `it-*`、お店 `shop-*`、メニューの絵 `ic-*` |
 | `trophy.py` | 1つずつ形のちがうトロフィー `tp-名前-1`（`room.py` の道具を使う） |
+| `trophy5.py` | 5章のトロフィー2つ（`trophy.py` の道具を使い、`img/room/` まで書き出す） |
 | `hall.py` | トロフィーを飾る部屋の絵 `hall-名前`。物を置く場所の数字も `hall-名前.json` に出る |
 | `icon.py` | ホーム画面のアイコン（3人ならび）。人物の絵を変えたら作り直して、`index.html` と `manifest.webmanifest` の `?v=` を上げる |
 | `cut-budou.py` | ぶどうくんの絵の切り抜きと、ほっぺの赤み取り。緑の地の元絵はリポジトリに入れていない |
