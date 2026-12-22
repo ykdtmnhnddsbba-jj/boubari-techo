@@ -51,12 +51,14 @@ def room(n):
     """部屋の絵。img/room/ へ。大きさ（何マス分か）を js/size.js に書く"""
     i = Image.open(f'{SRC}/{n}.png').convert('RGBA'); out = os.path.join(HERE, '../../img/room'); os.makedirs(out, exist_ok=True); s = None
     if n.startswith(('it-', 'fix-', 'rug-', 'tr-')):
-        import trophy, more as R; key = n[3:]; px = 130 if key in R.FL and R.FL[key][1] < 2.4 else 100; k = float(os.environ.get('ART_SCALE', '1'))
+        import trophy, ceil as R; key = n[3:]; px = 130 if key in R.FL and R.FL[key][1] < 2.4 else 100; k = float(os.environ.get('ART_SCALE', '1'))
         b = i.getchannel('A').point(lambda v: 255 * (v > 40)).getbbox(); i = i.crop(b); s = [round(i.width / px / k, 2), round(i.height / px / k, 2)]; m = min(1, 420 / max(i.size)); i = i.resize((round(i.width * m), round(i.height * m)), Image.LANCZOS)
     elif n.startswith('ic-') or n.startswith('view-'): i = i.crop(i.getchannel('A').point(lambda v: 255 * (v > 40)).getbbox()); i.thumbnail((420, 420) if n.startswith('view-') else (150, 150), Image.LANCZOS)
     elif n.startswith('wall-'): i = i.crop((0, 0, i.width, round(i.height * .611))).convert('RGB')
     elif n.startswith('floor-'): i = i.crop((0, round(i.height * .607), i.width, i.height)).convert('RGB')
-    name = n[3:] if n.startswith('it-') else n; i.save(f'{out}/{name}.webp', quality=66 if name in ('wall-aran', 'wall-lace', 'floor-leaves') else 84, method=6); return name, s
+    elif n.startswith('ceil-'): i = i.transpose(Image.FLIP_TOP_BOTTOM).convert('RGB')      # 下のはしが、壁とのさかい
+    elif n.startswith(('win-', 'cur-')): import ceil as R; s = [R.WINW, R.WINH] if n[0] == 'w' else [R.CURW, R.CURH]      # 重ねるので、切り抜かない
+    name = n[3:] if n.startswith('it-') else n; i.save(f'{out}/{name}.webp', quality=66 if name in ('wall-aran', 'wall-lace', 'floor-leaves', 'ceil-knit') else 84, method=6); return name, s
 def hall(n):
     """トロフィーを飾る部屋。img/hall/ へ"""
     a = load(n); a = bloom(brush(a, 1) * .45 + a * .55, .14); out = os.path.join(HERE, '../../img/hall'); os.makedirs(out, exist_ok=True); i = Image.fromarray((np.clip(a, 0, 1) * 255).astype('u1')).resize((1000, 1500), Image.LANCZOS); f = f'{out}/{n[5:]}.webp'; i.save(f, quality=78, method=6); print(n, i.size, os.path.getsize(f) // 1024, 'KB')
@@ -73,7 +75,7 @@ if __name__ == '__main__' and 'wear' in sys.argv:
         if f.startswith('wr-'): print(*wear(f[:-4]))
     sys.exit()
 if __name__ == '__main__' and 'room' in sys.argv:
-    import json; sys.argv = ['x']; L = [f[:-4] for f in sorted(os.listdir(SRC)) if f.startswith(('it-', 'fix-', 'rug-', 'tr-', 'view-', 'wall-', 'floor-', 'ic-', 'shop-'))]
+    import json; sys.argv = ['x']; L = [f[:-4] for f in sorted(os.listdir(SRC)) if f.startswith(('it-', 'fix-', 'rug-', 'tr-', 'view-', 'wall-', 'floor-', 'ic-', 'shop-', 'ceil-', 'win-', 'cur-'))]
     P = os.path.join(HERE, '../../js/size.js'); old = open(P).read(); Z = json.loads(old[old.index('{'):old.rindex('}') + 1]); Z.update(room(n) for n in L); open(P, 'w').write('// tools/forest-art/post.py room が書く。絵の大きさ [よこ, たて]（部屋のはばが10）\nconst SIZE=' + json.dumps({k: v for k, v in Z.items() if v}, separators=(',', ':')) + ';\n'); print(len(L), 'まい（ほかは前のまま）')
 elif __name__ == '__main__':
     for n in sys.argv[1:] or [f[:-4] for f in sorted(os.listdir(SRC)) if f[:-4] not in ('v', 't1')]: one(n)

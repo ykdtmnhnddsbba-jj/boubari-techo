@@ -11,6 +11,7 @@
 | `ui.py` | 看板 `sign`、紙のふち `frame`、かざり `sprig`、ボタン `btn-*`、吹き出し `bub-*`・`tail-*`、地図の小物 `stops`、`peg`・`beads`・`medals` |
 | `room.py` | ぽちゃまるの部屋。壁 `wall-*`、床 `floor-*`、ラグ `rug-*`、窓・たな・とびら `fix-*`、小物 `it-*`、お店 `shop-*`、メニューの絵 `ic-*` |
 | `more.py` | お店の品ぞろえその2。めがね・せなか・手に持つ物、模様のラグ・かべ紙・ゆか、お正月の物。`python3 more.py 名前…` |
+| `ceil.py` | 天井 `ceil-*`、ライト `it-light-*`、つるす物 `it-hang-*`、窓わく `win-*`、カーテン `cur-*` |
 | `trophy.py` | 1つずつ形のちがうトロフィー `tp-名前-1`（`room.py` の道具を使う） |
 | `trophy5.py` | 5章のトロフィー2つ（`trophy.py` の道具を使い、`img/room/` まで書き出す） |
 | `hall.py` | トロフィーを飾る部屋の絵 `hall-名前`。物を置く場所の数字も `hall-名前.json` に出る |
@@ -58,3 +59,11 @@ python3 post.py                       # 名前をつけると、その絵だけ
 2. 下書き `ART_S=6 ART_SCALE=.6 python3 hall.py 名前`、本番 `ART_S=16 python3 hall.py 名前`（2つ同時なら `ART_T=2`。1枚4分ほど）
 3. `python3 post.py hall` で `img/hall/名前.webp`（80〜130KB）ができる
 4. `js/data.js` の `HALL` に1行。`sp` は `hall-名前.json` の数字をそのまま写す
+
+## 天井・ライト・つるす物・窓・カーテンを足す
+1. `ceil.py` に形を作り、`CE`（天井）`LT`（ライト）`HG`（つるす物。z=0 が天井で、下へのばす。長さは 2.4 まで）`NW`（窓わく）`KC`（カーテン）に足す
+2. `ART_S=16 python3 ceil.py ceil-名前 it-light-名前 …`、`python3 post.py room`
+3. `js/data.js` の `ITEMS` に1行（T=天井 L=ライト h=つるす M=まど K=カーテン）。ライトは `GLOW` に光の色も足す
+4. 窓わくは、外が見える形を `SHAPE` に書き、`python3 ceil.py clip` で出た1行を `js/data.js` の `WIN` に入れる
+
+窓は「けしき → 窓わく → カーテン」の順に重ねる。窓わくとカーテンの絵は、大きさをそろえて切り抜かずに出しているので、どれを合わせてもずれない。
