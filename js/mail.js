@@ -87,7 +87,7 @@ const postB=$id('post'),mailD=$id('mail'),mBox=mailD.firstElementChild;
 const mPics={},mLoad=m=>['env-in-'+m.w,'env-front-'+m.w,'env-flap-'+m.w,'env-flapin-'+m.w,mSeal(m),mStamp(m),'orn-'+m.w,'sea-'+m.c].map(n=>{if(!mPics[n]){mPics[n]=new Image();mPics[n].src=`img/mail/${n}.webp?v=1`}return mPics[n].decode().catch(()=>{})});
 function mailMark(){mailNew().slice(-2).forEach(mLoad);const n=mailNew().length,i=postB.querySelector('img'),s=`img/mail/post${n?'-on':''}.webp?v=1`;if(i.getAttribute('src')!==s)i.src=s;postB.classList.toggle('on',!!n);postB.querySelector('b').textContent=n||'';postB.setAttribute('aria-label',n?`手紙が${n}通とどいているよ`:'手紙ばこ')}
 postB.onclick=()=>{const L=mailNew();L.length===1?mailEnv(L[0]):mailList();if(!mailD.open)mailD.showModal()};
-mailD.addEventListener('close',()=>{mBox.innerHTML='';mailMark();setTimeout(nextPop,120)});
+mailD.addEventListener('close',()=>{mBox.innerHTML='';mailMark();checkBadges();setTimeout(nextPop,120)});
 const mDate=(d,y)=>{const q=unymd(d);return(y?q.getFullYear()+'年':'')+(q.getMonth()+1)+'月'+q.getDate()+'日'},mImg=(n,c='')=>`<img class="${c}" src="img/mail/${n}.webp?v=1" alt="">`,mSeal=m=>'seal-'+m.w+(m.k==='w'?'g':''),mStamp=m=>`stamp-${m.w}${m.k==='w'||m.k==='h'||m.x?1:0}`;
 const mView=(c,h)=>{mBox.className=c;mBox.innerHTML=h;mailD.scrollTop=0;mBox.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;if(k==='x')mailD.close();else if(k==='list')mailList();else{const m=mRead(k);if(m)S.mopen[k]?mailPaper(m):mailEnv(m)}})};
 function mailList(){const L=mAll().reverse(),N=L.filter(m=>!S.mopen[m.id]).length;let mo='';
