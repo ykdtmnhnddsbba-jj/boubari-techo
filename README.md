@@ -16,6 +16,7 @@
 - `js/data.js` … 部屋・小物・季節・毛糸の数・実績の設定。小物を足すのもここ
 - `js/size.js` … 小物の絵の大きさ。`post.py room` が書く（手で直さない）
 - `js/play.js` … ぽちゃまるの部屋（ホーム）、編んだ記録、ふりかえり、作品、トロフィーと実績、ログインボーナス、メリのお店
+- `img/stamp/` … 編み物カレンダーのスタンプ（`tools/forest-art/stamp.py`）。だれが来るかは `js/play.js` の `stampOf()` が日づけだけで決める。記録には入れない
 - `js/osasoi.js` と `sw.js` … おさそい通知（「きろく」のスイッチと、通知を出す係。セリフは `sw.js` の `TALK`）。送るサーバーは `tools/osasoi/`
 - `js/mail.js`・`js/mail-text.js` `js/mail-more.js`・`mail.css` … ぽちゃまるとぶどうくんからの、毎日の手紙。月曜は先週のまとめも。記録は `mail`（手紙）と `mopen`（開けた日）。絵は `img/mail/`（`tools/forest-art/mail.py`）
 - `js/app.js` … レッスンと編むモード、画面の切りかえ。記録は端末の localStorage `amizu.v1`

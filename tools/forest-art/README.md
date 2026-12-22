@@ -19,6 +19,7 @@
 | `hall.py` | トロフィーを飾る部屋の絵 `hall-名前`。物を置く場所の数字も `hall-名前.json` に出る |
 | `icon.py` | ホーム画面のアイコン（3人ならび）。人物の絵を変えたら作り直して、`index.html` と `manifest.webmanifest` の `?v=` を上げる |
 | `cut-budou.py` | ぶどうくんの絵の切り抜きと、ほっぺの赤み取り。緑の地の元絵はリポジトリに入れていない |
+| `stamp.py` | カレンダーのスタンプ `img/stamp/`。人物の絵を切りとって作る（Blender は使わない）。作り直したら `js/play.js` の `STAMP_V` を上げる |
 | `post.py` | 筆あと・光の帯をつけて、軽い WebP を `img/ui/` に書き出す |
 
 ```
