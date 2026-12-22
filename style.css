@@ -261,3 +261,5 @@ footer{color:#eaf5dd;font-size:14px;padding:22px 4px 0;text-shadow:0 1px 3px #0c
 #st-c button{flex:1 1 auto}
 /* 長いお知らせは、頭から見せて、ボタンはいつも下に出しておく */
 #pop>div>.row{position:sticky;bottom:0;z-index:2;padding:8px 0;background:#fbf0d8}
+/* きょうの1問 */
+.q1-g{text-align:center;margin-top:14px}.q1-g+.note{text-align:center;margin:0 0 12px}

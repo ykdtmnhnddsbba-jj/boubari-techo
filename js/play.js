@@ -32,7 +32,7 @@ function stats(){const day={},pj={},tool={},min={},pmin={},all={};let rows=0,min
 st.hall=hallCount(st);st.hot=Object.keys(S.flag).filter(k=>k.startsWith('h.')).length;
  for(const f of['hop','early','snow','rainbow'])st['x_'+f]=S.flag[f]?1:0;return st}
 const owned=i=>i.c===0||(i.c==='tp'?tier(i.id)>0:(typeof i.c==='number'||i.c==='gift'?!!S.own[i.id]:!!S.seen[i.c]));
-function yarnNow(st=stats()){const P=PAY;let y=P.start+st.vis*P.visit+Math.floor(st.vis/7)*P.week+(st.les*P.les)+st.pat*P.pat+st.fin*P.fin+BADGES.filter(b=>S.seen[b.id]).length*P.badge+Object.keys(S.find).length*P.find;
+function yarnNow(st=stats()){const P=PAY;let y=P.start+st.vis*P.visit+Math.floor(st.vis/7)*P.week+(st.les*P.les)+st.pat*P.pat+st.fin*P.fin+BADGES.filter(b=>S.seen[b.id]).length*P.badge+Object.keys(S.find).length*P.find+okQuiz(S.quiz).length*P.quiz;
  for(const t of TROPHY)for(let r=1;r<4;r++)if(S.seen[t.id+'.'+r])y+=P.tp[r];
  for(const d in st.day)y+=Math.min(P.rowMax,st.day[d]*P.row);
  for(const d in st.min)y+=Math.min(P.minMax,Math.floor(st.min[d]/P.min));
@@ -78,7 +78,7 @@ function checkTrophy(st){const got=[];let y=0;for(const t of TROPHY){let up=0;fo
 // ログインボーナス。つづけた日数ではなく、来た日の合計で数える
 function bonus(){const d=ymd();if(!S.vis[d]){S.vis[d]=1;
   const n=Object.keys(S.vis).length,k=(n-1)%7+1,now=new Date(),gifts=ITEMS.filter(i=>i.c==='gift'&&!S.own[i.id]&&inSeason(i.sea,now));for(const i of gifts)S.own[i.id]=1;save();
-  say2(`<p class="pop-s">${n===1?'ぽちゃまるの部屋へようこそぽちゃ！':'来てくれて、うれしいぽちゃ！'}</p><h2>ログインボーナス</h2>${chara('pocha',1)}<p class="gain">${YARN} 毛糸 +${PAY.visit+(k===7?PAY.week:0)+(n===1?PAY.start:0)}</p><ol class="stamps">${rep(7,i=>`<li class="${i<k?'on':''}">${i===6?'<b>+'+(PAY.visit+PAY.week)+'</b>':i+1}</li>`).join('')}</ol><p class="note">森に来たのは、ぜんぶで${n}日。お休みしても、スタンプは消えないよ。</p>${gifts.map(i=>`<div class="gift">${itemPic(i)}<span>${SEASONS[i.sea][0]}のプレゼント！<br>「${i.n}」</span></div>`).join('')}<div class="row"><button class="go" data-x="">うけとる</button></div>`)}
+  say2(`<p class="pop-s">${n===1?'ぽちゃまるの部屋へようこそぽちゃ！':'来てくれて、うれしいぽちゃ！'}</p><h2>ログインボーナス</h2>${chara('pocha',1)}<p class="gain">${YARN} 毛糸 +${PAY.visit+(k===7?PAY.week:0)+(n===1?PAY.start:0)}</p><ol class="stamps">${rep(7,i=>`<li class="${i<k?'on':''}">${i===6?'<b>+'+(PAY.visit+PAY.week)+'</b>':i+1}</li>`).join('')}</ol><p class="note">森に来たのは、ぜんぶで${n}日。お休みしても、スタンプは消えないよ。</p>${gifts.map(i=>`<div class="gift">${itemPic(i)}<span>${SEASONS[i.sea][0]}のプレゼント！<br>「${i.n}」</span></div>`).join('')}<div class="row"><button class="go" data-x="">うけとる</button></div>${quizOpen()?'<div class="row"><button data-x="q1">きょうの1問に答える</button></div>':''}`,quizGo)}
  if(!S.seen.budou){S.seen.budou=d;save();say2(`<p class="pop-s">ぽちゃまるのともだちが来たよ！</p><div class="two">${chara('pocha')}${chara('budou',1)}</div><h2>ぶどうくん</h2><p>「ぼくも、編み物をおぼえたいぶど！ いっしょに、やってもいいぶど？」</p><p class="note">これからは、レッスンも部屋も、いっしょだよ。</p><div class="row"><button class="go" data-x="">いっしょにやろう！</button></div>`)}
  checkBadges()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!S.vis[ymd()]){logD=ymd();calM=logD.slice(0,7);bonus();if(!(cur&&page()==='lesson'))draw()}});

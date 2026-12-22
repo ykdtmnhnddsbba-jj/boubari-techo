@@ -1,0 +1,59 @@
+/* きょうの1問。終わったレッスンの中だけから、1日に1問。app.js の askPage で出す（app.js の前に読みこむ）
+   記録は S.quiz の「日 → 問題の種類.まちがえたか」だけ。日ごとに1つなので、2台で答えても、毛糸は1回分。休んでも何も減らない。連続日数は数えない
+   S.quiz は、はじめて答えるまで作らない。合わせ方は cloud.js の okQuiz・newQuiz
+   問題は QZ に1つずつ足せる。l＝先に終わっている話の番号（LESSONS の番号）。ok＝ほかの条件。f は askPage に出すページを返す。l を返すと、もどる話をかえられる */
+const qRand=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return()=>{h=h+0x6D2B79F5>>>0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+// R.n(a,b)＝aからbまでの数、R.of(列)＝1つえらぶ
+const qDice=s=>{const f=qRand(s),n=(a,b)=>a+Math.floor(f()*(b-a+1));return{n,of:L=>L[n(0,L.length-1)],mix:L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=n(0,i);[L[i],L[j]]=[L[j],L[i]]}return L}}};
+const qSort=(R,right,...wrong)=>{const o=R.mix([...new Set([right,...wrong])]);return{opts:o,ans:o.indexOf(right)}},qNum=(u,right,...wrong)=>{const o=[...new Set([right,...wrong])].filter(x=>x>0).sort((a,b)=>a-b);return{opts:o.map(x=>x+u),ans:o.indexOf(right)}};
+const qRow=(R,w)=>{let s;do s=rep(w,()=>R.of('kkp')).join('');while(!/kp|pk/.test(s));return s},qSide=n=>isWS(n)?'左':'右',qPar=n=>`${n}は${n%2?'奇数だから、表':'偶数だから、裏'}のだん`;
+const QSYM={k:[0,'たて線は、表目なの@。編み地では、Vの形に見える@。'],p:[0,'よこ線は、裏目なの@。編み地では、よこ向きのぽこぽこに見える@。'],o:[11,'まるい形は、かけ目なの@。そこに、まるい穴があく@。'],l:[12,'長い線の下のはしが、左にある。だから、左上2目一度なの@。'],r:[12,'長い線の下のはしが、右にある。だから、右上2目一度なの@。'],c:[14,'3本の線が上で集まるのは、中上3目一度なの@。まん中の目が、いちばん上になる@。'],R:[17,'切れていない線の下のはしが、右にある。だから、右上2目交差なの@。'],L:[18,'切れていない線の下のはしが、左にある。だから、左上2目交差なの@。']};
+// 名前、話、くり返しの形、説明
+const QPAT=[['メリヤス編み',5,['kkkkkk'],'ぜんぶ ｜ の図は、メリヤス編みなの@。'],['ガーター編み',6,['kkkkkk','pppppp'],'1だんごとに ｜ と － がかわる図は、ガーター編みなの@。'],['1目ゴム編み',7,['kpkpkp'],'｜と－が1目ずつで、たてにそろう図は、1目ゴム編みなの@。'],['かのこ編み',8,['kpkpkp','pkpkpk'],'｜と－が、1だんごとに1目ずれる図は、かのこ編みなの@。'],['2目ゴム編み',21,['kkppkk'],'｜と－が2目ずつで、たてにそろう図は、2目ゴム編みなの@。']];
+const qPat=()=>QPAT.filter(p=>S.les[p[1]]),QLR=['右から左へ、記号のとおり','左から右へ、記号と逆'];
+const QZ={
+ sym:{l:0,f(R){const K=Object.keys(QSYM).filter(c=>S.les[QSYM[c][0]]),N=K.filter(c=>c!=='k'&&c!=='p'),c=R.of(N.length&&R.n(1,4)>1?N:K);
+  return{ask:'この記号の名前は？',cell:c,...qSort(R,JP[c],...R.mix(K.filter(x=>x!==c)).slice(0,2).map(x=>JP[x])),why:QSYM[c][1],l:QSYM[c][0]}}},
+ wide:{l:0,f(R){const w=R.n(4,7);return{ask:'この編み図の横1列には、何目ある？',grid:rep(3,()=>qRow(R,w)),...qNum('目',w,3,w*3),why:`1マスが1目。横にならんだマスを数えると、${w}目なの@。`}}},
+ first:{l:0,f(R){return{ask:'1だんめのマスを、どれか1つタップしてね',grid:rep(4,()=>qRow(R,5)),nums:false,tap:r=>r===0,why:'編み地は、下から上へのびる。だから、いちばん下の列が1だんめなの@。'}}},
+ how:{l:3,f(R){const n=R.n(2,12),c=R.of('kp'),a=isWS(n)?flip(c):c;return{ask:`2本針で編む、${n}だんめ。このマスは、なにで編む？`,cell:c,opts:['表目','裏目'],ans:a==='k'?0:1,why:`${qPar(n)}。${isWS(n)?'記号と逆に編む':'記号のとおりに編む'}から、${JP[a]}なの@。`,l:isWS(n)?3:2}}},
+ dir:{l:3,f(R){const n=R.n(3,14);return{ask:`2本針で編む図の、${n}だんめ。どっちに読む？`,opts:QLR,ans:isWS(n)?1:0,why:`${qPar(n)}。${qSide(n)}はしから、記号${isWS(n)?'と逆':'のとおり'}なの@。`,l:isWS(n)?3:2}}},
+ start:{l:3,f(R){const n=R.n(2,5);return{ask:`2本針で編む図の、${n}だんめ。編みはじめのマスをタップしてね`,grid:rep(5,()=>qRow(R,6)),tap:(r,c)=>r===n-1&&c===(isWS(n)?5:0),why:`${qPar(n)}。下から${n}つめの列の、${qSide(n)}はしなの@。`,l:isWS(n)?3:2}}},
+ next:{l:4,f(R){const n=R.n(3,12),row=qRow(R,6),j=R.n(1,4),q=read(row,n),c=isWS(n)?5-j:j,m=isWS(n)?5-(j-1):j-1;
+  return{ask:`2本針で、${n}だんめを、光っている目まで編んだよ。つぎの目は、なにで編む？`,grid:[row],first:n,mark:[0,m],opts:['表目','裏目'],ans:q[j]==='k'?0:1,why:`${qPar(n)}。${isWS(n)?'左から右へ':'右から左へ'}進むから、つぎの記号は${JP[row[c]]}。${isWS(n)?'逆に':'そのまま'}、${JP[q[j]]}で編むの@。`}}},
+ word:{l:4,f(R){let n,row,a,b,c;do{n=R.n(2,9);row=qRow(R,6);a=words(read(row,n));b=words(read(row,n+1));c=words(read(row,n).map(flip))}while(new Set([a,b,c]).size<3);
+  return{ask:`2本針で編む図の、${n}だんめ。文章にすると？`,grid:[row],first:n,...qSort(R,a,b,c),why:`${qPar(n)}。${qSide(n)}はしから、記号${isWS(n)?'と逆':'のとおり'}に読むの@。`}}},
+ all:{l:5,f(R){const g=S.les[6]&&R.n(0,1),n=R.n(2,11),k=g||!isWS(n);return{ask:`2本針で編む${g?'ガーター':'メリヤス'}編みの、${n}だんめ。何を編む？`,opts:['ぜんぶ表目','ぜんぶ裏目'],ans:k?0:1,why:g?'2本針のガーター編みは、毎だん、ぜんぶ表目なの@。':`${qPar(n)}。メリヤス編みは、表のだんは表目、裏のだんは裏目なの@。`,l:g?6:5}}},
+ name:{l:6,ok:()=>qPat().length>1,f(R){const L=qPat(),p=R.of(L);return{ask:'この編み図は、なに編み？',grid:rep(4,i=>p[2][i%p[2].length]),...qSort(R,p[0],...R.mix(L.filter(x=>x!==p)).slice(0,2).map(x=>x[0])),why:p[3],l:p[1]}}},
+ find:{l:7,f(R){const p=R.of(qPat().filter(q=>q[1]>5)),g=rep(4,i=>p[2][i%p[2].length]),y=R.n(0,3),x=R.n(0,5);g[y]=[...g[y]].map((c,i)=>i===x?flip(c):c).join('');
+  return{ask:`${p[0]}の図に、まちがいが1マスだけあるよ。どのマス？`,grid:g,tap:(r,c)=>r===y&&c===x,why:`${y+1}だんめの、右から${x+1}つめ。まわりのならび方と、ここだけちがうの@。`,l:p[1]}}},
+ at:{l:9,f(R){const r=R.n(2,5),c=R.n(2,4);return{ask:`「${r}だんめの、${c}目め」は、どのマス？`,grid:rep(5,()=>qRow(R,5)),cols:true,tap:(a,b)=>a===r-1&&b===c-1,why:'だんは下から、目は右から数えるの@。'}}},
+ loop:{l:9,f(R){const t=R.n(2,5);return{ask:`わくの中の4目を、${t}回くり返すよ。はしの目もたして、ぜんぶで何目？`,grid:rep(3,()=>'kkkppk'),rep:[1,4,'4目1模様'],...qNum('目',4*t+2,4*t,4*t+6),why:`4目が${t}回で${4*t}目。そこに、右はしの1目と、左はしの1目をたして、${4*t+2}目なの@。`}}},
+ calc:{l:12,f(R){const n=R.n(8,12),a=R.n(1,3),b=R.n(0,a),t=n+a-b;return{ask:`${n}目の編み地。1だんの中で、かけ目を${a}回${b?`、2目一度を${b}回`:''}したよ。何目になる？`,...qNum('目',t,b?n+a+b:n-a,t===n?n-b:n),why:`かけ目${a}回で、${a}目ふえる。${b?`2目一度${b}回で、${b}目へる。`:''}だから、${t}目なの@。`,l:b?12:11}}},
+ hole:{l:13,f(R){const A=R.of(['kkolkk','olkkol']),B=R.of(['kolkkk','olkkol']),n=[...A+B].filter(c=>c==='o').length;return{ask:'この図で、穴は何こあく？',grid:['kkkkkk','kkkkkk',A,'kkkkkk',B,'kkkkkk'],...qNum('こ',n,n*2,n+1),why:`穴があくのは、○のところだけ。○は${n}つなの@。`}}},
+ over:{l:18,f(R){const c=R.of('RL');return{ask:'この記号で、上（手前）を通るのは？',cell:c,opts:['右の2目','左の2目'],ans:c==='R'?0:1,why:QSYM[c][1],l:QSYM[c][0]}}},
+ rope:{l:19,f(R){const d=R.of([4,6]);return{ask:'このなわは、何だんごとに交差する？',grid:rep(d+4,i=>i===2||i===2+d?'pR~~~p':'pkkkkp'),opts:['4だんごと','6だんごと','8だんごと'],ans:d===4?0:1,why:`3だんめと、${3+d}だんめ。${3+d}ひく3で、${d}だんごとなの@。`}}},
+ ring:{l:22,f(R){const n=R.n(2,9);return{rnd:1,ask:`輪に編む図の、${n}だんめ。どっちに読む？`,opts:QLR,ans:0,why:'輪に編む時は、いつも表を見ているの@。だから、どのだんも右から左へ、記号のとおり@。'}}},
+ size:{l:25,f(R){const a=R.n(10,13),b=a+R.of([-2,2,3]);return{ask:`本のゲージは、10cmで${a}目。きみのためし編みは、${b}目。きみの1目の大きさは、本とくらべると？`,opts:['小さい','大きい'],ans:b>a?0:1,why:b>a?'同じ10cmの中に、たくさん入っている。だから、1目は小さいの@。':'同じ10cmに、少ししか入らない。だから、1目は大きいの@。'}}},
+ cast:{l:26,f(R){const g=R.n(10,15),w=R.of([20,30,40]),t=w/10;return{ask:`ゲージは10cmで${g}目。はば${w}cmなら、何目作る？`,...qNum('目',g*t,g*(t-1),g*(t+1)),why:`${w}cmは、10cmの${t}つ分。${g} × ${t} で、${g*t}目なの@。`}}},
+ tall:{l:28,f(R){const n=R.n(3,9),w=13-2*Math.floor((n-1)/2);return{ask:`この図の${n}だんめには、何目ある？`,grid:PAT.flag.rows,...qNum('目',w,w-2,13),why:`${n}だんめのマスを、はしから数えると、${w}目。マスのない所は、数えないの@。`}}},
+ code:{l:30,f(R){const a=R.of([2,4,6]),c=R.of([3,5,7]);return{ask:`「${a}-1-${c}」は、どういう意味？`,...qSort(R,`${a}だんごとに、1目を、${c}回`,`${c}だんごとに、1目を、${a}回`,`1だんごとに、${a}目を、${c}回`),why:'じゅんばんは、いつも「段、目、回」なの@。'}}},
+ slim:{l:30,f(R){const c=R.n(2,5),n=R.n(8,12)*2;return{ask:`${n}目から、両はしを「2-1-${c}」でへらすと、何目のこる？`,...qNum('目',n-2*c,n-c,n-1),why:`右はしで${c}目、左はしでも${c}目。ぜんぶで${2*c}目へるから、${n-2*c}目なの@。`}}},
+ hue:{l:36,f(R){const n=R.n(3,10),w=R.of('nw'),t=w==='w'?'白':'夜の色',u=w==='w'?'夜の色':'白',k=isWS(n)?'裏目':'表目',v=isWS(n)?'表目':'裏目',h=[...R.of(['nnwwnn','nwwnnw','nwnnww'])],c=R.of(h.map((x,i)=>x===w?i:-1).filter(i=>i>=0));
+  return{ask:`2本針のメリヤス編みで編む、色の図の${n}だんめ。光っている${t}のマスは、どう編む？`,grid:['kkkkkk'],hue:[h.join('')],first:n,mark:[0,c],...qSort(R,`${t}の毛糸で、${k}`,`${t}の毛糸で、${v}`,`${u}の毛糸で、${k}`),why:`色は、図のとおり${t}。${qPar(n)}だから、メリヤス編みは${k}なの@。`}}},
+ side:{l:42,f(R){const n=R.n(5,16);return{ask:`2本針で、${n}だんめまで編みおわったよ。つぎに編むのは？`,opts:['表のだん','裏のだん'],ans:n%2,why:`つぎは${n+1}だんめ。${n+1}は${n%2?'偶数だから、裏':'奇数だから、表'}のだんなの@。`}}},
+ warm:{l:47,f(R){const m=4*R.n(3,7);return{ask:`手のまわりは、計算で${m}目。2本針で2目ゴム編みを編んで、横をとじるなら、作り目は？`,...qNum('目',m+2,m,m+4),why:`とじる時に、右と左のはしの1目ずつが、内がわにかくれる。だから、2目たして${m+2}目なの@。`}}},
+ bind:{l:50,f(R){const v=R.n(0,1);return{ask:`ゴム編みの伏せ止め。つぎの目は、${v?'Vに':'ぽこっと'}見える。どうする？`,opts:['表目で編んで、かぶせる','裏目で編んで、かぶせる'],ans:v?0:1,why:'ゴム編みの伏せ止めは、見えたとおりに編みながら、かぶせるの@。'}}}};
+// きょうの問題の種類。まちがえた種類は、3日たったら、もう一度出す。ほかは、さいきん出た3つをよける
+function quizPick(d){const L=Object.keys(QZ).filter(k=>S.les[QZ[k].l]&&(!QZ[k].ok||QZ[k].ok()));if(!L.length)return null;
+ const H=Object.keys(S.quiz||{}).filter(x=>x<d).sort().map(x=>[x,...String(S.quiz[x]).split('.')]),lastOf={};for(const h of H)lastOf[h[1]]=h;
+ const again=L.filter(k=>lastOf[k]&&lastOf[k][2]==='1'&&(unymd(d)-unymd(lastOf[k][0]))/864e5>2.5);if(again.length)return again.sort((a,b)=>lastOf[a][0]<lastOf[b][0]?-1:1)[0];
+ const rest=L.filter(k=>!H.slice(-Math.min(3,L.length-1)).some(h=>h[1]===k));return qDice(d+'q').of(rest)}
+const quizMake=(k,d)=>{RND=false;return{l:QZ[k].l,...QZ[k].f(qDice(d+k))}},quizDone=(d=ymd())=>!!(S.quiz||{})[d],quizOpen=()=>!quizDone()&&!!quizPick(ymd());
+const quizCard=()=>quizOpen()?`<div class="row"><button data-q1="">きょうの1問に答える</button></div>`:quizDone()?'<p class="note">きょうの1問は、できたよ。つぎの問題は、また来た日にね。</p>':'';
+function quizGo(){const d=ymd(),k=quizPick(d);if(!k||quizDone())return;cur={l:-1,quiz:d,k,P:quizMake(k,d),st:null};if(page()==='lesson')draw(true);else location.hash='lesson'}
+function quizPage(){const{P,quiz:d,k}=cur;RND=!!P.rnd;const st=cur.st=cur.st||{i:0,miss:0,msg:'',ok:false};
+ if(st.ok&&!st.end){st.end=1;if(!quizDone(d)){S.quiz={...S.quiz,[d]:k+'.'+(st.miss?1:0)};st.y=1;save()}}
+ const top='<div class="top"><button id="map">地図へ</button><b>きょうの1問</b></div>',L=LESSONS[P.l],
+  foot=ok=>(ok?`${st.y?`<p class="gain q1-g">${YARN} 毛糸 +${PAY.quiz}</p>`:''}<p class="note">つぎの問題は、また来た日にね。お休みしても、だいじょうぶ。</p>`:'')+(st.miss?`<div class="row"><button id="q-l">${P.l+1}話「${L.name}」を<wbr>読みなおす</button></div>`:'')+(ok?'<div class="row"><button class="go" id="q-x">おわり</button></div>':'');
+ askPage(P,st,top,foot,()=>{on('#map',()=>{cur=null;draw(true)});on('#q-x',()=>{cur=null;draw(true);checkBadges()});on('#q-l',()=>{cur={l:P.l,p:0,st:null};draw(true)})})}
