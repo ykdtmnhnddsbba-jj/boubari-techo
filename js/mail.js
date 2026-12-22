@@ -1,4 +1,4 @@
-/* ふたりからの手紙。毎日1通、月曜は、先週のまとめがもう1通とどく。文は mail-text.js、絵は img/mail/（tools/forest-art/mail.py）
+/* ふたりからの手紙。毎日1通、月曜は、先週のまとめがもう1通とどく。文は mail-text.js と mail-more.js、絵は img/mail/（tools/forest-art/mail.py）
    ・S.mail  … 'd日にち'（毎日の手紙）か 'w日にち'（週の手紙） → '書いた時刻|{中身}'。とどいたときに文を決めて、あとで記録を直しても変えない
    ・S.mopen … 手紙 → はじめて開けた日
    どちらも、どちらかの端末にあれば残す（cloud.js の ANY）。2台で同じ日の手紙ができたら、早く書かれた方が残るので、ふえない
@@ -9,8 +9,10 @@ const mAll=()=>Object.keys(S.mail).map(mRead).filter(Boolean).sort((a,b)=>a.d<b.
 const mailNew=()=>mAll().filter(m=>!S.mopen[m.id]);
 
 /* ---- その日にしたこと ---- */
+// 章を、ぜんぶ読んだか。T があれば、その日より前に読みおわったか
+const mPast=(v,T)=>!!v&&(typeof v!=='string'||v<T),mChap=(c,T='9')=>rep(c[3]-c[2],j=>mPast(S.les[c[2]+j],T)).every(Boolean);
 function mFacts(d,st){const les=Object.keys(S.les).filter(i=>S.les[i]===d||S.les[i]===true&&S.at[i]===0&&S.u['at.'+i]&&ymd(new Date(S.u['at.'+i]))===d).map(Number).filter(i=>LESSONS[i]).sort((a,b)=>a-b),P=Object.values(S.pj);
- return{r:st.day[d]||0,m:st.min[d]||0,les,pat:Object.keys(S.done).filter(k=>S.done[k]===d&&PAT[k]),fin:P.filter(p=>p.d===d).map(p=>p.n),neu:P.filter(p=>!p.x&&!p.d&&p.a&&ymd(new Date(p.a))===d).map(p=>p.n),tro:TROPHY.filter(t=>[1,2,3].some(r=>S.seen[t.id+'.'+r]===d)).map(t=>t.n)}}
+ return{r:st.day[d]||0,m:st.min[d]||0,les,pat:Object.keys(S.done).filter(k=>S.done[k]===d&&PAT[k]),chap:CHAP.reduce((a,c,i)=>MAIL.chap[i]&&les.some(l=>l>=c[2]&&l<c[3])&&mChap(c)?i:a,-1),draw:(m=>!!m&&ymd(new Date(m.t))===d)(okMine(S.mine)),fin:P.filter(p=>p.d===d).map(p=>p.n),neu:P.filter(p=>!p.x&&!p.d&&p.a&&ymd(new Date(p.a))===d).map(p=>p.n),tro:TROPHY.filter(t=>[1,2,3].some(r=>S.seen[t.id+'.'+r]===d)).map(t=>t.n)}}
 const mDid=f=>!!(f.r||f.m||f.les.length||f.pat.length||f.fin.length);
 const mAmt=(r,m)=>[r?r+'だん':'',m?hm(m):''].filter(Boolean).join('と、');
 const mWhat=f=>mAmt(f.r,f.m)||(f.les.length?'レッスン「'+LESSONS[f.les[f.les.length-1]].name+'」':f.pat.length?'「'+PAT[f.pat[0]].name+'」':'「'+f.fin[0]+'」');
@@ -20,7 +22,11 @@ const mWhat=f=>mAmt(f.r,f.m)||(f.les.length?'レッスン「'+LESSONS[f.les[f.le
 function mEnd(t,w){const L=t.replace(/(て|で|ように|ね|から|と)@/g,'$1').split(/(?<=[。！？](?!」))/);let on=true;for(let i=L.length-1;i>=0;i--)if(L[i].includes('@')){if(!on)L[i]=L[i].replaceAll('@','');on=!on}return L.join('').replaceAll('@',END[MW[w]])}
 function mWriter(w,old){const mine=old.filter(m=>m.w===w).reverse(),u={};
  // 同じ文の集まりからは、前に使った文の、つぎの文を使う
- return{u,first:!mine.length,say(key,v={}){let L=MAIL;for(const k of key.split('.'))L=L[k]||L[k==='w0'?w:k];L=Array.isArray(L)?L:[L];const p=mine.find(m=>m.u&&key in m.u),i=u[key]=((p?p.u[key]+1:key==='news.'+w?0:mHash(key+w+ymd()))%L.length);
+ const at=key=>{let L=MAIL;for(const k of key.split('.'))L=L[k];L=Array.isArray(L)?L:[L];const p=mine.find(m=>m.u&&key in m.u);return[L,(p?p.u[key]+1:key==='news.'+w?0:mHash(key+w+ymd()))%L.length,p]};
+ return{u,first:!mine.length,
+  // その話を、さいごにした日（まだなら ''）。つぎの文が、90日より近くに出ていたら null
+  last(key,T){const[,i,p]=at(key);return mine.some(m=>m.u&&m.u[key]===i&&mGap(m.d,T)<90)?null:p?p.d:''},
+  say(key,v={}){const[L,i]=at(key);u[key]=i;
   return mEnd(L[i],w).replace(/\{(\w)\}/g,(_,k)=>v[k])}}}
 const mSea=d=>{const k=+d.slice(5).replace('-','');return k>=1201||k<301?'w':k<601?'s':k<701?'r':k<916?'u':'a'};
 // 文のはじめに来たら、「それに、」や「…も、」をとる
@@ -29,11 +35,22 @@ function mPack(o){return new Date().toISOString()+'|'+JSON.stringify(o)}
 function mTell(W,w,f,st,d){const o=[],s=(k,v)=>o.push(W.say(k,v)),B=(n,a,b)=>n<a?'s':n<b?'m':'l',last=a=>a[a.length-1];
  if(f.r&&f.m)s('both.'+w,{r:f.r,t:hm(f.m)});else if(f.r)s(`rows.${w}.${B(f.r,10,30)}`,{r:f.r});else if(f.m)s(`mins.${w}.${B(f.m,20,60)}`,{t:hm(f.m)});
  if(f.les.length)s(`les.${w}.${f.les.length>1?'n':1}`,{l:LESSONS[last(f.les)].name,n:f.les.length});
- if(f.fin.length)s('fin.'+w,{w:f.fin.join('」と「')});if(f.pat.length)s('pat.'+w,{a:f.pat.map(k=>PAT[k].name).join('」と「')});if(f.neu.length&&o.length<4)s('neu.'+w,{w:f.neu[0]});if(f.tro.length&&o.length<4)s('tro.'+w,{o:f.tro[0]});
+ if(f.chap>=0)s(`chap.${f.chap}.${w}`);
+ const pat=f.pat.filter(k=>k!=='mine');if(f.fin.length)s('fin.'+w,{w:f.fin.join('」と「')});if(pat.length)s('pat.'+w,{a:pat.map(k=>PAT[k].name).join('」と「')});if(f.pat.length>pat.length)s('own.knit.'+w);else if(f.draw)s('own.draw.'+w);if(f.neu.length&&o.length<4)s('neu.'+w,{w:f.neu[0]});if(f.tro.length&&o.length<4)s('tro.'+w,{o:f.tro[0]});
  // うれしい発見は、1つだけ
- const before=Object.keys(st.day).filter(k=>k<d).reduce((a,k)=>a+st.day[k],0),v=[5e3,4e3,3e3,2500,2e3,1500,1e3,700,500,300,200,100,50].find(n=>before<n&&before+f.r>=n);let run=1;while(mDid(mFacts(mAdd(d,-run),st)))run++;const y=st.day[mAdd(d,-1)]||0;
- if(v)s('total.'+w,{v});else if([3,5,7,10,14,20,30,50,100].includes(run))s('streak.'+w,{s:run});else if(y&&f.r>y&&o.length<4)s('up.'+w,{u:f.r-y});
+ const before=Object.keys(st.day).filter(k=>k<d).reduce((a,k)=>a+st.day[k],0),v=[5e3,4e3,3e3,2500,2e3,1500,1e3,700,500,300,200,100,50].find(n=>before<n&&before+f.r>=n);const op=ROOMS.filter(R=>before<R.at&&before+f.r>=R.at).pop()||HALL.find(R=>R.u&&S.flag['hr.'+R.id]===d);let run=1;while(mDid(mFacts(mAdd(d,-run),st)))run++;const y=st.day[mAdd(d,-1)]||0;
+ if(op)s('open.'+w,{o:op.n});else if(v)s('total.'+w,{v});else if([3,5,7,10,14,20,30,50,100].includes(run))s('streak.'+w,{s:run});else if(y&&f.r>y&&o.length<4)s('up.'+w,{u:f.r-y});
  if(o.length)o[0]=mHead(o[0]);return o}
+// 近況のかわりに、ときどきする話。もう見た部屋、読みおわった章、いまの季節の品。しばらくしていない話から選ぶ
+const MTOP={r:{attic:4,terrace:5,garden:6},c:{ch7:7,ch8:8}};
+function mTopic(W,w,T){const D=unymd(T),K=[],v={};
+ for(const k in SEASONS)if(inSeason(k,D))K.push(`sit.${k}.${w}`);
+ const own=ITEMS.filter(i=>i.sea&&inSeason(i.sea,D)&&owned(i));if(own.length){v.i=own[mHash(T+w)%own.length].n;K.push('sown.'+w)}
+ for(const k in MTOP.r)if(mPast(S.flag['rm.'+MTOP.r[k]],T))K.push(`top.${k}.${w}`);
+ for(const R of HALL)if(R.u&&mPast(S.flag['hr.'+R.id],T))K.push(`top.${R.id}.${w}`);
+ for(const k in MTOP.c)if(mChap(CHAP[MTOP.c[k]],T))K.push(`top.${k}.${w}`);
+ {const m=okMine(S.mine);if(m&&ymd(new Date(m.t))<T)K.push('top.mine.'+w)}
+ const c=K.map(k=>[W.last(k,T),k]).filter(x=>x[0]!==null).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)[0];return c?W.say(c[1],v):''}
 function mDaily(T,old,st,start){const Y=mAdd(T,-1),daily=old.filter(m=>m.id[0]==='d'),prev=daily[daily.length-1];
  if(start===T&&!mDid(mFacts(Y,st)))return{w:'p',k:'h',n:-1,t:MAIL.to.p[0],p:[MAIL.first.p,...MAIL.welcome].map(t=>mEnd(t,'p')),c:mSea(T),u:{}};
  // だれが書くか。だいたい、かわりばんこ。同じ人が3回つづくことはない
@@ -43,7 +60,7 @@ function mDaily(T,old,st,start){const Y=mAdd(T,-1),daily=old.filter(m=>m.id[0]==
  const hit=act.find(x=>x[0]===Y),lastAct=act.filter(x=>x[0]!==Y).pop(),g=mGap(vis,T)-1,also=lastAct?[s('also.'+w,{d:mGap(lastAct[0],T)>6?unymd(lastAct[0]).getMonth()+1+'月'+unymd(lastAct[0]).getDate()+'日':mDay(lastAct[0]),x:mWhat(lastAct[1])})]:[];
  const q=hit?'done':g<1?'came':g<2?'one':g<14?'away':'long',late=prev&&prev.d===Y&&['came','one','away','long'].includes(prev.q)&&(f=>f.r||f.m)(mFacts(mAdd(Y,-1),st));
  const P=[W.first?s('first.'+w):s('hi.'+w),[...(hit?mTell(W,w,hit[1],st,Y):[s(q+'.'+w,{g})]),...also,...(late?[s('late.'+w)]:[])].join('\n')];
- P.push(s('news.'+w));const sp=MAIL.day[T.slice(5)];
+ P.push(n%3===2&&mTopic(W,w,T)||s('news.'+w));const sp=MAIL.day[T.slice(5)];
  P.push((sp?mEnd(sp[w],w):n%2?s('care.'+w):s(`sea.${mSea(T)}.${w}`))+'\n'+(hit?s('bye.'+w):s('glad.'+w)));
  const o={w,k:'d',q,n,t:s('to.'+w),p:P,c:mSea(T),u:W.u};if(n%2===(w==='p'?1:0))o.s=s('ps.'+w);if(sp)o.x=1;return o}
 // 先週（月〜日）のまとめ。書くのは、その日の手紙と、ちがう方
@@ -76,10 +93,13 @@ const mView=(c,h)=>{mBox.className=c;mBox.innerHTML=h;mailD.scrollTop=0;mBox.que
 function mailList(){const L=mAll().reverse(),N=L.filter(m=>!S.mopen[m.id]).length;let mo='';
  mView('m-list',`<h2>手紙ばこ</h2><p class="m-lead">${N?`あたらしい手紙が${N}通とどいているよ`:L.length?'とどいた手紙は、いつでも読みかえせるよ':'まだ、手紙はないよ'}</p><ul>${L.map(m=>{const t=m.d.slice(0,7),h=t!==mo?`<li class="mo">${+t.slice(0,4)}年${+t.slice(5)}月</li>`:'';mo=t;const nw=!S.mopen[m.id];return h+`<li><button class="${m.w}${nw?' new':''}" data-m="${m.id}">${mImg(mStamp(m),'st')}<span><small>${mDate(m.d)}（${mDay(m.d)[0]}）</small><b>${NAME[MW[m.w]]}より</b><em>${m.k==='w'?'1週間のお手紙':m.k==='h'?'ようこそのお手紙':nw?'まだ、あけていないよ':esc(m.p[0]).slice(0,24)+'…'}</em></span>${nw?mImg(mSeal(m),'se'):''}</button></li>`}).join('')}</ul><div class="row m-b"><button data-m="x">とじる</button></div>`)}
 let mBusy=0;
-function mailEnv(m){mView('m-env '+m.w,`<p class="m-lead">${m.k==='w'?'1週間の、とくべつなお手紙':'お手紙がとどいたよ'}</p><button class="env" aria-label="${NAME[MW[m.w]]}からの手紙を開ける">${mImg('env-in-'+m.w,'e-in')}<i class="e-let"></i>${mImg('env-front-'+m.w,'e-fr')}<i class="e-fl">${mImg('env-flap-'+m.w)}${mImg('env-flapin-'+m.w)}</i>${mImg(mSeal(m),'e-se')}</button><p class="m-from">${mDate(m.d)}　${NAME[MW[m.w]]}より</p><p class="m-tap">ふうとうをおして、あけてね</p><div class="row m-b"><button data-m="x">あとで読む</button></div>`);
+// 手紙の字は、ふうとうか手紙を開いた時に、書いた人の分だけ読む（最初の表示を軽くするため）。とどくまでは、いつもの丸い字で読める。読めなかったら、つぎに開いた時にもう一度
+const mFonts={},mFont=m=>{const[q,f]=m.w==='p'?['Klee+One:wght@600','600 18px "Klee One"']:['Zen+Kurenaido','400 19px "Zen Kurenaido"'];if(mFonts[m.w])return;const l=mFonts[m.w]=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${q}&display=swap`;
+ l.onload=()=>document.fonts.load(f,mDate(m.d,1)+mDay(m.d)+NAME[MW[m.w]]+'より（）追伸'+m.t+m.p.join('')+(m.s||'')).catch(()=>{});l.onerror=()=>{l.remove();delete mFonts[m.w]};document.head.append(l)};
+function mailEnv(m){mFont(m);mView('m-env '+m.w,`<p class="m-lead">${m.k==='w'?'1週間の、とくべつなお手紙':'お手紙がとどいたよ'}</p><button class="env" aria-label="${NAME[MW[m.w]]}からの手紙を開ける">${mImg('env-in-'+m.w,'e-in')}<i class="e-let"></i>${mImg('env-front-'+m.w,'e-fr')}<i class="e-fl">${mImg('env-flap-'+m.w)}${mImg('env-flapin-'+m.w)}</i>${mImg(mSeal(m),'e-se')}</button><p class="m-from">${mDate(m.d)}　${NAME[MW[m.w]]}より</p><p class="m-tap">ふうとうをおして、あけてね</p><div class="row m-b"><button data-m="x">あとで読む</button></div>`);
  const env=mBox.querySelector('.env');env.classList.add('wait');Promise.race([Promise.all(mLoad(m)),new Promise(f=>setTimeout(f,6000))]).then(()=>env.classList.remove('wait'));
  env.onclick=e=>{if(mBusy||env.classList.contains('wait'))return;mBusy=1;S.mopen[m.id]=ymd();save();mailMark();const b=e.currentTarget;mBox.classList.add('go');setTimeout(()=>{mBusy=0;if(mailD.open&&b.isConnected)mailPaper(m,true)},still.matches?0:1900)}}
-function mailPaper(m,fresh){const nx=mailNew()[0],w=MW[m.w],q=unymd(m.d);
+function mailPaper(m,fresh){mFont(m);const nx=mailNew()[0],w=MW[m.w],q=unymd(m.d);
  mView('m-pap '+m.w+(fresh?' in':''),`<article class="${m.k==='w'?'wk':''}">${mImg('orn-'+m.w,'orn')}<div class="m-st">${mImg(mStamp(m))}<svg viewBox="0 0 120 60" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="30" cy="30" r="26"/><circle cx="30" cy="30" r="20" stroke-width="1"/><path d="M58 18q8-6 15 0t15 0 15 0 15 0M60 30q8-6 15 0t15 0 15 0 13 0M58 42q8-6 15 0t15 0 15 0 15 0"/></g><text x="30" y="27" text-anchor="middle">あみ図</text><text x="30" y="40" text-anchor="middle">${q.getMonth()+1}.${q.getDate()}</text></svg></div>
  <p class="m-d">${mDate(m.d,1)}（${mDay(m.d)[0]}）</p><h2>${esc(m.t)}</h2><div class="m-t">${m.p.map(t=>`<p>${esc(t).replaceAll('\n','<br>')}</p>`).join('')}${m.s?`<p class="m-ps"><b>追伸</b>${esc(m.s)}</p>`:''}</div><div class="m-sg">${mImg('sea-'+m.c,'sea')}<p>${NAME[w]}より</p>${chara(w,fresh)}</div></article><div class="row m-b"><button data-m="list">手紙ばこ</button>${nx?`<button class="go" data-m="${nx.id}">もう1通あける</button>`:'<button class="go" data-m="x">とじる</button>'}</div>`)}
 
