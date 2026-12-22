@@ -69,6 +69,6 @@ if __name__ == '__main__' and 'wear' in sys.argv:
     sys.exit()
 if __name__ == '__main__' and 'room' in sys.argv:
     import json; sys.argv = ['x']; L = [f[:-4] for f in sorted(os.listdir(SRC)) if f.startswith(('it-', 'fix-', 'rug-', 'tr-', 'view-', 'wall-', 'floor-', 'ic-', 'shop-'))]
-    Z = dict(room(n) for n in L); open(os.path.join(HERE, '../../js/size.js'), 'w').write('// tools/forest-art/post.py room が書く。絵の大きさ [よこ, たて]（部屋のはばが10）\nconst SIZE=' + json.dumps({k: v for k, v in Z.items() if v}, separators=(',', ':')) + ';\n'); print(len(Z), 'まい')
+    P = os.path.join(HERE, '../../js/size.js'); old = open(P).read(); Z = json.loads(old[old.index('{'):old.rindex('}') + 1]); Z.update(room(n) for n in L); open(P, 'w').write('// tools/forest-art/post.py room が書く。絵の大きさ [よこ, たて]（部屋のはばが10）\nconst SIZE=' + json.dumps({k: v for k, v in Z.items() if v}, separators=(',', ':')) + ';\n'); print(len(L), 'まい（ほかは前のまま）')
 elif __name__ == '__main__':
     for n in sys.argv[1:] or [f[:-4] for f in sorted(os.listdir(SRC)) if f[:-4] not in ('v', 't1')]: one(n)
