@@ -12,8 +12,8 @@ const bigCut=(w,n)=>{const L=[];for(let a=0;a<w;a+=10)L.push([a,Math.min(w,a+10)
 let gin=(()=>{try{const a=JSON.parse(localStorage.getItem('amizu.gin'));if(a&&a.p&&a.n>0&&a.k>=0)return a}catch(e){}return{p:'',n:0,k:0}})();
 const ginAt=n=>gin.p===S.pat&&gin.n===n?gin.k:0,ginSet=(n,k)=>{gin={p:S.pat,n,k};try{localStorage.setItem('amizu.gin',JSON.stringify(gin))}catch(e){}};
 function bigRow(p,n){const row=p.rows[n-1],L=bigCut(row.length,n),k=Math.min(ginAt(n),L.length-1);
- return L.map(([a,b],i)=>`<div class="pc ${i<k?'ok':i===k?'cur':''}"><p><b>${i+1}つめ</b>　右から${a+1}〜${b}目${i<k?'　編めた':''}</p>${grid([row.slice(a,b)],{first:n,nums:false})}${i===k&&i<L.length-1?`<div class="row"><button data-pc="${i+1}">ここまで編めた</button></div>`:''}</div>`).join('')+`<p class="note">とちゅうでやめても、つぎは同じ所から。この目じるしが残るのは、いま使っているスマホやパソコンだけ。</p>${k?'<div class="row"><button data-pc="0">このだんの、はじめから見る</button></div>':''}`}
-const bigBind=n=>on('[data-pc]',b=>{ginSet(n,+b.dataset.pc);draw();$('.pc.cur').scrollIntoView({block:'center'})});
+ return L.map(([a,b],i)=>`<div class="pc ${i<k?'ok':i===k?'cur':''}"><p><b>${i+1}つめ</b>　右から${a+1}〜${b}目${i<k?'　編めた':''}</p>${grid([row.slice(a,b)],{first:n,nums:false})}${i===k?`<div class="row">${i<L.length-1?`<button data-pc="${i+1}">ここまで編めた</button>`:'<button class="go" data-nx="">このだん、編めた</button>'}</div>`:''}</div>`).join('')+`<p class="note">とちゅうでやめても、つぎは同じ所から。この目じるしが残るのは、いま使っているスマホやパソコンだけ。</p>${k?'<div class="row"><button data-pc="0">このだんの、はじめから見る</button></div>':''}`}
+const bigSee=()=>$('.pc.cur')?.scrollIntoView({block:'center'}),bigBind=n=>on('[data-pc]',b=>{if(twice())return;ginSet(n,+b.dataset.pc);draw();bigSee()});
 PAT.mori={name:'森のかべかざり',les:60,col:[185,190,205],rows:MROWS,big:1,cls:MTEN,
  hint:n=>bigCut(25,n).map(([a,b],i)=>`<b>${i+1}つめ</b>：${words(read(MROWS[n-1].slice(a,b),n))}`).join('<br>'),
  mem:n=>`いつも<b>25目</b>。${n<5||n>44?'ふちのガーター編み。':n<13||n>36?`小さな穴の模様。5〜8だんめと同じ4だんを、2回くり返す。いま${(n-(n<13?5:37))>3?2:1}回め。`:'森の木と、星の所。'}`,

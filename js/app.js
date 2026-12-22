@@ -101,7 +101,9 @@ function finish(L){S.les[cur.l]=typeof S.les[cur.l]==='string'?S.les[cur.l]:S.le
 // ---- 編むモード ----
 // les のある模様は、そのレッスンをクリアしたらふえる
 const pats=()=>Object.entries(PAT).filter(([k,v])=>v.les==null||S.les[v.les]||S.done[k]);
-let hint=false;
+let hint=false,tapT=0;
+// 「編めた」を二重に押しても、2つ進まないように。前に進んでから0.6秒の間は、うけつけない
+const twice=()=>{const t=Date.now();if(t-tapT<600&&t>=tapT)return true;tapT=t;return false};
 // loop=[はじめのだん, おわりのだん] の模様は、その間のだんを何回でもくり返す。S.row には「おわった回数×1000＋図のだん」を入れる
 function knit(){if(!pats().some(([k])=>k===S.pat))S.pat='mery';const p=PAT[S.pat],at=S.row[S.pat]||1,LP=p.loop,k=LP?Math.floor(at/1000):0,n=LP?at%1000||1:at,ws=isWS(n),end=n>p.rows.length,
   more=LP?(n>LP[1]?Math.max(0,k-1):k)*(LP[1]-LP[0]+1):0,N=p.rows.length+more,lpEnd=LP&&n===LP[1],full=lpEnd&&k+1>=p.loops();
@@ -116,7 +118,7 @@ function knit(){if(!pats().some(([k])=>k===S.pat))S.pat='mery';const p=PAT[S.pat
   // 長い図でも、つぎに見る所（題と案内、または、いまの段）を画面に出す
   const w=V.querySelector('tr.now'),q=w&&w.getBoundingClientRect();if(!w||v===1||p.big||PAT[S.pat].tips?.[LP?v%1000:v])V.querySelector('.big').scrollIntoView();else if(q.top<60||q.bottom>innerHeight-140)w.scrollIntoView({block:'center'})};
  V.querySelectorAll('[data-p] i').forEach(e=>{const v=PAT[e.parentNode.dataset.p];e.append(thumb(v.rows,v.col))});
- on('[data-p]',b=>{S.pat=b.dataset.p;hint=false;save();draw()});on('#hint',()=>{hint=true;draw()});on('#prev',()=>{addRows('_k',-1);go(k&&(n===LP[0]||n===LP[1]+1)?(k-1)*1000+LP[1]:at-1)});on('#nx',()=>{addRows('_k',1);go(lpEnd?(k+1)*1000+n+1:at+1);checkBadges()});on('#lp',()=>{addRows('_k',1);go((k+1)*1000+LP[0]);checkBadges()});
+ on('[data-p]',b=>{S.pat=b.dataset.p;hint=false;save();draw();if(PAT[S.pat].big&&S.row[S.pat]>1)bigSee()});on('#hint',()=>{hint=true;draw()});on('#prev',()=>{addRows('_k',-1);go(k&&(n===LP[0]||n===LP[1]+1)?(k-1)*1000+LP[1]:at-1)});on('#nx,[data-nx]',()=>{if(twice())return;addRows('_k',1);go(lpEnd?(k+1)*1000+n+1:at+1);checkBadges()});on('#lp',()=>{if(twice())return;addRows('_k',1);go((k+1)*1000+LP[0]);checkBadges()});
  on('#again',()=>go(1));on('#fin',()=>{if(S.done[S.pat])return go(1);S.done[S.pat]=ymd();save();quilt();go(at);checkBadges()})}
 function quilt(){document.getElementById('quilt').replaceChildren(...pats().map(([k,v])=>{const l=document.createElement('li');l.innerHTML='<b>'+wb(v.name)+'</b>';l.prepend(S.done[k]?thumb(v.rows,v.col):document.createElement('span'));return l}))}
 const page=()=>{const h=location.hash.slice(1);return['lesson','knit','log','memo','works','shop','badge','hall'].includes(h)?h:'room'};
