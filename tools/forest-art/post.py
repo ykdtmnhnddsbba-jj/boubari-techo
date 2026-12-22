@@ -56,6 +56,7 @@ def room(n):
     elif n.startswith('ic-') or n.startswith('view-'): i = i.crop(i.getchannel('A').point(lambda v: 255 * (v > 40)).getbbox()); i.thumbnail((420, 420) if n.startswith('view-') else (150, 150), Image.LANCZOS)
     elif n.startswith('wall-'): i = i.crop((0, 0, i.width, round(i.height * .611))).convert('RGB')
     elif n.startswith('floor-'): i = i.crop((0, round(i.height * .607), i.width, i.height)).convert('RGB')
+    elif n.startswith('scene-'): i = i.convert('RGB')
     elif n.startswith('ceil-'): i = i.transpose(Image.FLIP_TOP_BOTTOM).convert('RGB')      # 下のはしが、壁とのさかい
     elif n.startswith(('win-', 'cur-')): import season as R; s = [R.WINW, R.WINH] if n[0] == 'w' else [R.CURW, R.CURH]      # 重ねるので、切り抜かない
     name = n[3:] if n.startswith('it-') else n; i.save(f'{out}/{name}.webp', quality=66 if name in ('wall-aran', 'wall-lace', 'floor-leaves', 'ceil-knit') else 84, method=6); return name, s
@@ -75,7 +76,7 @@ if __name__ == '__main__' and 'wear' in sys.argv:
         if f.startswith('wr-'): print(*wear(f[:-4]))
     sys.exit()
 if __name__ == '__main__' and 'room' in sys.argv:
-    import json; sys.argv = ['x']; L = [f[:-4] for f in sorted(os.listdir(SRC)) if f.startswith(('it-', 'fix-', 'rug-', 'tr-', 'view-', 'wall-', 'floor-', 'ic-', 'shop-', 'ceil-', 'win-', 'cur-'))]
+    import json; sys.argv = ['x']; L = [f[:-4] for f in sorted(os.listdir(SRC)) if f.startswith(('it-', 'fix-', 'rug-', 'tr-', 'view-', 'wall-', 'floor-', 'ic-', 'shop-', 'ceil-', 'win-', 'cur-', 'scene-'))]
     P = os.path.join(HERE, '../../js/size.js'); old = open(P).read(); Z = json.loads(old[old.index('{'):old.rindex('}') + 1]); Z.update(room(n) for n in L); open(P, 'w').write('// tools/forest-art/post.py room が書く。絵の大きさ [よこ, たて]（部屋のはばが10）\nconst SIZE=' + json.dumps({k: v for k, v in Z.items() if v}, separators=(',', ':')) + ';\n'); print(len(L), 'まい（ほかは前のまま）')
 elif __name__ == '__main__':
     for n in sys.argv[1:] or [f[:-4] for f in sorted(os.listdir(SRC)) if f[:-4] not in ('v', 't1')]: one(n)
