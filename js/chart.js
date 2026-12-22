@@ -55,9 +55,11 @@ function fabric(rows,col,back,tint){            // tint=裏目の所だけ、ち
  cx.putImageData(im,0,0);return cv}
 // 一覧に並べる小さな編み地。1枚 0.2秒ほどかかるので、かいた絵は取っておき、まだの物は1枚ずつ後からかく（画面が止まらない）
 const TH=new Map(),THQ=[];
+// 見えていない編み地（へやを開いた時の、ブランケットなど）は、近くまで来てからかく。開くのがおそくならないように
+const THO=new IntersectionObserver(L=>{for(const e of L)if(e.isIntersecting){THO.unobserve(e.target);THQ.push(e.target.job);if(THQ.length===1)setTimeout(thumbs)}},{rootMargin:'300px'});
 function thumb(rows,col){const key=rows.join()+'|'+col,cv=document.createElement('canvas');cv.width=280;cv.height=Math.round(280*(rows.length*34+70)/(rows[0].length*44+40));
  const put=src=>cv.getContext('2d').drawImage(src,0,0),old=TH.get(key);if(old){put(old);return cv}
- THQ.push([key,rows,col,cv,put]);if(THQ.length===1)setTimeout(thumbs);return cv}
+ cv.job=[key,rows,col,cv,put];THO.observe(cv);return cv}
 function thumbs(){const[key,rows,col,cv,put]=THQ[0];
- try{if(!TH.has(key)){const s=document.createElement('canvas'),x=s.getContext('2d');s.width=cv.width;s.height=cv.height;x.imageSmoothingQuality='high';x.drawImage(fabric(rows,col),0,0,s.width,s.height);if(TH.size>59)TH.delete(TH.keys().next().value);TH.set(key,s)}
+ try{if(!cv.isConnected)return;if(!TH.has(key)){const s=document.createElement('canvas'),x=s.getContext('2d');s.width=cv.width;s.height=cv.height;x.imageSmoothingQuality='high';x.drawImage(fabric(rows,col),0,0,s.width,s.height);if(TH.size>59)TH.delete(TH.keys().next().value);TH.set(key,s)}
  put(TH.get(key))}finally{THQ.shift();if(THQ.length)setTimeout(thumbs)}}

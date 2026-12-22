@@ -216,7 +216,7 @@ function memoPage(){const st=stats(),D=[...new Set([...Object.keys(st.day),...Ob
  // あゆみ：記録から節目をひろう
  const A=[[D[0],'はじめて記録をつけた']],R=[50,100,300,500,1000,2000,3000,5000,10000],H=[1,5,10,30,50,100,200,300];let c=0,cm=0;
  for(const k of D){const a=c,b=cm;c+=st.day[k]||0;cm+=st.min[k]||0;for(const n of R)if(a<n&&c>=n)A.push([k,`ぜんぶで<b>${n}だん</b>になった`]);for(const n of H)if(b<n*60&&cm>=n*60)A.push([k,`編んだ時間が<b>${n}時間</b>になった`]);for(const q of ROOMS)if(a<q.at&&c>=q.at)A.push([k,`「${q.n}」がひらいた`])}
- for(const p of Object.values(S.pj))if(p.d)A.push([p.d,`「<b>${esc(p.n)}</b>」が完成した`]);for(const k in S.seen)if(typeof S.seen[k]==='string'&&k.startsWith('tp-'))A.push([S.seen[k],`${ITEM[k.slice(0,-2)].n}${ITEM[k.slice(0,-2)].g.length===3?`（${RANK[k.slice(-1)]}）`:''}をもらった`]);
+ for(const p of Object.values(S.pj))if(p.d)A.push([p.d,`「<b>${esc(p.n)}</b>」が完成した`]);for(const k in S.seen)if(typeof S.seen[k]==='string'&&k.startsWith('tp-')&&ITEM[k.slice(0,-2)])A.push([S.seen[k],`${ITEM[k.slice(0,-2)].n}${ITEM[k.slice(0,-2)].g.length===3?`（${RANK[k.slice(-1)]}）`:''}をもらった`]);
  A.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0);
  V.innerHTML=recTabs('memo')+`<h2>これまでに編んだ</h2><p class="num"><b>${st.rows.toLocaleString()}</b>だん</p><p class="num sm"><b>${big(st.mins)}</b></p><dl class="sum"><div><dt>編んだ日</dt><dd>${st.days}<small>日</small></dd></div><div><dt>完成</dt><dd>${st.fin}<small>作品</small></dd></div><div><dt>トロフィー</dt><dd>${TROPHY.filter(x=>tier(x.id)).length}<small>こ</small></dd></div></dl>
  <h2 class="sub">きみのマフラー</h2><p>編んだ日が1本のしまになって、のびていくよ。たくさん編んだ日ほど、太いしまになる。</p><div class="scarf"><div>${scarf}</div></div><p class="note">しまをおすと、その日の記録が見られるよ。</p>
