@@ -9,16 +9,19 @@ const GA=window.TechoGoogle?TechoGoogle.create({site:'boubari',clientId:()=>CLIE
 let cloudMsg=GA?GA.message():'',cState=conf().linked?'need':'off',syncing=false,again=false,syncT=0;
 
 /* ---- 記録の形と、合わせ方 ---- */
-const blank=()=>({v:1,les:{},at:{},pat:'mery',row:{},done:{},u:{}});
-const flat=s=>{const o={pat:s.pat};for(const k of['at','row'])for(const i in s[k])o[k+'.'+i]=s[k][i];return o};
+// どちらかにあれば残す: les done（クリア） vis（来た日） own（交換した小物） seen（実績）
+// 場所ごとに新しい方: at row（つづき） log（日|作品|端末 → 段数） pj（作品） slot deco（部屋）
+const ANY=['les','done','vis','own','seen'],NEW=['at','row','log','pj','slot','deco'];
+const blank=()=>({v:2,les:{},at:{},pat:'mery',row:{},done:{},u:{},vis:{},own:{},seen:{},log:{},pj:{},slot:{},deco:{}});
+const flat=s=>{const o={pat:s.pat};for(const k of NEW)for(const i in s[k])o[k+'.'+i]=s[k][i];return o};
 // 変わった所に、変えた時刻をつける（どちらの端末が新しいかを、場所ごとにくらべるため）
-function stamp(s,old,now=Date.now()){const a=flat(s),b=flat(old);for(const k in a)if(a[k]!==b[k])s.u[k]=now}
+function stamp(s,old,now=Date.now()){const a=flat(s),b=flat(old);for(const k in a)if(JSON.stringify(a[k])!==JSON.stringify(b[k]))s.u[k]=now}
 function mergeS(L,R){
  const out=blank(),lu=L.u||{},ru=R.u||{},a=flat({...blank(),...L}),b=flat({...blank(),...R});
- for(const k of['les','done'])for(const s of[R,L])for(const i in s[k]||{})if(s[k][i])out[k][i]=true;
+ for(const k of ANY)for(const s of[R,L])for(const i in s[k]||{})if(s[k][i])out[k][i]=s[k][i];
  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){
   const tl=lu[k]||0,tr=ru[k]||0;let v;
-  if(!(k in b))v=a[k];else if(!(k in a))v=b[k];else if(tl!==tr)v=tl>tr?a[k]:b[k];else v=k==='pat'?a[k]:Math.max(a[k],b[k]);
+  if(!(k in b))v=a[k];else if(!(k in a))v=b[k];else if(tl!==tr)v=tl>tr?a[k]:b[k];else v=k==='pat'?a[k]:typeof a[k]==='number'&&typeof b[k]==='number'?Math.max(a[k],b[k]):JSON.stringify(a[k])>JSON.stringify(b[k])?a[k]:b[k];
   if(k==='pat')out.pat=v;else{const i=k.indexOf('.');out[k.slice(0,i)][k.slice(i+1)]=v}
   if(tl||tr)out.u[k]=Math.max(tl,tr)}
  return out}
@@ -36,7 +39,7 @@ async function driveSync(asked){
    const e=new Error('');e.login=true;throw e}
   const before=JSON.stringify(S);
   const id=await GA.syncFile(DRIVE_NAME,conf().file||null,R=>{
-   if(typeof R!=='object'||Array.isArray(R)||(Object.keys(R).length&&(R.v!==1||typeof R.les!=='object')))throw new Error('ドライブの記録が、読めない形になっているよ。消さないように、保存を止めたよ。');
+   if(typeof R!=='object'||Array.isArray(R)||(Object.keys(R).length&&(!(R.v===1||R.v===2)||typeof R.les!=='object')))throw new Error('ドライブの記録が、読めない形になっているよ。消さないように、保存を止めたよ。');
    keep(mergeS(S,R))},()=>JSON.stringify(S,null,1));
   setConf({linked:true,pending:false,file:id,last:Date.now()});setSync(again?'dirty':'ok');
   if(JSON.stringify(S)!==before)refresh();
@@ -55,7 +58,7 @@ const watch=()=>GA&&GA.boot(()=>!!conf().linked,()=>driveSync(false));
 /* ---- つなぐ画面 ---- */
 const cloudDlg=document.getElementById('cloud-dlg');
 function cloudPanel(){const c=conf(),d=cloudDlg.querySelector('div'),who=c.linked&&localStorage.getItem('techo_gauth_hint');
- d.innerHTML=`<h2>記録をGoogleドライブに保存</h2><p class="out" role="status"></p><p>${c.linked?'レッスンの進みぐあいや、編めた模様が、自動で保存されるよ。':'つなぐと、スマホを変えても、つづきから学べるよ。いまの記録は消えずに、そのまま保存されるよ。'}</p>${c.linked?'<p class="note" id="c-info"></p>':''}<div class="row">${c.linked?`<button class="go" id="c-go">${cState==='need'?'つなぎ直す':'今すぐ保存'}</button>`:'<button class="go" id="c-go">Googleでつなぐ</button>'}</div><div class="row">${c.linked?'<button id="c-off">つなぐのをやめる</button>':''}<button id="c-x">とじる</button></div><p class="note">見られるのは、このサイトが作った記録のファイルだけ。ほかのファイルは見えないよ。</p>`;
+ d.innerHTML=`<h2>記録をGoogleドライブに保存</h2><p class="out" role="status"></p><p>${c.linked?'レッスン、編んだ記録、部屋の小物が、自動で保存されるよ。':'つなぐと、スマホを変えても、つづきから学べるよ。いまの記録は消えずに、そのまま保存されるよ。'}</p>${c.linked?'<p class="note" id="c-info"></p>':''}<div class="row">${c.linked?`<button class="go" id="c-go">${cState==='need'?'つなぎ直す':'今すぐ保存'}</button>`:'<button class="go" id="c-go">Googleでつなぐ</button>'}</div><div class="row">${c.linked?'<button id="c-off">つなぐのをやめる</button>':''}<button id="c-x">とじる</button></div><p class="note">見られるのは、このサイトが作った記録のファイルだけ。ほかのファイルは見えないよ。</p>`;
  d.querySelector('.out').textContent=cloudMsg||{off:'まだ、つないでいないよ。',need:'もう一度、Googleにログインしてね。記録はこの端末に残っているよ。',ok:'つながってるよ。記録は保存ずみ。',dirty:'保存まち。電波があれば、すぐ保存されるよ。',busy:'保存しているよ…',bad:'保存できなかったよ。記録はこの端末に残っているよ。'}[cState];
  const inf=d.querySelector('#c-info');if(inf)inf.textContent=(who?'つないでいるアカウント：'+who+'\n':'')+(c.last?'前に保存したとき：'+new Date(c.last).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):'');
  const go=d.querySelector('#c-go');go.disabled=cState==='busy';go.onclick=async()=>{cloudMsg='';if(await driveSync(true))watch()};

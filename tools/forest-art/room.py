@@ -1,0 +1,267 @@
+# ぽちゃまるの部屋と小物。 python3 room.py all  か  python3 room.py wall-wood it-lamp …
+# 遠近のないカメラなので、部屋の絵は横にいくつでもつながる（1画面ぶん = よこ10 × たて12。床と壁のさかいは、上から ROOM_LINE の所）
+import sys
+import lib
+from lib import *
+from ui import slab, rr, even, felt, flower_big, leaf
+T = math.radians(20); W, HH = 10.0, 12.0; LINE = .66        # カメラのかたむき、1画面の大きさ、壁と床のさかい
+C, Sn = math.cos(T), math.sin(T)
+def light(s=.62, e=3.0): reset(4, '#fff1dc', s); sun((.5, .75, -.85), e, '#ffeccb', 8)
+def cam(w, h, cx=0, cz=0): camera((cx, -40 * C, cz + 40 * Sn), (cx, 0, cz), 50, ortho=max(w, h)); lib.sc.camera.data.clip_end = 200
+def strip(name, w=1000):
+    """壁は z=0 から上、床は z=0 から手前へ。つなぎ目が合うように、左右にもう1つずつ同じ物を置いてから描く"""
+    top = LINE * HH; cz = (top - HH / 2) / C; cam(W, HH, 0, cz); render(name, w, round(w * HH / W), True)
+WALLH = LINE * HH / C + .3; FLOORD = (1 - LINE) * HH / Sn + .6
+def trim(c, c2, y=-.14):
+    m = wood(c, c2); box(m, (0, y, .28), (W * 3, .2, .56), bevel=.05); box(m, (0, y - .06, .6), (W * 3, .22, .12), bevel=.04); box(m, (0, y, WALLH - .75), (W * 3, .24, .3), bevel=.06)
+def wall_wood():
+    light(); ms = [wood(a, b, 'z') for a, b in (('#c99a68', '#e6c090'), ('#bf8f5e', '#ddb584'), ('#d2a573', '#edcb9c'))]
+    for k in range(-15, 15): box(ms[k % 10 % 3], (k + .5, .1, WALLH / 2), (.98, .2, WALLH), bevel=.04)
+    trim('#8a6040', '#ab7d54'); strip('wall-wood')
+def plain(c, c2): box(mat(c, c2, .95, 1.2, .12, bscale=40), (0, .1, WALLH / 2), (W * 3, .2, WALLH), bevel=0)
+def wall_flower():
+    light(); plain('#f6e3cd', '#f6e3cd')
+    for i in range(-10, 10):
+        for j in range(5):
+            x = i * 1.25 + (j % 2) * .625 + .3; z = 1.5 + j * 1.5
+            for k in range(5): a = k * 1.2566 + .3; ball(mat('#e58f94' if (i + j) % 2 else '#f0b565', None, .8), (x + .17 * math.cos(a), -.02, z + .17 * math.sin(a)), (.12, .03, .12))
+            ball(mat('#fff3d8', None, .8), (x, -.04, z), (.09, .03, .09)); ball(mat('#8db26a', None, .8), (x + .3, -.01, z - .3), (.14, .02, .07), (0, .7, 0)); ball(mat('#8db26a', None, .8), (x - .3, -.01, z - .3), (.14, .02, .07), (0, -.7, 0))
+    trim('#fbf0dc', '#fff8ea'); strip('wall-flower')
+def wall_sky():
+    light(); 
+    for k in range(-15, 15): box(mat('#a9cfd6' if k % 2 else '#bfdde0', None, .95), (k + .5, .1, WALLH / 2), (1, .2, WALLH), bevel=0)
+    for i in range(-6, 6):
+        for j in range(2):
+            x = i * 2.5 + j * 1.25 + .4; z = 2.6 + j * 2.6; m = mat('#fffdf5', None, .9)
+            for dx, dz, r in ((-.3, 0, .2), (0, .1, .29), (.32, 0, .21), (.05, -.08, .24)): ball(m, (x + dx, -.02, z + dz), (r, .05, r * .85))
+    trim('#e9dcc2', '#f8efdc'); strip('wall-sky')
+def floor_wood():
+    light(); ms = [wood(a, b) for a, b in (('#a87449', '#c9976a'), ('#9c6a41', '#bd8a5d'), ('#b27f53', '#d2a276'))]; rnd = random.Random(2)
+    for j in range(15):
+        off = (j * 3) % 10 / 1.0 % 5
+        for k in range(-4, 5): box(ms[(j * 2 + k % 2) % 3], (k * 5 + off, -.36 - j * .72, -.1), (4.96, .69, .2), bevel=.03)
+    strip('floor-wood')
+def floor_tile():
+    light(); a = mat('#f4e7d0', '#fbf2e1', .5, 3); b = mat('#d98d7c', '#e6a592', .5, 3)
+    for j in range(9):
+        for k in range(-15, 15): box(a if (j + k) % 2 else b, (k + .5, -.6 - j * 1.2, -.1), (.97, 1.16, .2), bevel=.04)
+    strip('floor-tile')
+def floor_moss():
+    light(); h = lambda x, y: 0 * x; box(mat('#7d9f55', '#93b368', .95, 1), (0, -6, -.1), (W * 3, 12, .2), bevel=0)
+    P = scatter(26000, (-5, 5), (-11, 0), h, lambda x, y: 0 * x + 1, 1); P = np.concatenate([P, P + [10, 0, 0], P - [10, 0, 0]])
+    g = blades(P[:26000], .2, mat('#7ba14c', '#bcd676', .8, 1.2, trans=.4), .03, seed=2); [setattr(obj(g.data), 'location', (d, 0, 0)) for d in (-10, 10)]
+    rnd = random.Random(4)
+    for i in range(34):
+        p = (rnd.uniform(-5, 5), rnd.uniform(-10, -.6), .2)
+        for d in (-10, 0, 10): flower((p[0] + d, p[1], p[2]), .11, ['#fffaf0', '#ffc9d6', '#ffe39a'][i % 3], i)
+    strip('floor-moss')
+# ---- 部屋の作りつけ（場所ごとに1つ） ----
+def sprite(name, f, w, h, px=100, cz=None):
+    """w×h は、画面で見た大きさ。下のはしが床につく"""
+    h += .7; w += .3; light(); f(); cam(w, h, 0, (h / 2 - .75) / C); render(name, round(w * px), round(h * px), True)
+def onwall(name, f, w, h, px=100): light(); f(); cam(w, h, 0, 0); render(name, round(w * px), round(h * px), True)
+def curtain(x, s, H, c):
+    V = []; F = []; n = 40
+    for i in range(n + 1):
+        t = i / n
+        for j in range(13): v = j / 12; w = .95 * (1 - .32 * math.sin(math.pi * v * .9) ** 2); V.append((x + s * t * w, -.35 - .1 * math.sin(t * 26), H * (.5 - v)))
+        if i: F += [((i - 1) * 13 + j, i * 13 + j, i * 13 + j + 1, (i - 1) * 13 + j + 1) for j in range(12)]
+    o = obj(mesh(V, F, mat(c, None, .9, 3, .3, sheen=.4, bscale=50), True)); o.modifiers.new('s', 'SOLIDIFY').thickness = .04
+def _window():
+    fr = wood('#8a5d3c', '#ad7c52'); sk = bpy.data.materials.new('g'); sk.use_nodes = True
+    slab([(1.35 * math.cos(a), .35 + 1.35 * math.sin(a)) for a in np.linspace(0, math.pi, 24)] + [(-1.35, -1.5), (1.35, -1.5)], -.02, .1, mat('#d9efe6', '#bfe0d6', .6, .5, emit=.3), .01)
+    c = [leafclump(mat('#6fa65a', '#a9cf78', .7, 2, emit=.25), seed=1)]
+    for x, z, s in ((-.9, -1.1, .55), (-.2, -1.25, .5), (.6, -1.1, .6), (1.1, -.9, .4)): obj(c[0], (x, -.06, z), (s, .06, s))
+    tube([(1.4 * math.cos(a), -.12, .35 + 1.4 * math.sin(a)) for a in np.linspace(0, math.pi, 30)], .13, fr)
+    for x in (-1.4, 1.4): box(fr, (x, -.12, -.6), (.26, .28, 1.95))
+    box(fr, (0, -.1, -.1), (.1, .14, 3.4)); box(fr, (0, -.1, .3), (2.7, .14, .1)); box(fr, (0, -.1, -.65), (2.7, .14, .1)); box(wood('#8a5d3c', '#ad7c52'), (0, -.3, -1.6), (3.3, .6, .18))
+    tube([(-2.25, -.4, 1.95), (2.25, -.4, 1.95)], .07, wood('#8a5d3c', '#ad7c52')); [ball(mat('#e2a43c', None, .4), (x, -.4, 1.95), .14) for x in (-2.3, 2.3)]
+    curtain(-2.15, 1, 3.7, '#d9727f'); curtain(2.15, -1, 3.7, '#d9727f')
+def _wshelf():
+    w = wood('#9a6b45', '#bf8f62')
+    for z in (-.95, .55): box(w, (0, -.45, z), (3.3, .9, .14)); [tube([(x, -.02, z - .55), (x, -.05, z - .1), (x, -.7, z - .1)], .06, wood('#7a5033', '#96683f')) for x in (-1.3, 1.3)]
+def _door():
+    fr = wood('#7a5033', '#96683f', 'z'); o = [(1.15 * math.cos(a), 2.6 + 1.15 * math.sin(a)) for a in np.linspace(0, math.pi, 20)] + [(-1.15, 0), (1.15, 0)]
+    slab([(x * 1.17, z * 1.05 if z else 0) for x, z in o], -.1, .1, fr, .05); slab(o, -.22, .05, wood('#4f8069', '#75a689', 'z'), .05)
+    for x in (-.55, 0, .55): box(wood('#406b57', '#5b8a71', 'z'), (x, -.225, 1.6), (.04, .03, 3), bevel=.01)
+    slab([(.42 * math.cos(a), 2.7 + .42 * math.sin(a)) for a in np.linspace(0, 6.28, 28, endpoint=False)], -.3, 0, fr, .03); slab([(.33 * math.cos(a), 2.7 + .33 * math.sin(a)) for a in np.linspace(0, 6.28, 28, endpoint=False)], -.33, 0, mat('#ffe2a0', None, emit=.8), .02); ball(mat('#e9bf62', None, .3, metal=1), (.82, -.35, 1.55), .1)
+# ---- 小物 ----
+def shade(c, prof, p, m=None): return lathe(prof, m or yarn(c), p, n=48)
+def ringstack(prof, c, r=.1, cols=None, p=(0, 0, 0)):
+    """かぎ針の、わを重ねた面。prof は (半径, 高さ)"""
+    for i, (R, z) in enumerate(prof):
+        n = max(10, int(R * 26)); m = yarn((cols or [c])[i % len(cols or [c])]); P = []
+        for k in range(n * 8): a = k / (n * 8) * 6.2832; q = 1 + .035 / max(R, .2) * math.sin(a * n); P.append((p[0] + R * q * math.cos(a), p[1] + R * q * math.sin(a), p[2] + z + .02 * math.cos(a * n)))
+        tube(P, r, m, True, res=2)
+def ami(p, s, body, belly, ears, col2=None, face=True):
+    """あみぐるみ"""
+    def sph(c, R, cc, sq=1):
+        n = max(7, int(R * 16)); ringstack([(R * math.sin(math.pi * (i + .5) / n), R * sq * -math.cos(math.pi * (i + .5) / n)) for i in range(n)], cc, R * .13, p=c); ball(yarn(cc), c, (R * .96, R * .96, R * .96 * sq))
+    x, y, z = p; sph((x, y, z + .5 * s), .5 * s, body); sph((x, y - .04 * s, z + 1.24 * s), .5 * s, body); dk = mat('#2c1c14', None, .15)
+    for q in (-1, 1): sph((x + q * .36 * s, y, z + 1.68 * s), .16 * s, body); sph((x + q * .47 * s, y - .15 * s, z + .62 * s), .17 * s, body); sph((x + q * .28 * s, y - .42 * s, z + .16 * s), .2 * s, body); ball(dk, (x + q * .2 * s, y - .56 * s, z + 1.33 * s), .062 * s); ball(mat('#f0a49a', None, .9), (x + q * .31 * s, y - .5 * s, z + 1.16 * s), (.075 * s, .04 * s, .05 * s))
+    ball(yarn(belly), (x, y - .44 * s, z + 1.13 * s), (.2 * s, .17 * s, .15 * s)); ball(mat('#4a2c1e', None, .3), (x, y - .61 * s, z + 1.18 * s), (.06 * s, .04 * s, .042 * s)); ball(yarn(belly), (x, y - .36 * s, z + .5 * s), (.34 * s, .27 * s, .34 * s))
+def _stool():
+    lathe([(0, 0), (.95, 0), (.88, .15), (.82, .7), (.86, 1.0), (.8, 1.05), (0, 1.05)], mat('#6f4d35', '#a27a55', .9, 2, .8, stretch=(5, 5, .8)), wob=.03); ringstack([(r, 1.12 + .05 * (1 - r)) for r in np.linspace(.06, .82, 7)], 0, .085, ['#fff1da', '#d9727f'])
+def _basket():
+    for j in range(9): R = .72 + .2 * j / 8; tube([((R + .05 * (-1) ** (i + j)) * math.cos(i / 36 * 6.283), (R + .05 * (-1) ** (i + j)) * math.sin(i / 36 * 6.283), .08 + j * .12) for i in range(36)], .075, yarn(['#b98350', '#d6a971'][j % 2]), True)
+    lathe([(0, .05), (.7, .05), (.88, .9), (0, .7)], mat('#8d6239'))
+    for x, y, z, r, c in ((-.42, -.2, 1.15, .42, '#cf5a6e'), (.4, -.25, 1.1, .4, '#4f9a98'), (0, .35, 1.25, .45, '#eec05c'), (.02, -.1, 1.55, .34, '#8b8fc7')): yarnball((x, y, z), r, c, tail=False, seed=int(r * 100))
+def _cushion():
+    def f(u, v):
+        a, b = u * 6.2832, (v - .5) * math.pi; q = abs(math.cos(a)) ** 3 + abs(math.sin(a)) ** 3; R = 1.15 * math.cos(b) ** .55 / q ** (1 / 3) if math.cos(b) > 0 else 0; d = Vector((math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b) * 1.4 + .001)).normalized(); return (R * math.cos(a), R * math.sin(a), .48 + .46 * math.sin(b)), d
+    knit(lambda u, v: f(-u, min(.985, max(.015, v))), 40, 13, .062, yarn('#e9a2a8')); ball(yarn('#d98890'), (0, 0, .48), (1.05, 1.05, .4)); ball(yarn('#fff1da'), (0, 0, .92), (.17, .17, .1))
+def _lamp():
+    lathe([(0, 0), (.62, 0), (.64, .08), (.5, .16), (.2, .24), (.17, 1.2), (.2, 2.2), (0, 2.25)], mat('#f3e7cf', '#fff8ea', .7, 3, .15)); q = mat('#f4a98f', '#e77e70', .5, 2, emit=.55)
+    lathe([(.18, 1.95), (.95, 1.8), (1.12, 1.88), (1.1, 2.1), (.9, 2.5), (.5, 2.82), (0, 2.92)], q); [ball(mat('#fff4dc', None, .8, emit=.7), (1.05 * math.sin(t) * math.cos(a), 1.05 * math.sin(t) * math.sin(a), 1.95 + .95 * math.cos(t)), .1) for a, t in ((-1.6, .9), (-.9, 1.15), (-2.3, 1.2), (-1.2, .5), (-2.2, .6), (-.3, 1.1), (-2.9, 1.0), (0, .2))]; lamp((0, -.6, 1.6), 14)
+def _plant():
+    ringstack([(.42 + .16 * i / 7, .08 + i * .12) for i in range(8)], 0, .08, ['#5f9fa8', '#5f9fa8', '#f6e7cf']); lathe([(0, 0), (.42, 0), (.55, .85), (0, .85)], mat('#6b4a33')); g = [mat('#4a8a48', '#8fc068', .6, 2, trans=.2), mat('#3c7550', '#6ba877', .6, 2, trans=.2)]
+    for i in range(13):
+        a = i * 2.4; h = 1.5 + .11 * i; r = .35 + .5 * (1 - i / 13); x, y = r * math.cos(a), r * math.sin(a); tube([(0, 0, .85), (x * .4, y * .4, h * .75), (x, y, h)], .03, g[1]); d = mesh([(0, -.03, 0), (.3, 0, .32), (.75, 0, .3), (1.05, 0, 0), (.75, 0, -.3), (.3, 0, -.32)], [(0, 1, 2, 3, 4, 5)], g[i % 2]); obj(d, (x, y - .1, h), .85, (.5 * math.sin(a * 2), -.5, a if math.sin(a) < .6 else a + 1))
+def _table():
+    w = wood('#a87449', '#cf9d6e'); lathe([(0, 1.32), (1.35, 1.32), (1.4, 1.38), (1.4, 1.46), (1.33, 1.52), (0, 1.52)], w, n=60); lathe([(0, 0), (.7, 0), (.68, .1), (.25, .22), (.17, .6), (.17, 1.0), (.4, 1.32), (0, 1.33)], w); ringstack([(r, 1.56) for r in np.linspace(.08, .95, 8)], 0, .05, ['#fff5e4'])
+    for x, y in ((-.5, -.35), (.55, -.2)): _cup0((x, y, 1.6), .5)
+    lathe([(0, 0), (.28, 0), (.42, .18), (.4, .4), (.2, .55), (.08, .6), (0, .68)], mat('#7fb0a8', '#9cc6bd', .3), (0, .35, 1.6), 1.1); tube([(.4, .35, 1.75), (.62, .35, 1.9), (.7, .35, 2.1)], .07, mat('#7fb0a8', None, .3)); tube([(-.4 - .22 * math.sin(a), .35, 1.88 + .2 * math.cos(a)) for a in np.linspace(0, 3.14, 12)], .05, mat('#7fb0a8', None, .3))
+def _cup0(p, s): x, y, z = p; lathe([(0, 0), (.5, 0), (.62, .06), (.2, .05), (0, .05)], mat('#fff8ec', None, .3), p, s); lathe([(0, .08), (.2, .08), (.36, .28), (.4, .55), (.36, .55), (.3, .42), (0, .42)], mat('#fff8ec', None, .3), p, s); lathe([(0, .44), (.33, .44)], mat('#a8602c', None, .2), p, s); tube([(x + s * (.4 + .16 * math.sin(a)), y, z + s * (.32 + .14 * math.cos(a))) for a in np.linspace(0, 3.14, 12)], .045 * s, mat('#fff8ec', None, .3)); tube([(x + s * .385 * math.cos(a), y + s * .385 * math.sin(a), z + s * .4) for a in np.linspace(0, 6.28, 30)], .02 * s, mat('#d9727f', None, .4), True)
+def _stove():
+    k = mat('#4a4a4e', '#66666a', .55, 4, .15); lathe([(0, .45), (.95, .45), (1.02, .55), (1.02, 1.95), (.95, 2.05), (0, 2.1)], k, n=48); [tube([(.75 * math.cos(a), .75 * math.sin(a), .5), (.95 * math.cos(a), .95 * math.sin(a), 0)], .09, k) for a in (-2.4, -.75, .75, 2.4)]
+    lathe([(0, 2.05), (.26, 2.05), (.26, 4.6), (0, 4.6)], k); box(k, (0, -1.0, 1.25), (1.1, .16, 1.05), bevel=.08); box(mat('#ffb04a', '#ff7a2c', .6, 2.5, emit=1.5), (0, -1.08, 1.28), (.82, .08, .74), bevel=.03); [tube([(x, -1.15, .95), (x, -1.15, 1.62)], .03, k) for x in (-.2, .2)]; ball(mat('#d9ac55', None, .3, metal=1), (.68, -1.12, 1.3), .07); box(mat('#a9826a', '#c79f86', .9, 3, .2), (0, -.1, .02), (2.6, 2.2, .1)); lamp((0, -1.8, 1.0), 10, '#ff9a45')
+    lathe([(0, 0), (.33, 0), (.42, .2), (.3, .42), (0, .45)], mat('#c9483f', '#dc6a5c', .3), (.35, -.25, 2.1), .9); tube([(.35 + .33 * math.cos(a), -.25, 2.45 + .28 * math.sin(a)) for a in np.linspace(0, 3.14, 14)], .035, k)
+def _wheel():
+    w = wood('#8f5f3b', '#b98458'); c = (-.35, 0, 1.75)
+    for q, th in ((1.12, .1), (.95, .05)): tube([(c[0] + q * math.cos(a), 0, c[2] + q * math.sin(a)) for a in np.linspace(0, 6.283, 60, endpoint=False)], th, w, True)
+    for k in range(10): a = k * .628; tube([c, (c[0] + 1.08 * math.cos(a), 0, c[2] + 1.08 * math.sin(a))], .04, w)
+    prim('cylinder', w, c, (.17, .17, .22), (math.pi / 2, 0, 0), radius=1, depth=2); box(w, (.15, 0, .85), (2.9, .5, .16), (0, .12, 0)); [tube([(x, y, .85), (x * 1.15, y * 1.8, 0)], .07, w) for x in (-1.1, 1.3) for y in (-.18, .18)]; [tube([(c[0], y, .85), (c[0], y, 1.8)], .07, w) for y in (-.3, .3)]
+    tube([(1.35, 0, .75), (1.35, 0, 1.7)], .07, w); yarnball((1.35, 0, 1.75), .3, '#f3e2c4', tail=False); tube([(1.3, -.02, 2.02), (.4, -.02, 2.7), (-.2, -.02, 2.88)], .025, yarn('#f3e2c4')); yarnball((1.1, -.8, .28), .28, '#cf5a6e', seed=3)
+def _bed():
+    w = wood('#9a6b45', '#c39365', 'z'); box(w, (-2.05, 0, 1.1), (.25, 1.9, 2.2), bevel=.12); box(w, (2.05, 0, .75), (.22, 1.9, 1.5), bevel=.1); box(w, (0, 0, .55), (4, 1.8, .4)); box(mat('#fff6e6', None, .95, 3, .2), (0, 0, .95), (3.9, 1.75, .5), bevel=.2); box(mat('#fffaf0', None, .95, 3, .2), (-1.45, 0, 1.35), (.95, 1.3, .42), bevel=.19)
+    cs = ['#5f9fa8', '#f6e7cf', '#d9727f', '#f6e7cf', '#e2a43c', '#f6e7cf']; knit(lambda u, v: ((-.75 + 2.65 * v, *((-1.0, 1.28 - (.25 - u) * 3.6) if u < .25 else (-1.0 + (u - .25) * 2.67, 1.28 + .05 * math.sin(u * 9)))), Vector((0, -1, 0) if u < .25 else (0, 0, 1))), 26, 20, .066, [yarn(cs[j // 2 % 6]) for j in range(20)], wrap=False); box(yarn('#cbb99a'), (.58, 0, .95), (2.6, 1.9, .58), bevel=.05)
+def _bear(): ami((0, 0, 0), 1.25, '#c08a5a', '#f0dcb8', 1); [tube([(.52 * math.cos(a), .52 * math.sin(a) - .03, 1.12) for a in np.linspace(0, 6.28, 30)], .09, yarn('#c94f64'), True), tube([(.2, -.55, 1.1), (.32, -.72, .7)], .1, yarn('#c94f64'))]
+def _pouf(): 
+    def f(u, v): a = -u * 6.2832; b = (min(.99, max(.01, v)) - .5) * math.pi; R = 1.15 * math.cos(b) ** .5; return (R * math.cos(a), R * math.sin(a), .72 + .7 * math.sin(b)), Vector((math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b)))
+    knit(f, 20, 9, .115, yarn('#8fb573')); ball(yarn('#7ba160'), (0, 0, .72), (1.04, 1.04, .62)); prim('cylinder', wood('#9a6b45', '#c39365'), (0, 0, 1.45), (.22, .22, .05), radius=1, depth=1)
+def _frame():
+    slab(rr(2.0, 2.3, .12), -.1, .1, wood('#8a5d3c', '#b98458'), .05); slab(rr(1.62, 1.92, .05), -.13, .05, mat('#fdf4df', '#f4e6c8', .9, 2), .01); lathe([(.0, 0), (.2, 0), (.15, .4), (0, .45)], mat('#f1e3c8'), (0, -.12, -.62), (1, .15, 1.3)); lathe([(0, 0), (.62, 0), (.6, .2), (.35, .52), (0, .62)], mat('#c9483f', '#dc6a5c', .6), (0, -.12, -.1), (1, .15, 1)); [ball(mat('#fff5e2'), (x, -.24, z), (.08, .02, .08)) for x, z in ((-.25, .12), (.1, .3), (.3, .06), (-.02, .05))]; [ball(mat('#8db26a'), (x, -.13, -.68), (.22, .02, .09)) for x in (-.45, .45, 0)]
+def _clock():
+    lathe([(0, -.1), (1.05, -.1), (1.08, .02), (1.0, .12), (0, .12)], mat('#7a5236', '#a87a52', .85, 2, .6), r=(math.pi / 2, 0, 0), n=60, wob=.02); lathe([(0, .13), (.86, .13)], mat('#fbf0d9', '#f3e2bf', .8, 1.5), r=(math.pi / 2, 0, 0), n=50); [ball(mat('#c94f64' if k % 3 == 0 else '#8a5d3c', None, .5), (.7 * math.cos(k * .5236), -.16, .7 * math.sin(k * .5236)), .075 if k % 3 == 0 else .045) for k in range(12)]
+    tube([(0, -.2, 0), (-.3, -.2, .28)], .05, wood('#5a3a26', '#6d4a33')); tube([(0, -.22, 0), (.2, -.22, .58)], .04, wood('#5a3a26', '#6d4a33')); ball(mat('#d9ac55', None, .3, metal=1), (0, -.24, 0), .08); leaf((.0, .95), .5, .6, mat('#6ba35a', '#9cc46e'), -.1); leaf((.0, .95), 2.6, .6, mat('#6ba35a', '#9cc46e'), -.1)
+def _garland():
+    P = [(x, -.1, .75 - .75 * math.sin((x + 2.1) / 4.2 * math.pi)) for x in np.linspace(-2.1, 2.1, 40)]; tube(P, .035, yarn('#f2e4c6'))
+    for i, c in enumerate(('#cf5a6e', '#eec05c', '#4f9a98', '#fff1da', '#8b8fc7', '#e58f94', '#8fb573')):
+        x = -1.8 + i * .6; z = .75 - .75 * math.sin((x + 2.1) / 4.2 * math.pi) - .3
+        if i % 2: yarnball((x, -.12, z), .24, c, tail=False, turns=5, groups=5, seed=i)
+        else: g = np.random.default_rng(i); ball(yarn(c), (x, -.12, z), .17); [tube([Vector((x, -.12, z)), Vector((x, -.12, z)) + Vector(g.normal(size=3)).normalized() * .27], .022, yarn(c), res=1) for _ in range(170)]
+def _wreath():
+    rnd = random.Random(3); g = [mat('#4f8a45', '#8dbb5e', .7, 2), mat('#3c7550', '#6ba877', .7, 2), mat('#86a94c', '#bcd06e', .7, 2)]; tube([(.8 * math.cos(a), 0, .8 * math.sin(a)) for a in np.linspace(0, 6.28, 40)], .09, wood('#7a5033', '#96683f'), True)
+    for i in range(40): a = i * .157; leaf((.8 * math.cos(a), .8 * math.sin(a)), a + rnd.choice((-.9, .9, 1.6, -1.7)) + .3, .42, g[i % 3], -.05 - .1 * rnd.random())
+    n = set(lib.sc.collection.objects); flower_big((0, 0), .5); m = [o for o in lib.sc.collection.objects if o not in n]; [setattr(o, 'location', (-.55, .1, -.62)) for o in m]; [ball(mat('#c23a4e', '#dc5a63', .3), (.8 * math.cos(a), -.25, .8 * math.sin(a)), .1) for a in (.3, .5, 1.4, 1.6, 2.6, 5.3, 5.5)]
+def _tapestry():
+    tube([(-1.15, -.05, 1.35), (1.15, -.05, 1.35)], .07, wood('#8a5d3c', '#b98458')); [ball(mat('#e2a43c', None, .4), (x, -.05, 1.35), .12) for x in (-1.2, 1.2)]; tube([(-.9, 0, 1.4), (0, .02, 1.95), (.9, 0, 1.4)], .03, yarn('#e0c493'))
+    H = ['............', '...#....#...', '..###..###..', '.##########.', '.##########.', '..########..', '...######...', '....####....', '.....##.....', '............', '#.#.#.#.#.#.', '.#.#.#.#.#.#']
+    for j in range(12):
+        for i in range(12): c = H[j][i] == '#'; box(yarn('#cf5a6e' if c else '#fff3de'), (-.92 + i * .167, -.04, 1.2 - j * .185), (.158, .1, .175), bevel=.035)
+    [tube([(-.92 + i * .167, -.04, -.95), (-.92 + i * .167 + .02, -.05, -1.3)], .035, yarn('#fff3de')) for i in range(12)]
+def _hoop():
+    tube([(1.0 * math.cos(a), -.08, math.sin(a)) for a in np.linspace(0, 6.28, 50)], .09, wood('#b98350', '#dcae78'), True); lathe([(0, 0), (.98, 0)], mat('#fff8ea', None, .95, 60, .3), r=(math.pi / 2, 0, 0), n=50); box(mat('#d9ac55', None, .3, metal=1), (0, -.08, 1.14), (.2, .12, .16)); g = mat('#5c9450', '#86b56a'); tube([(0, -.05, -.65), (.05, -.05, -.1), (0, -.05, .35)], .035, g); [leaf(p, a, .38, g, -.06) for p, a in (((0, -.4), .5), ((.03, -.2), 2.6), ((.04, 0), .7))]
+    for x, z, c, s in ((0, .42, '#e58f94', .28), (-.45, .1, '#eec05c', .2), (.48, .16, '#8b8fc7', .2)): [ball(yarn(c), (x + s * .75 * math.cos(k * 1.047), -.07, z + s * .75 * math.sin(k * 1.047)), (s * .42, .05, s * .42)) for k in range(6)]; ball(yarn('#fff3d0'), (x, -.12, z), (s * .4, .06, s * .4))
+def _cup(): _cup0((0, 0, 0), 1.3)
+def _jar():
+    lathe([(0, 0), (.5, 0), (.56, .08), (.56, .85), (.42, 1.05), (.42, 1.12), (.38, 1.12), (.38, 1.03), (.5, .83), (.5, .1), (0, .08)], mat('#f2fbff', None, .05, Transmission_Weight=1) if False else _glass()); rnd = random.Random(1)
+    for i in range(46): a = rnd.uniform(0, 6.3); r = .4 * math.sqrt(rnd.random()); prim('cylinder', mat(['#cf5a6e', '#eec05c', '#4f9a98', '#8b8fc7', '#fff1da', '#8fb573'][i % 6], None, .35), (r * math.cos(a), r * math.sin(a), .16 + i * .013), (.13, .13, .035), (rnd.uniform(-.7, .7), rnd.uniform(-.7, .7), 0), .01, 2, radius=1, depth=2, vertices=24)
+    prim('cylinder', yarn('#d9727f'), (0, 0, 1.17), (.47, .47, .1), bevel=.05, radius=1, depth=1.5); ringstack([(.46, 1.1)], '#fff1da', .05)
+def _glass():
+    m = bpy.data.materials.new('gl'); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; t = N.new('ShaderNodeBsdfTransparent'); g = N.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value = .08; f = N.new('ShaderNodeLayerWeight'); f.inputs[0].default_value = .35; x = N.new('ShaderNodeMixShader'); t.inputs[0].default_value = (.93, .98, .97, 1); L.new(f.outputs['Facing'], x.inputs[0]); L.new(t.outputs[0], x.inputs[1]); L.new(g.outputs[0], x.inputs[2]); L.new(x.outputs[0], N['Material Output'].inputs[0]); return m
+def _yarn3(): yarnball((-.5, 0, .42), .42, '#cf5a6e', tail=False); yarnball((.42, 0, .42), .42, '#4f9a98', tail=False, seed=4); yarnball((-.04, .05, 1.08), .4, '#eec05c', tail=False, seed=7)
+def _lantern(): lantern((0, 0, 0), 1.5, 1.4); lamp((0, -.7, .5), 3)
+def _books():
+    for i, (c, w, h, a) in enumerate((('#b8505f', 1.5, .27, .05), ('#4f8a80', 1.35, .22, -.12), ('#e2a43c', 1.2, .25, .1))): z = [.14, .39, .63][i]; box(mat(c, None, .6), (0, 0, z), (w, 1.0, h), (0, 0, a), .03); box(mat('#fdf5e4', None, .9), (.04, -.03, z), (w - .04, 1.0, h - .08), (0, 0, a), .01)
+    yarnball((-.15, 0, 1.02), .26, '#fff1da', tail=False); needle2((.55, -.1, 1.3), (-.6, -.2, .95))
+def needle2(a, b, cap='#cf5a6e', c='#e2bd82', r=.045): tube([a, Vector(a).lerp(Vector(b), .9), b], r, wood(c, '#f0d6a4', 'z'), radii=[1, 1, .25]); ball(mat(cap, None, .4), a, r * 2.3)
+def _trophy():
+    g = mat('#d9a83c', '#f0cc68', .28, 3, metal=1); prim('cylinder', wood('#6d4930', '#8c6443'), (0, 0, .15), (.62, .62, .3), bevel=.06, radius=1, depth=1); lathe([(0, .3), (.32, .3), (.12, .45), (.1, .7), (.3, .85), (.52, 1.1), (.56, 1.4), (.5, 1.4), (.4, 1.12), (0, 1.0)], g); yarnball((0, 0, 1.5), .42, '#e9b94c', tail=False, seed=9)
+    for s in (-1, 1): tube([(s * .75, .05, 2.35), (s * -.25, -.1, 1.3)], .045, g); ball(g, (s * .75, .05, 2.35), .11)
+def _cactus():
+    ringstack([(.36 + .1 * i / 5, .07 + i * .11) for i in range(6)], 0, .07, ['#e08a5c', '#e08a5c', '#fff1da']); lathe([(0, 0), (.36, 0), (.45, .6), (0, .6)], mat('#6b4a33'))
+    def c(p, r, h): n = int(h / .11); ringstack([(r * math.sqrt(max(.03, 1 - max(0, (i - n + 3) / 3.2) ** 2)), i * .11) for i in range(n)], 0, .075, ['#6fa565', '#7db571'], p); lathe([(0, 0), (r, 0), (r, h * .8), (0, h)], yarn('#5f9456'), p)
+    c((0, 0, .6), .3, 1.05); c((.42, 0, .95), .14, .5); c((-.4, 0, .85), .14, .42); [ball(yarn('#e58f94'), (.02 + .1 * math.cos(k * 1.26), .1 * math.sin(k * 1.26), 1.75), .09) for k in range(5)]
+def _meri(): ami((0, 0, 0), .95, '#a5795a', '#f7e8d2', 1); g = np.random.default_rng(2); [tube([Vector((0, .04, 1.18)) + d * .4, Vector((0, .04, 1.18)) + d * .62], .03, yarn('#7d5840'), res=1) for d in (Vector(q).normalized() for q in g.normal(size=(420, 3))) if d.z > -.1 and d.y > -.35 or d.z > .75]; tube([(.42 * math.cos(a), .42 * math.sin(a) - .02, .86) for a in np.linspace(0, 6.28, 30)], .09, yarn('#5a9160'), True)
+def _snow():
+    lathe([(0, 0), (.6, 0), (.62, .12), (.52, .3), (0, .32)], wood('#8a5d3c', '#b98458')); ball(mat('#fdfdf8', None, .9), (0, 0, .5), (.5, .5, .22)); ball(_glass(), (0, 0, .85), .62); ball(mat('#f7e8cc'), (0, 0, .72), (.2, .2, .2)); lathe([(.3, 0), (.24, .2), (.1, .42), (0, .5)], yarn('#cf5a6e'), (0, 0, .78)); ball(yarn('#fff5e4'), (0, 0, 1.3), .07); [ball(mat('#ffffff', None, .8, emit=.3), (.45 * math.cos(k * 2.4) * (k % 5 + 1) / 5, -.2, .75 + (k * .37 % .6)), .022) for k in range(22)]
+# ---- 季節の小物 ----
+def _tree():
+    ringstack([(.5 + .1 * i / 5, .08 + i * .13) for i in range(6)], 0, .085, ['#b98350', '#d6a971']); lathe([(0, 0), (.5, 0), (.6, .75), (0, .75)], mat('#6b4a33')); tube([(0, 0, .7), (0, 0, 1.5)], .16, wood('#6b4a33', '#8a6242', 'z')); rnd = random.Random(5)
+    P = []; 
+    for k, (z0, R, h) in enumerate(((1.05, 1.5, 1.35), (1.95, 1.2, 1.2), (2.75, .88, 1.1))): ringstack([(R * (1 - .8 * i / 11) + .03, z0 + h * i / 11) for i in range(12)], 0, .1, ['#4b8658', '#57966a']); lathe([(0, 0), (R * .96, 0), (R * .2, h), (0, h)], yarn('#3c7048'), (0, 0, z0)); P += [(R * 1.02 * (1 - .8 * t), z0 + h * t, a) for t, a in ((.06, -2.6 + k * .3), (.06, -1.9 + k * .2), (.06, -1.1 - k * .1), (.1, -.5), (.45, -2.2), (.45, -1.3), (.5, -.8))]
+    for i, (r, z, a) in enumerate(P): yarnball((r * math.cos(a), r * math.sin(a) - .04, z), .13, ['#cf4a55', '#eec05c', '#fff1da', '#8b8fc7'][i % 4], tail=False, turns=4, groups=4, seed=i)
+    st = [(q * math.cos(a), q * math.sin(a)) for a, q in ((math.pi / 2 + k * math.pi / 5, .4 if k % 2 == 0 else .18) for k in range(10))]; o = slab(st, -.09, .09, mat('#f3c84e', '#ffe08a', .5, 2, emit=.35), .05); o.location = (0, -.05, 4.05); lamp((0, -1, 4), 5)
+def _stocking():
+    N = 34
+    for i in range(N):
+        t = i / (N - 1); r = .47
+        if t < .52: x, z, th = 0, 1.05 - t / .52 * 1.5, 0
+        elif t < .78: th = (t - .52) / .26 * 1.5; x, z = .52 - .52 * math.cos(th), -.45 - .52 * math.sin(th)
+        else: th = 1.5; x = .48 + (t - .78) / .22 * .55; z = -.97; r = .47 * math.sqrt(max(.12, 1 - ((t - .78) / .24) ** 2))
+        k = 1.13 if i < 5 else 1; c = '#fff5e4' if i < 5 or i in (9, 10, 14, 15) or t > .86 else '#c9404c'
+        tube([(x + math.cos(th) * r * k * math.cos(a), -.3 * k * math.sin(a) - .05, z + math.sin(th) * r * k * math.cos(a)) for a in np.linspace(0, 6.2832, 40, endpoint=False)], .075, yarn(c), True)
+    tube([(-.5, -.05, 1.1), (-.62, -.05, 1.4), (-.45, -.05, 1.5), (-.4, -.05, 1.1)], .05, yarn('#c9404c')); leaf((.15, 1.15), .5, .5, mat('#3c7550', '#6ba877'), -.45); leaf((.15, 1.15), 2.4, .5, mat('#4f8a45', '#8dbb5e'), -.45); [ball(mat('#c23a4e', '#dc5a63', .3), (x, -.58, z), .09) for x, z in ((.1, 1.12), (.24, 1.2))]
+def _snowman():
+    m = mat('#f6f8f8', '#ffffff', .95, 3, .25); ball(m, (0, 0, .78), .85); ball(m, (0, 0, 1.95), .6); [ball(mat('#33241c', None, .3), (x, -.55, 2.08), .06) for x in (-.2, .2)]; lathe([(0, 0), (.08, 0), (0, .5)], mat('#e58a3c', '#f0a35a'), (0, -.55, 1.93), r=(math.pi / 2, 0, 0)); [ball(yarn(c), (0, -.84, z), .08) for z, c in ((1.05, '#cf4a55'), (.7, '#4f9a98'))]
+    for j in range(3): tube([((.56 + .03 * (j % 2)) * math.cos(a), (.56 + .03 * (j % 2)) * math.sin(a), 1.42 + j * .11) for a in np.linspace(0, 6.28, 40)], .1, yarn('#4f8a6a'), True)
+    tube([(.25, -.6, 1.45), (.38, -.82, 1.1), (.36, -.88, .8)], .13, yarn('#4f8a6a')); ringstack([(.6 * math.cos(i / 10 * 1.45), 2.3 + .55 * math.sin(i / 10 * 1.45)) for i in range(11)], 0, .08, ['#cf4a55', '#cf4a55', '#fff5e4']); lathe([(0, 0), (.58, 0), (.4, .4), (0, .52)], yarn('#cf4a55'), (0, 0, 2.3)); ball(yarn('#fff5e4'), (0, 0, 2.95), .17); [tube([(s * .75, 0, 1.15), (s * 1.2, -.1, 1.6), (s * 1.35, -.1, 1.9)], .04, wood('#6b4a33', '#8a6242')) for s in (-1, 1)]
+def _kagami():
+    w = wood('#d9b98a', '#f0dcb4'); box(w, (0, 0, .28), (1.5, 1.2, .56), bevel=.03); box(w, (0, 0, .62), (1.9, 1.5, .1), bevel=.03); box(mat('#fffdf6', None, .9), (0, -.1, .69), (1.5, 1.35, .03)); box(mat('#d2404a', None, .9), (0, -.78, .55), (.5, .03, .32), (0, .78, 0), .01); m = mat('#fbf7ec', '#fffdf6', .7, 2, .05); ball(m, (0, 0, .98), (.72, .72, .33)); ball(m, (0, 0, 1.42), (.52, .52, .26)); ball(mat('#ee8f2f', '#f7a94c', .45, 20, .15), (0, 0, 1.86), (.28, .28, .24)); leaf((.03, 2.05), .5, .5, mat('#4f8a45', '#8dbb5e'), -.05); tube([(0, 0, 2.05), (0, 0, 2.16)], .03, wood('#6b4a33', '#8a6242'))
+def _daruma():
+    ball(mat('#cc3f45', '#dc5a58', .55, 2), (0, 0, .72), (.76, .72, .74)); ball(mat('#fbe9d3'), (0, -.42, .88), (.5, .36, .38)); [ball(mat('#fffdf6', None, .5), (x, -.72, .95), (.14, .06, .14)) for x in (-.2, .2)]; [ball(mat('#2c1c14', None, .3), (x, -.785, .95), .055) for x in (-.2, .2)]; [tube([(s * .1, -.75, 1.16), (s * .22, -.72, 1.21), (s * .35, -.65, 1.13)], .035, mat('#2c1c14')) for s in (-1, 1)]; tube([(-.1, -.8, .72), (0, -.81, .68), (.1, -.8, .72)], .025, mat('#b5303c')); [ball(mat('#ef9b95'), (x, -.7, .8), (.08, .04, .05)) for x in (-.33, .33)]
+    g = mat('#eebf52', None, .4); [tube([(s * .45, -.57, .55), (s * .55, -.46, .3), (s * .3, -.62, .2)], .035, g) for s in (-1, 1)]; ball(g, (0, -.7, .35), (.12, .05, .12))
+def _rabbit():
+    m = mat('#f6f8f8', '#ffffff', .95, 3, .2); ball(m, (0, 0, .5), (.95, .7, .55)); g = mat('#4f8a45', '#8dbb5e', .5, 2); [leaf((s * .1 - .3, .85), 1.57 + s * -.35, .7, g, -.3) for s in (-1, 1)]; [ball(mat('#c9303c', None, .25), (x, -.58, .62), .075) for x in (-.6, -.12)]; ball(mat('#ef9b95'), (-.37, -.68, .5), (.06, .04, .04)); ball(m, (.85, 0, .55), .2); box(wood('#8a5d3c', '#b98458'), (0, 0, -.02), (2.3, 1.5, .1), bevel=.04)
+def rug(name, cols, petals=0):
+    light(); R = np.linspace(.1, 2.6, 17)
+    for i, r in enumerate(R):
+        n = max(8, int(r * 15)); m = yarn(cols[i % len(cols)]); amp = .05 if not petals else .05 + .22 * (i / 17) ** 2; tube([((r + (amp * math.cos(a * petals) if petals else 0) + .035 * math.sin(a * n)) * math.cos(a), (r + (amp * math.cos(a * petals) if petals else 0) + .035 * math.sin(a * n)) * math.sin(a), .06 + .02 * math.cos(a * n)) for a in np.linspace(0, 6.2832, n * 8, endpoint=False)], .095, m, True, res=2)
+    cam(6, 2.3); render(name, 600, 230, True)
+def icon(name, f, w, h, lift=.5): light(); f(); cam(w, h, 0, (h / 2 - lift) / C); render(name, 240, round(240 * h / w), True)
+def _s_house(): cottage((0, 0, 0), 1)
+def _s_note():
+    e = set(lib.sc.collection.objects); box(mat('#c9505f', '#d8646f', .7, 3), (0, 0, 1.2), (2.0, .34, 2.4), bevel=.1); box(mat('#fdf5e4', None, .9), (.06, -.02, 1.2), (1.94, .24, 2.28), bevel=.03); box(mat('#c9505f', '#d8646f', .7, 3), (0, -.2, 1.2), (2.0, .08, 2.4), bevel=.04); box(mat('#fdf5e4', None, .9), (.12, -.26, 1.45), (1.2, .05, 1.0), bevel=.02)
+    for j in range(3):
+        for i in range(4): box(yarn(['#8fb573', '#eec05c', '#e58f94'][(i + j) % 3]), (-.32 + i * .3, -.31, 1.77 - j * .3), (.22, .06, .22), bevel=.02)
+    [tube([(-1.0 + .12 * math.cos(a), -.05 + .26 * math.sin(a), z) for a in np.linspace(0, 6.28, 16)], .045, mat('#d9ac55', None, .3, metal=1)) for z in (.5, .97, 1.43, 1.9)]; needle2((1.15, -.45, 2.5), (.2, -.45, .25), '#4f9a98', r=.075); yarnball((.75, -.5, .38), .4, '#eec05c', tail=False, seed=5)
+def awning(w, y, z, n=9):
+    for i in range(n):
+        x0 = -w / 2 + w * i / n; x1 = x0 + w / n; V = []; F = []; m = mat('#cf5a64' if i % 2 == 0 else '#fff3de', None, .9, 3, .15, bscale=50)
+        for j in range(9): t = j / 8; V += [(x0, y - 1.5 * t, z - .95 * t - .1 * math.sin(t * 3.1)), (x1, y - 1.5 * t, z - .95 * t - .1 * math.sin(t * 3.1))]
+        F = [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(8)]; o = obj(mesh(V, F, m, True)); o.modifiers.new('s', 'SOLIDIFY').thickness = .06; q = prim('cylinder', m, ((x0 + x1) / 2, y - 1.5, z - .98), (w / n / 2, w / n / 2, .05), (math.pi / 2, 0, 0), radius=1, depth=1)
+def _s_shop():
+    w = wood('#9a6b45', '#c39365'); box(w, (0, -.2, .6), (3, 1.1, 1.2), bevel=.06); box(wood('#c39365', '#e0b88a'), (0, -.25, 1.25), (3.3, 1.4, .16), bevel=.05); [box(wood('#7a5033', '#96683f', 'z'), (x, .2, 1.6), (.16, .16, 3.2), bevel=.03) for x in (-1.45, 1.45)]; awning(3.6, .4, 3.5, 7); yarnball((-.75, -.4, 1.7), .4, '#4f9a98', tail=False); yarnball((.05, -.45, 1.65), .36, '#eec05c', tail=False, seed=3); yarnball((.8, -.4, 1.7), .4, '#cf5a6e', tail=False, seed=6)
+def shop_back():
+    light(.55, 2.6); box(wood('#b88a5e', '#d2a679', 'z'), (0, .6, 3.5), (12, .2, 9), bevel=0); 
+    for k in range(-6, 7): box(wood('#a87a50', '#c0946a', 'z'), (k, .48, 3.5), (.05, .05, 9), bevel=.01)
+    rnd = random.Random(3); P = ['#cf5a6e', '#eec05c', '#4f9a98', '#8b8fc7', '#fff1da', '#e58f94', '#8fb573', '#d98a4a']
+    for z in (2.7, 4.3): 
+        box(wood('#7a5033', '#96683f'), (0, 0, z), (9.6, 1.0, .16), bevel=.03)
+        for i in range(11):
+            x = -4.4 + i * .88
+            if abs(x) < 1.4 and z < 4: continue
+            yarnball((x, -.05, z + .46), .38, P[(i * 3 + int(z)) % 8], tail=False, seed=i, turns=5, groups=6)
+    cam(10, 7.2, 0, 3.7); render('shop-back', 1000, 720, True)
+def shop_front():
+    light(.55, 2.6); box(wood('#a87449', '#cc9a6b'), (0, -.6, .9), (9.6, 1.0, 1.9), bevel=.06); [box(wood('#8a5d3c', '#ad7c52', 'z'), (x, -1.12, .9), (.14, .1, 1.8), bevel=.03) for x in np.linspace(-4.6, 4.6, 8)]; box(wood('#c39365', '#e3bd90'), (0, -.7, 1.95), (10, 1.6, .22), bevel=.07)
+    [box(wood('#7a5033', '#96683f', 'z'), (x, -.3, 4), (.26, .26, 8), bevel=.05) for x in (-4.75, 4.75)]; awning(10.4, -.1, 7.6, 13)
+    yarnball((-3.6, -.8, 2.5), .46, '#cf5a6e', tail=False); yarnball((-2.75, -.95, 2.42), .38, '#eec05c', tail=False, seed=4); mushroom((3.9, -.8, 2.05), .75); ringstack([(.5 + .06 * i, 2.1 + i * .11) for i in range(5)], 0, .07, ['#b98350', '#d6a971'], (2.75, -.8, 0)); [yarnball((2.75 + dx, -.8 + dy, 2.65), .28, c, tail=False, seed=i) for i, (dx, dy, c) in enumerate(((-.25, 0, '#8b8fc7'), (.27, 0, '#8fb573'), (0, -.2, '#e58f94')))]
+    cam(10, 7.2, 0, 3.7); render('shop-front', 1000, 720, True)
+FL = {'stool': (_stool, 2.3, 2.2), 'basket': (_basket, 2.3, 2.6), 'cushion': (_cushion, 2.9, 1.9), 'lamp': (_lamp, 2.7, 3.4), 'plant': (_plant, 3.4, 4.2), 'table': (_table, 3.2, 3.3), 'stove': (_stove, 3, 5.4), 'wheel': (_wheel, 3.8, 3.5), 'bed': (_bed, 4.8, 3.1), 'bear': (_bear, 2.1, 2.8), 'pouf': (_pouf, 2.7, 2.3),
+      'cup': (_cup, 2, 1.2), 'jar': (_jar, 1.4, 1.7), 'yarn3': (_yarn3, 2.1, 1.8), 'lantern': (_lantern, 1.3, 1.8), 'books': (_books, 2, 1.8), 'trophy': (_trophy, 2, 2.8), 'cactus': (_cactus, 1.5, 2.3), 'meri': (_meri, 1.7, 2.1), 'snow': (_snow, 1.5, 1.9),
+      'tree': (_tree, 3.4, 5), 'snowman': (_snowman, 3, 3.5), 'kagami': (_kagami, 2.2, 2.8), 'daruma': (_daruma, 1.8, 1.8), 'rabbit': (_rabbit, 2.5, 2)}
+WL = {'frame': (_frame, 2.3, 2.6), 'clock': (_clock, 2.5, 3), 'garland': (_garland, 4.6, 2), 'wreath': (_wreath, 2.7, 2.7), 'tapestry': (_tapestry, 2.8, 3.7), 'hoop': (_hoop, 2.4, 2.6), 'stocking': (_stocking, 2.2, 3)}
+JOBS = {'wall-wood': wall_wood, 'wall-flower': wall_flower, 'wall-sky': wall_sky, 'floor-wood': floor_wood, 'floor-tile': floor_tile, 'floor-moss': floor_moss,
+        'rug-round': lambda: rug('rug-round', ['#fff1da', '#d9727f', '#fff1da', '#8fb573']), 'rug-flower': lambda: rug('rug-flower', ['#eec05c', '#eec05c', '#e9a2a8', '#e9a2a8', '#d9727f', '#fff1da'], 8), 'rug-forest': lambda: rug('rug-forest', ['#4f8a6a', '#8fb573', '#cfdc9a', '#fff1da', '#5f9fa8']),
+        'shop-back': shop_back, 'shop-front': shop_front, 'ic-room': lambda: icon('ic-room', _s_house, 3.5, 3.7, .6), 'ic-log': lambda: icon('ic-log', _s_note, 3, 3), 'ic-shop': lambda: icon('ic-shop', _s_shop, 4.2, 4.6, .6),
+        'fix-window': lambda: onwall('fix-window', _window, 5, 4.4), 'fix-shelf': lambda: onwall('fix-shelf', _wshelf, 3.7, 3), 'fix-door': lambda: sprite('fix-door', _door, 3.1, 4.2)}
+for k, (f, w, h) in FL.items(): JOBS['it-' + k] = lambda k=k, f=f, w=w, h=h: sprite('it-' + k, f, w, h, 130 if w < 2.4 else 100)
+for k, (f, w, h) in WL.items(): JOBS['it-' + k] = lambda k=k, f=f, w=w, h=h: onwall('it-' + k, f, w, h)
+if __name__ == '__main__':
+    a = sys.argv[1:]; part = [x for x in a if '/' in x]; i, n = map(int, part[0].split('/')) if part else (0, 1)
+    todo = [k for k in JOBS if 'all' in a or k in a]
+    for k in todo[i::n]:
+        try: JOBS[k]()
+        except Exception as e: import traceback; traceback.print_exc(); print('NG', k, flush=True)

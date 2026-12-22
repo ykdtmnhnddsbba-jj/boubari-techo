@@ -40,9 +40,9 @@ function hop(el){const m=M.get(el);if(m)m.hop=performance.now()}
 function animate(t){
  for(const el of document.querySelectorAll('.chara')){const w=el.dataset.who;if(!ready(w))continue;
   let m=M.get(el);if(!m){m={s:w==='meri'?0:1.7,hop:el.dataset.joy==='1'?t:-9e9,next:t+1200+Math.random()*2500,joy:el.dataset.joy==='1'?1:0,x:el.getContext('2d')};M.set(el,m);el.addEventListener('click',()=>hop(el))}
-  const box=el.getBoundingClientRect();if(box.bottom<0||box.top>innerHeight)continue;
-  if(still.matches&&m.drawn&&t-m.hop>2000&&m.joy===(el.dataset.joy==='1'?1:0))continue;
-  const s=Math.min(512,Math.max(16,Math.round(box.width*Math.min(devicePixelRatio||1,2))));if(el.width!==s)el.width=el.height=s;
+  const box=el.getBoundingClientRect();if(!box.width||box.bottom<0||box.top>innerHeight)continue;
+  const s=Math.min(512,Math.max(16,Math.round(box.width*Math.min(devicePixelRatio||1,2)))),same=el.width===s;if(!same)el.width=el.height=s;
+  if(still.matches&&same&&m.drawn&&t-m.hop>2000&&m.joy===(el.dataset.joy==='1'?1:0))continue;
   const h=(t-m.hop)/1000,glad=h<1.6||el.dataset.joy==='1',mv=still.matches?0:1,a=t/1000+m.s;
   m.joy+=((glad?1:0)-m.joy)*.35;if(Math.abs(m.joy-(glad?1:0))<.02||!mv)m.joy=glad?1:0;
   const live=h<1.2?1-h/1.2:0,J=mv*Math.abs(Math.sin(h/1.2*Math.PI*3))*live,sq=mv*Math.cos(h/1.2*Math.PI*6)*.07*live,b=mv*Math.sin(a*2.1);

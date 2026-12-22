@@ -1,10 +1,10 @@
 const KEY='amizu.v1';let S=blank();
-try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'),{v:2})}catch(e){}
 let last=JSON.stringify(S);
 const keep=s=>{S=s;last=JSON.stringify(S);try{localStorage.setItem(KEY,last)}catch(e){}};
 const save=()=>{if(JSON.stringify(S)===last)return;stamp(S,JSON.parse(last));keep(S);cloudSaved()};
 // ドライブの記録と合わせたあとの描き直し。レッスンの途中では、画面を動かさない
-const refresh=()=>{quilt();if(!cur||location.hash==='#knit')draw()};
+const refresh=()=>{quilt();if(!(cur&&page()==='lesson'))draw();checkBadges()};
 const V=document.getElementById('view'),$=s=>V.querySelector(s),on=(s,f)=>V.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
 const wb=t=>t.replace(/(.)編み$/,'$1<wbr>編み');
 const PINK=[232,140,145];
@@ -73,7 +73,7 @@ function readPage(P,st,top,foot,bind){const[n,row]=P.read,ws=isWS(n),seq=read(ro
  (fin?'':`<div class="row"><button data-k="k" ${st.i<0?'disabled':''}>${RB.k}</button><button data-k="p" ${st.i<0?'disabled':''}>${RB.p}</button></div>`)+foot(fin);bind();
  on('.ch button',b=>{const o=ord(+b.parentNode.dataset.c);if(o===0){st.i=0;st.msg=`そのとおり@！ ${n}だんめは${ws?'裏':'表'}のだんなの@。1目ずつ、どう編む@？`}else{st.miss++;st.msg=`${n}は${ws?'偶数だから裏のだん。左はし':'奇数だから表のだん。右はし'}からはじめる@。`}draw()});
  on('[data-k]',b=>{if(b.dataset.k===seq[st.i]){st.i++;st.msg=st.i<len?'うん、いいかんじ@。つぎの目は@？':st.miss?'さいごまで読めた@！':'まよわず読めた@！ すごい@！'}else{st.miss++;const c=JP[flip(seq[st.i])];st.msg=ws?`記号は${c}だけど、裏のだんは逆に編む@。だから${JP[seq[st.i]]}なの@。`:`表のだんは、記号のとおりに編む@。記号は${JP[seq[st.i]]}なの@。`}draw()})}
-function finish(L){S.les[cur.l]=true;S.at[cur.l]=0;save();const last=cur.l===LESSONS.length-1;
+function finish(L){S.les[cur.l]=true;S.at[cur.l]=0;save();checkBadges();const last=cur.l===LESSONS.length-1;
  V.innerHTML=`<h2>「${L.name}」クリア！</h2>`+say('pocha','やった@！ 道が1本のびた@！',1)+say('meri',last?'もう、裏のだんもこわくない@。つぎは、ほんとうに編んでみる@！':'すごい@！ このちょうし@。つかれたら、また明日でもいい@。',1)+`<div class="row"><button id="map">地図へ</button><button class="go" id="nx">${last?'編むモードへ':'つぎへ進む'}</button></div>`;
  on('#map',()=>{cur=null;draw(true)});on('#nx',()=>{if(last){cur=null;location.hash='knit'}else{cur={l:cur.l+1,p:0,st:null};draw(true)}})}
 
@@ -87,12 +87,17 @@ function knit(){const p=PAT[S.pat],n=S.row[S.pat]||1,N=p.rows.length,ws=isWS(n),
  `<div class="row"><button id="prev" ${n===1?'disabled':''}>1だん<wbr>もどる</button>${end?`<button class="go" id="fin">${S.done[S.pat]?'もう一度編む':'編めた！'}</button>`:`<button class="go" id="nx" style="flex:2">${n===1?'作り目ができた':'このだん、編めた'}</button>`}</div>`;
  const go=v=>{S.row[S.pat]=v;hint=false;save();draw();document.querySelectorAll('header .chara').forEach(hop)};
  V.querySelectorAll('[data-p] i').forEach(e=>{const v=PAT[e.parentNode.dataset.p];e.append(fabric(v.rows,v.col))});
- on('[data-p]',b=>{S.pat=b.dataset.p;hint=false;save();draw()});on('#hint',()=>{hint=true;draw()});on('#prev',()=>go(n-1));on('#nx',()=>go(n+1));
- on('#fin',()=>{if(S.done[S.pat])return go(1);S.done[S.pat]=true;save();quilt();go(n)})}
+ on('[data-p]',b=>{S.pat=b.dataset.p;hint=false;save();draw()});on('#hint',()=>{hint=true;draw()});on('#prev',()=>{addRows('_k',-1);go(n-1)});on('#nx',()=>{addRows('_k',1);go(n+1);checkBadges()});
+ on('#fin',()=>{if(S.done[S.pat])return go(1);S.done[S.pat]=true;save();quilt();go(n);checkBadges()})}
 function quilt(){document.getElementById('quilt').replaceChildren(...Object.entries(PAT).map(([k,v])=>{const l=document.createElement('li');l.innerHTML='<b>'+wb(v.name)+'</b>';l.prepend(S.done[k]?fabric(v.rows,v.col):document.createElement('span'));return l}))}
-function draw(top){const k=location.hash==='#knit';for(const[i,a]of[['n-lesson',!k],['n-knit',k]]){const e=document.getElementById(i);a?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')}
- k?knit():cur?lesson():home();if(top===true)document.querySelector('nav').scrollIntoView({block:'start'})}
+const page=()=>{const h=location.hash.slice(1);return['lesson','knit','log','shop','badge'].includes(h)?h:'room'};
+function draw(top){const p=page(),B=document.body;B.dataset.p=p;B.classList.toggle('in-les',p==='lesson'&&!!cur);
+ for(const a of document.querySelectorAll('nav a')){const t=a.hash.slice(1);(t===p||a.closest('#menu')&&(t==='lesson'&&p==='knit'||t==='log'&&p==='badge'))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+ if(p==='room')V.innerHTML='';else room.innerHTML='';
+ ({room:roomPage,lesson:cur?lesson:home,knit,log:logPage,shop:shopPage,badge:badgePage})[p]();
+ if(top===true){if(p==='lesson'&&cur)document.querySelector('#signs').scrollIntoView({block:'start'});else scrollTo(0,0)}}
 // 森にただよう光のつぶ
 document.querySelector('.motes').innerHTML=rep(14,i=>`<i style="left:${(i*37+9)%100}%;top:${20+i*23%62}%;--d:${7+i%5*1.7}s;--w:${-i*1.3}s;--s:${3+i%4*1.5}px"></i>`).join('');
 document.getElementById('duo').innerHTML=chara('meri')+chara('pocha');
-addEventListener('hashchange',()=>draw(true));quilt();draw();cloudStart();
+document.querySelector('#stall .who').innerHTML=chara('meri');
+addEventListener('hashchange',()=>{edit=edit&&page()==='room';draw(true)});quilt();draw();cloudStart();bonus();

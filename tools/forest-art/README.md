@@ -9,6 +9,7 @@
 | `lib.py` | 道具箱。毛糸（`yarnball`・`cord`・`knit`）、木、草、花、きのこ、ランタン、毛糸の家、もや |
 | `scenes.py` | 背景。`hero-back`＝見出しの森、`hero-front`＝その手前の草花、`woods`＝ページのうしろ、`trail`＝レッスンの地図 |
 | `ui.py` | 看板 `sign`、紙のふち `frame`、かざり `sprig`、ボタン `btn-*`、吹き出し `bub-*`・`tail-*`、地図の小物 `stops`、`peg`・`beads`・`medals` |
+| `room.py` | ぽちゃまるの部屋。壁 `wall-*`、床 `floor-*`、ラグ `rug-*`、窓・たな・とびら `fix-*`、小物 `it-*`、お店 `shop-*`、メニューの絵 `ic-*` |
 | `post.py` | 筆あと・光の帯をつけて、軽い WebP を `img/ui/` に書き出す |
 
 ```
@@ -24,3 +25,11 @@ python3 post.py                       # 名前をつけると、その絵だけ
 - 絵を変えたら、`style.css`・`index.html`・`js/app.js` の `img/ui/…?v=` を1つ上げる
 - 地図の場所は `scenes.py` の `STOP`。レッスンを6つ以上にするときは、地図をもう1枚つなげる
 - `stop3`・`stop4` の表のだん・裏のだんの編み地は、同じ編み方を表と裏から見たもの（表＝V、裏＝よこのこぶ）
+
+## 部屋の小物を足す
+1. `room.py` に形を作り、`FL`（床・たなの物）などの表に1行足す
+2. `ART_S=8 ART_SCALE=.5 python3 room.py it-名前` で下書き、`ART_S=20 python3 room.py it-名前` で本番（1つ数秒）
+3. `python3 post.py room` で `img/room/` と `js/size.js` ができる
+4. `js/data.js` の `ITEMS` に1行足す。季節の物は最後に季節の名前をつける
+
+部屋は、少し上（20°）から見た絵で、1部屋が 10×12 マス。壁と床のさかいは上から3分の2。
