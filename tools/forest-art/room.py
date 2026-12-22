@@ -331,6 +331,13 @@ def tp_bird():
                 a = .95 - i * 1.45 / (n - 1); x, z = .16 + R * math.cos(a), 1.62 + R * math.sin(a); q = .125 + .018 * j; tube([(s * (x + q * math.cos(t)), -.16 - .05 * j, z + q * math.sin(t)) for t in np.linspace(0, 6.283, 22, endpoint=False)], .042, yarn('#fff6e4' if j < 2 else '#9fd0da'), True)
             tube([(s * (.16 + (R - .13) * math.cos(a)), -.14 - .05 * j, 1.62 + (R - .13) * math.sin(a)) for a in np.linspace(1.05, -.6, 20)], .04, b)
     [tube([(x * .4, -.05, 1.15), (x, -.1, .86)], .07, b) for x in (-.22, 0, .22)]
+def tp_bridge():
+    base(3, 1.05, .4); st = mat('#9aa39a', '#c3cbbd', .95, 3, .6)
+    for s in (-1, 1): ball(st, (s * .8, 0, .55), (.34, .42, .32)); ball(mat('#7d9f55', '#9dbb6c', .95, 4, .5, bscale=30), (s * .8, 0, .78), (.33, .4, .13)); [(lambda q: (tube([(s * .86, q, .7), (s * .88, q, 1.75)], .075, wood('#8a5d3c', '#b98458', 'z')), ball(yarn('#cf5a6e' if s < 0 else '#eec05c'), (s * .88, q, 1.8), .12)))(q) for q in (-.3, .3)]
+    for q in (-.32, .32):                                 # 手すり：3本の毛糸のみつあみ
+        for j, c in enumerate(('#e8c48c', '#f6e3bd', '#d9a86a')): tube([(-.88 + 1.76 * t, q * 1.25 + .05 * math.sin(2 * (t * 22 + j * 2.094)), 1.7 - .42 * math.sin(math.pi * t) + .075 * math.sin(t * 22 + j * 2.094)) for t in np.linspace(0, 1, 110)], .06, yarn(c))
+    for i in range(8): x = -.7 + i * .2; z = .92 - .2 * math.sin(math.pi * (x + .8) / 1.6); box(wood('#b98458', '#e0b482'), (x, 0, z), (.15, .66, .06), (0, .25 * math.cos(math.pi * (x + .8) / 1.6), 0), .02)
+    w = mat('#ffffff', '#eef4fb', .95, 3, .3, emit=.12); [ball(w, (x, y, z), r) for x, y, z, r in ((.42, .55, 2.3, .25), (.72, .5, 2.44, .33), (1.06, .55, 2.36, .28), (1.3, .6, 2.24, .2), (.2, .6, 2.2, .17), (.76, .5, 2.22, .24))]
 def felt_wall(who, c, c2):
     P = [(1.12 * math.cos(a), -.08, 1.12 * math.sin(a)) for a in np.linspace(0, 6.2832, 200, endpoint=False)]; lathe([(0, 0), (1.1, 0)], mat(c, None, .95, 40, .35), r=(math.pi / 2, 0, 0), n=60)
     for k, q in ((1.12, c2), (1.0, '#fff1da')): tube([((k + .035 * math.cos(a * 34)) * math.cos(a), -.08 - .03 * math.sin(a * 34), (k + .035 * math.cos(a * 34)) * math.sin(a)) for a in np.linspace(0, 6.2832, 600, endpoint=False)], .075, yarn(q), True, res=2)
@@ -392,7 +399,7 @@ FL.update({'pocha': (_pocha, 2.2, 2.4), 'budou': (_budou, 2.1, 2), 'duo': (_duob
 WL = {'frame': (_frame, 2.3, 2.6), 'clock': (_clock, 2.5, 3), 'garland': (_garland, 4.6, 2), 'wreath': (_wreath, 2.7, 2.7), 'tapestry': (_tapestry, 2.8, 3.7), 'hoop': (_hoop, 2.4, 2.6), 'stocking': (_stocking, 2.2, 3)}
 WL.update({'meri-wall': (lambda: felt_wall('meri', '#f7e3c0', '#cf5a6e'), 2.7, 3.4), 'budou-wall': (lambda: felt_wall('budou', '#dfeccb', '#8d78b8'), 2.7, 3.4), 'pocha-wall': (lambda: felt_wall('pocha', '#f9d9d3', '#5f9c4c'), 2.7, 3.4)})
 for t in (1, 2, 3): FL.update({f'tp-rows-{t}': (lambda t=t: tp_statue('pocha_happy', t), 2, 2.6), f'tp-hours-{t}': (lambda t=t: tp_statue('meri_happy', t), 2, 2.6), f'tp-days-{t}': (lambda t=t: tp_shield('meri', t), 2.3, 3), f'tp-read-{t}': (lambda t=t: tp_shield('budou', t), 2.3, 3), f'tp-fin-{t}': (lambda t=t: tp_cup(t), 3.4, 3.9)}); WL[f'tp-vis-{t}'] = (lambda t=t: tp_medal(t), 2.6, 3.6)
-FL.update({'tp-les1-1': (tp_first, 2.3, 2.5), 'tp-ch1-1': (tp_sign, 2.3, 3.2), 'tp-ch2-1': (tp_door, 2.8, 3.7), 'tp-ch3-1': (tp_bird, 3, 3.4)})
+FL.update({'tp-les1-1': (tp_first, 2.3, 2.5), 'tp-ch1-1': (tp_sign, 2.3, 3.2), 'tp-ch2-1': (tp_door, 2.8, 3.7), 'tp-ch3-1': (tp_bird, 3, 3.4), 'tp-ch4-1': (tp_bridge, 3, 3.2)})
 JOBS = {'wall-wood': wall_wood, 'wall-flower': wall_flower, 'wall-sky': wall_sky, 'floor-wood': floor_wood, 'floor-tile': floor_tile, 'floor-moss': floor_moss,
         'rug-round': lambda: rug('rug-round', ['#fff1da', '#d9727f', '#fff1da', '#8fb573']), 'rug-flower': lambda: rug('rug-flower', ['#eec05c', '#eec05c', '#e9a2a8', '#e9a2a8', '#d9727f', '#fff1da'], 8), 'rug-forest': lambda: rug('rug-forest', ['#4f8a6a', '#8fb573', '#cfdc9a', '#fff1da', '#5f9fa8']),
         'shop-back': shop_back, 'shop-front': shop_front, 'ic-room': lambda: icon('ic-room', _s_house, 3.5, 3.7, .6), 'ic-log': lambda: icon('ic-log', _s_note, 3, 3), 'ic-shop': lambda: icon('ic-shop', _s_shop, 4.2, 4.6, .6),

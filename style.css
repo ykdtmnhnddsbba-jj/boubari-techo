@@ -1,7 +1,7 @@
 /* 絵は img/ui（Blender で作成。作り方は tools/forest-art/README.md） */
 :root{color-scheme:light;--forest:#24523f;--leaf:#3d7350;--ink:#3a2a1e;--paper:#fffaee;--berry:#b52f4b;--sun:#ffd166;--soft:#f4ead3;--line:#cbb58f;--bark:#7a5636}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#2c5d49;color:var(--ink);word-break:auto-phrase;font:500 17px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+body{margin:0;background:#2c5d49;color:var(--ink);word-break:auto-phrase;line-break:strict;font:500 17px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
 body::before{content:"";position:fixed;inset:0 0 -12vh;z-index:-1;background:linear-gradient(#17382b55,#12302588),url(img/ui/woods.webp?v=1) center/cover}
 p,.say span{text-wrap:pretty}ruby rt{font-size:.55em;font-weight:500}
 h2{font-size:24px;line-height:1.35;margin:0 0 10px;font-weight:900;color:#4b3120}p{margin:0 0 12px}
@@ -76,6 +76,7 @@ table.ch{border-collapse:collapse;margin:8px auto;table-layout:fixed;width:min(1
 .ch td{border:1.5px solid var(--line);padding:0;height:clamp(30px,8vw,40px);text-align:center;background:#fff}
 .ch th{width:26px;font-size:14px;color:#6d4930;padding:0}
 .ch td svg{display:block;width:60%;height:60%;margin:auto}
+.ch td svg.x4{width:92%;height:76%}.bigsym:has(.x4){width:min(100%,240px);height:auto;padding:26px 14px}.keys svg.x4{width:64px}.hw summary svg.x4{width:72px}
 .ch tr.dim td{opacity:.35}.ch tr.now td{background:#fff0bd;border-color:#c79a1f}.ch tr.done td{background:#eef3e4;opacity:.6}
 .ch td.cur{background:var(--sun)!important;box-shadow:inset 0 0 0 3px var(--berry)}.ch td.ok{background:#d3eccf!important}
 .ch.big td{height:clamp(44px,13vw,62px)}.ch td button{width:100%;height:100%;min-height:44px;padding:0;border:0;border-image:none;filter:none}
@@ -192,7 +193,7 @@ footer{color:#eaf5dd;font-size:14px;padding:22px 4px 0;text-shadow:0 1px 3px #0c
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.motes{display:none}}
 
 /* 章のえらびと、お話 */
-.chaps{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}.chaps button{flex:1 1 30%;min-height:58px;padding:6px 8px;font-size:16px;line-height:1.3}.chaps small{display:block;font-size:12px}.chaps [aria-pressed=true]{border-image-source:url(img/ui/btn-sun.webp?v=1)}.chap-s{text-align:center;font-size:15px;margin:0}
+.chaps{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}.chaps button{flex:1 1 30%;min-height:58px;padding:6px 8px;font-size:16px;line-height:1.3}.chaps:has(:nth-child(4):last-child) button{flex-basis:40%}.chaps small{display:block;font-size:12px}.chaps [aria-pressed=true]{border-image-source:url(img/ui/btn-sun.webp?v=1)}.chap-s{text-align:center;font-size:15px;margin:0}
 .tale{margin:14px 0 0;padding:16px 10px 6px;border-radius:20px;background:#fdf1d3;box-shadow:inset 0 0 0 2px #ecd09a}.tale .say .chara{width:86px;height:86px}
 .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.charts button{padding:10px 6px}.charts .ch{width:calc(100% - 12px);margin:6px auto}.charts .ch td{height:26px}.charts .ch th{width:15px;font-size:12px}.charts .hit{opacity:1;border-image-source:url(img/ui/btn-sun.webp?v=1)}
 .tb td:nth-last-child(2):first-child,.tb td:nth-last-child(1):nth-child(2){width:50%}
