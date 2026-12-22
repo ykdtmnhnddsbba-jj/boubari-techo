@@ -1,6 +1,10 @@
-let S={les:{},at:{},pat:'mery',row:{},done:{}};
-try{S=Object.assign(S,JSON.parse(localStorage.getItem('amizu.v1')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('amizu.v1',JSON.stringify(S))}catch(e){}};
+const KEY='amizu.v1';let S=blank();
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+let last=JSON.stringify(S);
+const keep=s=>{S=s;last=JSON.stringify(S);try{localStorage.setItem(KEY,last)}catch(e){}};
+const save=()=>{if(JSON.stringify(S)===last)return;stamp(S,JSON.parse(last));keep(S);cloudSaved()};
+// ドライブの記録と合わせたあとの描き直し。レッスンの途中では、画面を動かさない
+const refresh=()=>{quilt();if(!cur||location.hash==='#knit')draw()};
 const V=document.getElementById('view'),$=s=>V.querySelector(s),on=(s,f)=>V.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
 const wb=t=>t.replace(/(.)編み$/,'$1<wbr>編み');
 const PINK=[232,140,145];
@@ -91,4 +95,4 @@ function draw(top){const k=location.hash==='#knit';for(const[i,a]of[['n-lesson',
 // 森にただよう光のつぶ
 document.querySelector('.motes').innerHTML=rep(14,i=>`<i style="left:${(i*37+9)%100}%;top:${20+i*23%62}%;--d:${7+i%5*1.7}s;--w:${-i*1.3}s;--s:${3+i%4*1.5}px"></i>`).join('');
 document.getElementById('duo').innerHTML=chara('meri')+chara('pocha');
-addEventListener('hashchange',()=>draw(true));quilt();draw();
+addEventListener('hashchange',()=>draw(true));quilt();draw();cloudStart();

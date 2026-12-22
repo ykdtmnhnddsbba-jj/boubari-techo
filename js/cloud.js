@@ -1,0 +1,73 @@
+/* 記録を Google ドライブに保存する。ログインと読み書きは、手帖共通の ../portal/lib/techo-google.js
+   ・ドライブを読めないときは、書かない（ほかの端末の記録を消さないため）
+   ・2つの記録は mergeS で合わせる。クリアしたレッスンと編めた模様は、どちらかにあれば残す
+   ・つないだかどうかは localStorage の amizu.cloud に置く。記録には入れない */
+const CLIENT_ID='568813131190-9pb3hf0f3g3rbiglkq4nbk88g4eltk9p.apps.googleusercontent.com';   // 手帖共通。公開されても安全
+const DRIVE_NAME='boubari-progress.json',CK='amizu.cloud';
+const conf=()=>{try{return JSON.parse(localStorage.getItem(CK))||{}}catch(e){return{}}},setConf=o=>{try{localStorage.setItem(CK,JSON.stringify(Object.assign(conf(),o)))}catch(e){}};
+const GA=window.TechoGoogle?TechoGoogle.create({site:'boubari',clientId:()=>CLIENT_ID}):null;
+let cloudMsg=GA?GA.message():'',cState=conf().linked?'need':'off',syncing=false,again=false,syncT=0;
+
+/* ---- 記録の形と、合わせ方 ---- */
+const blank=()=>({v:1,les:{},at:{},pat:'mery',row:{},done:{},u:{}});
+const flat=s=>{const o={pat:s.pat};for(const k of['at','row'])for(const i in s[k])o[k+'.'+i]=s[k][i];return o};
+// 変わった所に、変えた時刻をつける（どちらの端末が新しいかを、場所ごとにくらべるため）
+function stamp(s,old,now=Date.now()){const a=flat(s),b=flat(old);for(const k in a)if(a[k]!==b[k])s.u[k]=now}
+function mergeS(L,R){
+ const out=blank(),lu=L.u||{},ru=R.u||{},a=flat({...blank(),...L}),b=flat({...blank(),...R});
+ for(const k of['les','done'])for(const s of[R,L])for(const i in s[k]||{})if(s[k][i])out[k][i]=true;
+ for(const k of new Set([...Object.keys(a),...Object.keys(b)])){
+  const tl=lu[k]||0,tr=ru[k]||0;let v;
+  if(!(k in b))v=a[k];else if(!(k in a))v=b[k];else if(tl!==tr)v=tl>tr?a[k]:b[k];else v=k==='pat'?a[k]:Math.max(a[k],b[k]);
+  if(k==='pat')out.pat=v;else{const i=k.indexOf('.');out[k.slice(0,i)][k.slice(i+1)]=v}
+  if(tl||tr)out.u[k]=Math.max(tl,tr)}
+ return out}
+
+/* ---- 同期 ---- */
+const LABEL={off:'未接続',need:'つなぎ直す',ok:'接続ずみ',dirty:'保存まち',busy:'保存中…',bad:'エラー'};
+function setSync(s){cState=s;if(GA)GA.note(s);const c=document.getElementById('cloud');c.className=s;c.querySelector('b').textContent=LABEL[s];if(cloudDlg.open)cloudPanel()}
+async function driveSync(asked){
+ if(syncing)return false;syncing=true;again=false;setSync('busy');
+ try{
+  if(!GA)throw new Error('つなぐための部品を読みこめなかったよ。電波のいい所で、ページを開き直してね。');
+  if(!await GA.ensure(asked)){
+   if(navigator.onLine===false)throw new Error('いまは電波がないみたい。記録はこの端末に残っているよ。');
+   if(asked){setConf({pending:true});await GA.redirect(conf().linked?'':'select_account')}
+   const e=new Error('');e.login=true;throw e}
+  const before=JSON.stringify(S);
+  const id=await GA.syncFile(DRIVE_NAME,conf().file||null,R=>{
+   if(typeof R!=='object'||Array.isArray(R)||(Object.keys(R).length&&(R.v!==1||typeof R.les!=='object')))throw new Error('ドライブの記録が、読めない形になっているよ。消さないように、保存を止めたよ。');
+   keep(mergeS(S,R))},()=>JSON.stringify(S,null,1));
+  setConf({linked:true,pending:false,file:id,last:Date.now()});setSync(again?'dirty':'ok');
+  if(JSON.stringify(S)!==before)refresh();
+  return true
+ }catch(e){
+  if(e.forget)setConf({file:null});
+  const s=!conf().linked?'off':e.login||e.status||e instanceof TypeError?(GA?GA.failState(e):'bad'):navigator.onLine===false?'dirty':'bad';
+  if(!e.login)cloudMsg=e.status===403?'Googleドライブに入れなかったよ。おうちの人に、Googleの許可を見てもらってね。':e.status||e instanceof TypeError?'いまは保存できなかったよ。記録はこの端末に残っているよ。':e.message;
+  setSync(s);console.warn(e);return false
+ }finally{syncing=false;if(again)later()}}
+function later(){clearTimeout(syncT);syncT=setTimeout(()=>driveSync(false),2500)}
+// app.js の save() から呼ばれる
+function cloudSaved(){if(!conf().linked)return;if(syncing){again=true;return}setSync('dirty');later()}
+const watch=()=>GA&&GA.boot(()=>!!conf().linked,()=>driveSync(false));
+
+/* ---- つなぐ画面 ---- */
+const cloudDlg=document.getElementById('cloud-dlg');
+function cloudPanel(){const c=conf(),d=cloudDlg.querySelector('div'),who=c.linked&&localStorage.getItem('techo_gauth_hint');
+ d.innerHTML=`<h2>記録をGoogleドライブに保存</h2><p class="out" role="status"></p><p>${c.linked?'レッスンの進みぐあいや、編めた模様が、自動で保存されるよ。':'つなぐと、スマホを変えても、つづきから学べるよ。いまの記録は消えずに、そのまま保存されるよ。'}</p>${c.linked?'<p class="note" id="c-info"></p>':''}<div class="row">${c.linked?`<button class="go" id="c-go">${cState==='need'?'つなぎ直す':'今すぐ保存'}</button>`:'<button class="go" id="c-go">Googleでつなぐ</button>'}</div><div class="row">${c.linked?'<button id="c-off">つなぐのをやめる</button>':''}<button id="c-x">とじる</button></div><p class="note">見られるのは、このサイトが作った記録のファイルだけ。ほかのファイルは見えないよ。</p>`;
+ d.querySelector('.out').textContent=cloudMsg||{off:'まだ、つないでいないよ。',need:'もう一度、Googleにログインしてね。記録はこの端末に残っているよ。',ok:'つながってるよ。記録は保存ずみ。',dirty:'保存まち。電波があれば、すぐ保存されるよ。',busy:'保存しているよ…',bad:'保存できなかったよ。記録はこの端末に残っているよ。'}[cState];
+ const inf=d.querySelector('#c-info');if(inf)inf.textContent=(who?'つないでいるアカウント：'+who+'\n':'')+(c.last?'前に保存したとき：'+new Date(c.last).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):'');
+ const go=d.querySelector('#c-go');go.disabled=cState==='busy';go.onclick=async()=>{cloudMsg='';if(await driveSync(true))watch()};
+ const off=d.querySelector('#c-off');if(off)off.onclick=()=>{clearTimeout(syncT);cloudMsg='';setConf({linked:false,pending:false,file:null});setSync('off')};
+ d.querySelector('#c-x').onclick=()=>cloudDlg.close()}
+document.getElementById('cloud').onclick=()=>{cloudPanel();cloudDlg.showModal()};
+cloudDlg.addEventListener('close',()=>{cloudMsg=''});
+cloudDlg.addEventListener('click',e=>{if(e.target===cloudDlg)cloudDlg.close()});
+// Google の画面から「戻る」で帰ってきたとき、止まったままにしない
+addEventListener('pageshow',e=>{if(e.persisted){syncing=false;setSync(conf().linked?'need':'off');if(conf().linked)driveSync(false)}});
+// app.js の最後で呼ぶ
+function cloudStart(){
+ const back=conf().pending;if(back)setConf({pending:false});setSync(conf().linked?'need':'off');
+ if(back&&GA&&GA.token()){cloudPanel();cloudDlg.showModal();driveSync(false).then(ok=>ok&&watch())}
+ else{if(cloudMsg){cloudPanel();cloudDlg.showModal()}if(conf().linked){if(GA)watch();else setSync('bad')}}}
