@@ -104,15 +104,15 @@ function knit(){if(!pats().some(([k])=>k===S.pat))S.pat='mery';const p=PAT[S.pat
  on('#fin',()=>{if(S.done[S.pat])return go(1);S.done[S.pat]=true;save();quilt();go(n);checkBadges()})}
 function quilt(){document.getElementById('quilt').replaceChildren(...pats().map(([k,v])=>{const l=document.createElement('li');l.innerHTML='<b>'+wb(v.name)+'</b>';l.prepend(S.done[k]?fabric(v.rows,v.col):document.createElement('span'));return l}))}
 const page=()=>{const h=location.hash.slice(1);return['lesson','knit','log','memo','works','shop','badge'].includes(h)?h:'room'};
-function draw(top){const p=page(),B=document.body;if(p!=='room')pv=null;B.dataset.p=p;B.classList.toggle('in-les',p==='lesson'&&!!cur);
+function draw(top){const p=page(),B=document.body;if(p!=='shop'){pv=tryOn=null;dSel='';document.querySelector('.st-r').innerHTML=''}B.dataset.p=p;B.classList.toggle('in-les',p==='lesson'&&!!cur);
  for(const a of document.querySelectorAll('nav a')){const t=a.hash.slice(1);(t===p||a.closest('#menu')&&(t==='lesson'&&p==='knit'||t==='log'&&['memo','works','badge'].includes(p)))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
  if(p==='room')V.innerHTML='';else room.innerHTML='';
  ({room:roomPage,lesson:cur?lesson:home,knit,log:logPage,memo:memoPage,works:worksPage,shop:shopPage,badge:badgePage})[p]();
- if(top===true){if(p==='lesson'&&cur)document.querySelector('#signs').scrollIntoView({block:'start'});else scrollTo(0,0)}if(p==='room'&&pv)pvLook()}
+ if(top===true){if(p==='lesson'&&cur)document.querySelector('#signs').scrollIntoView({block:'start'});else scrollTo(0,0)}}
 // 森にただよう光のつぶ
 document.querySelector('.motes').innerHTML=rep(14,i=>`<i style="left:${(i*37+9)%100}%;top:${20+i*23%62}%;--d:${7+i%5*1.7}s;--w:${-i*1.3}s;--s:${3+i%4*1.5}px"></i>`).join('');
 document.getElementById('duo').innerHTML=chara('meri')+chara('pocha')+chara('budou');
-document.querySelector('#stall .who').innerHTML=chara('meri');
+document.querySelectorAll('#stall .who').forEach(e=>{e.innerHTML=chara('meri')});
 // レッスンの途中で、下の「レッスン」をおすと地図へ（読んだページは S.at に残っている）
 document.querySelector('#menu a[href="#lesson"]').addEventListener('click',()=>{if(page()==='lesson'&&cur){cur=null;draw(true)}});
 addEventListener('hashchange',()=>{edit=edit&&page()==='room';draw(true)});quilt();draw();cloudStart();bonus();

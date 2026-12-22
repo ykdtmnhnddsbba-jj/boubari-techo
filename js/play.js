@@ -50,7 +50,7 @@ function timeDlg(p,d,add,timer){const was=timeOf(d,p),k=d+'|'+p+'|'+DEV,rest=was
 const pop=$id('pop'),popQ=[];
 function say2(html,then){popQ.push([html,then]);nextPop()}
 function nextPop(){if(pop.open||!popQ.length||cloudDlg.open||$id('sheet').open)return;const[h,f]=popQ.shift();pop.firstElementChild.innerHTML=h;pop.showModal();pop.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{pop.close();if(b.dataset.x&&f)f(b.dataset.x)})}
-pop.addEventListener('close',()=>{tryOn=null;const y=room.querySelector('#r-yarn b');if(y)y.textContent=yarnNow()});
+pop.addEventListener('close',()=>{const y=room.querySelector('#r-yarn b');if(y)y.textContent=yarnNow()});
 pop.addEventListener('close',()=>setTimeout(nextPop,120));cloudDlg.addEventListener('close',()=>setTimeout(nextPop,120));$id('sheet').addEventListener('close',()=>setTimeout(nextPop,120));
 const itemPic=i=>i.k==='W'||i.k==='F'?`<span class="sw-pic" style="background-image:url(${pic(i.id)})"></span>`:`<img src="${pic(i.id)}" alt="">`;
 
@@ -74,34 +74,36 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!S.vis[ym
 
 // ---- ぽちゃまるの部屋（ホーム） ----
 const room=$id('room');let edit=false,flipSide=false,poT=0;const PO={pocha:{x:0},budou:{x:0}};
-// お店の品のためし置き。記録には書かない。pv={i:小物, at:[部屋,場所], n:何番めの場所か}
+// お店でためしに置いている物。記録には書かない。pv={i:小物, list:[[部屋,場所]…], n:何番めの場所か}
 let pv=null;
 const pvSpots=i=>{const a=[];ROOMS.slice(0,stats().room).forEach((R,r)=>R.sp.forEach((p,s)=>{if(p[0]===i.k)a.push([r,s])}));return a.sort((x,y)=>(slotOf(...x)?1:0)-(slotOf(...y)?1:0))};
-function tryItem(i){edit=false;pv=null;if(i.k==='W'||i.k==='F')pv={i,list:[]};else{const list=pvSpots(i);pv={i,list,n:0}}location.hash='room'}
 const seen1=(r,s)=>pv&&pv.list.length&&pv.list[pv.n][0]===r&&pv.list[pv.n][1]===s?pv.i.id:slotOf(r,s);
 const slotOf=(r,s)=>{const k=r+'.'+s;const v=k in S.slot?S.slot[k]:FIRST[k];return v&&ITEM[v]&&owned(ITEM[v])?v:''};
 const deco=k=>{if(pv&&pv.i.k===k)return pv.i.id;const v=S.deco[k];return v&&owned(ITEM[v])?v:k==='W'?'wall-wood':'floor-wood'};
 const where=id=>{for(let r=0;r<ROOMS.length;r++)for(let s=0;s<ROOMS[r].sp.length;s++)if(slotOf(r,s)===id)return[r,s];return null};
 function put(r,s,id){const w=id&&where(id);if(w)S.slot[w[0]+'.'+w[1]]='';S.slot[r+'.'+s]=id;save()}
 const box=(id,k,x,y,z)=>{const[w,h]=SIZE[art(id)],q=k==='s'?Math.min(.62,1.32/h):k==='f'&&y>85?1.1:k==='w'&&y<19?Math.min(1,2.15/h):1;return`left:${x}%;width:${w*q*10}%;aspect-ratio:${w}/${h};z-index:${z};`+(k==='w'?`top:${y}%;transform:translate(-50%,-50%)`:`bottom:${100-y}%;transform:translateX(-50%)`)};
-function roomPage(){const st=stats(),keepX=room.querySelector('.rm')?.scrollLeft,W=deco('W'),F=deco('F'),bg=`background-image:url(${pic(W)}),url(${pic(F)})`,next=ROOMS[st.room];
- room.className=edit?'edit':pv?'try'+('fr'.includes(pv.i.k)?' up':''):'';const D=ymd(),sky=skyNow(),drop=!edit&&!pv&&!S.find[D]?todayDrop(D):null,news=!edit&&!pv&&!S.talk[D];
- room.innerHTML=`<div class="rm" tabindex="0" aria-label="ぽちゃまるの部屋。横に動かせます"><div class="rm-in">${ROOMS.slice(0,st.room).map((R,r)=>`<div class="pn" style="${bg}">${R.fix.map(([f,x,y])=>{const[w,h]=SIZE['fix-'+f];const pic1=`<img class="fx" src="${pic('fix-'+f)}" alt="" style="left:${x}%;width:${w*10}%;aspect-ratio:${w}/${h};${f==='door'?`bottom:${100-y}%;transform:translateX(-50%)`:`top:${y}%;transform:translate(-50%,-50%)`}">`;return f==='window'?`<div class="sky ${sky.t} ${sky.w}" style="left:${x}%;top:${y}%;width:${w*5.8}%;aspect-ratio:${w*.58}/${h*.9}"><i></i><img src="${pic('view-'+sky.v)}" alt="">${sky.w==='snow'||sky.w==='rain'?rep(16,i=>`<b style="left:${i*37%100}%;--w:${-(i*.37%3)}s"></b>`).join(''):''}</div>`+pic1:pic1}).join('')}${R.sp.map(([k,x,y],s)=>{const id=seen1(r,s),z=k==='r'?2:k==='w'?1:k==='s'?3:Math.round(y);
+// 部屋の中身（壁・ゆか・作りつけ・小物）。お店のためし置きでも使う
+const roomBg=()=>`background-image:url(${pic(deco('W'))}),url(${pic(deco('F'))})`;
+const panels=(st,sky,bg)=>ROOMS.slice(0,st.room).map((R,r)=>`<div class="pn" style="${bg}">${R.fix.map(([f,x,y])=>{const[w,h]=SIZE['fix-'+f];const pic1=`<img class="fx" src="${pic('fix-'+f)}" alt="" style="left:${x}%;width:${w*10}%;aspect-ratio:${w}/${h};${f==='door'?`bottom:${100-y}%;transform:translateX(-50%)`:`top:${y}%;transform:translate(-50%,-50%)`}">`;return f==='window'?`<div class="sky ${sky.t} ${sky.w}" style="left:${x}%;top:${y}%;width:${w*5.8}%;aspect-ratio:${w*.58}/${h*.9}"><i></i><img src="${pic('view-'+sky.v)}" alt="">${sky.w==='snow'||sky.w==='rain'?rep(16,i=>`<b style="left:${i*37%100}%;--w:${-(i*.37%3)}s"></b>`).join(''):''}</div>`+pic1:pic1}).join('')}${R.sp.map(([k,x,y],s)=>{const id=seen1(r,s),z=k==='r'?2:k==='w'?1:k==='s'?3:Math.round(y);
    if(!edit)return id?`<img class="it ${pv&&id===pv.i.id?'new':''}" src="${pic(id)}" alt="${ITEM[id].n}" style="${box(id,k,x,y,z)}">`:'';
    const e=k==='s'?'width:13%;aspect-ratio:1':k==='r'?'width:44%;aspect-ratio:2.6':'width:21%;aspect-ratio:1';
-   return`<button class="sp ${id?'has':''}" data-s="${r}.${s}" aria-label="${id?ITEM[id].n+'をかえる':'ここに置く'}" style="${id?box(id,k,x,y,z):`left:${x}%;${e};z-index:${z};`+(k==='w'?`top:${y}%;transform:translate(-50%,-50%)`:`bottom:${100-y}%;transform:translateX(-50%)`)}">${id?`<img src="${pic(id)}" alt="">`:'＋'}</button>`}).join('')}<span class="pn-n">${R.n}</span></div>`).join('')}
+   return`<button class="sp ${id?'has':''}" data-s="${r}.${s}" aria-label="${id?ITEM[id].n+'をかえる':'ここに置く'}" style="${id?box(id,k,x,y,z):`left:${x}%;${e};z-index:${z};`+(k==='w'?`top:${y}%;transform:translate(-50%,-50%)`:`bottom:${100-y}%;transform:translateX(-50%)`)}">${id?`<img src="${pic(id)}" alt="">`:'＋'}</button>`}).join('')}<span class="pn-n">${R.n}</span></div>`).join('');
+function roomPage(){const st=stats(),keepX=room.querySelector('.rm')?.scrollLeft,bg=roomBg(),next=ROOMS[st.room];
+ room.className=edit?'edit':'';const D=ymd(),sky=skyNow(),drop=!edit&&!S.find[D]?todayDrop(D):null,news=!edit&&!S.talk[D];
+ room.innerHTML=`<div class="rm" tabindex="0" aria-label="ぽちゃまるの部屋。横に動かせます"><div class="rm-in">${panels(st,sky,bg)}
   ${next?`<div class="pn lock" style="${bg}"><div><b>${next.n}</b>あと<strong>${next.at-st.rows}</strong>だん編むと、ひらくよ<i class="bar"><i style="width:${Math.round((st.rows-ROOMS[st.room-1].at)/(next.at-ROOMS[st.room-1].at)*100)}%"></i></i></div></div>`:''}
   ${drop?`<button class="drop" style="left:${drop.x}px" aria-label="なにか落ちている"><img src="${pic('tr-'+drop.id)}" alt=""></button>`:''}
   ${edit?'':['pocha','budou'].map(w=>`<div class="po ${w}"><p hidden></p>${w==='pocha'&&news?'<button class="bang" aria-label="おしゃべりを聞く">！</button>':''}${chara(w)}</div>`).join('')}</div></div>
   <p class="chip" id="r-yarn">${YARN}<b>${yarnNow(st)}</b></p>
-  ${sky.t==='night'?'<div class="dark"></div>':''}${pv?`<div class="try-b"><p><b>${pv.i.n}</b>${pvNote(st)}</p><div class="row"><button id="t-x">お店へもどる</button>${pv.list.length>1?'<button id="t-n">べつの場所</button>':''}${pvCan(st)?'<button class="go" id="t-b">こうかん</button>':''}</div></div>`:''}
-  <div class="rm-b">${pv?'':edit?'<button data-d="W">かべ</button><button data-d="F">ゆか</button><button class="go" id="r-ok">できた</button>':'<button id="r-edit">もようがえ</button><button id="r-badge">コレクション</button><button id="r-wear">きせかえ</button>'}</div>${edit?'<p class="chip tip">＋をおすと、小物をえらべるよ</p>':''}`;
- if(!edit&&!pv){if(sky.w==='snow'||sky.w==='rainbow')flag(sky.w);const h=new Date().getHours();if(h>=5&&h<7)flag('early')}
+  ${sky.t==='night'?'<div class="dark"></div>':''}
+  <div class="rm-b">${edit?'<button data-d="W">かべ</button><button data-d="F">ゆか</button><button class="go" id="r-ok">できた</button>':'<button id="r-edit">もようがえ</button><button id="r-badge">コレクション</button><button id="r-wear">きせかえ</button>'}</div>${edit?'<p class="chip tip">＋をおすと、小物をえらべるよ</p>':''}`;
+ if(!edit){if(sky.w==='snow'||sky.w==='rainbow')flag(sky.w);const h=new Date().getHours();if(h>=5&&h<7)flag('early')}
  const rm=room.querySelector('.rm');if(keepX!=null)rm.scrollLeft=keepX;else{const f=room.querySelector('.pn');rm.scrollLeft=Math.max(0,(f.offsetWidth-rm.clientWidth)*.55)}
  const c=(s,f)=>room.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b));
  c('#r-edit',()=>{edit=true;roomPage()});c('#r-ok',()=>{edit=false;roomPage();checkBadges()});c('#r-badge',()=>location.hash='badge');c('#r-wear',()=>wearSheet());
  c('[data-s]',b=>pickItem(...b.dataset.s.split('.').map(Number)));c('[data-d]',b=>pickDeco(b.dataset.d));
- c('.drop',()=>pickUp(drop.id));c('.bang',skit);c('#t-x',()=>{location.hash='shop'});c('#t-n',()=>{pv.n=(pv.n+1)%pv.list.length;roomPage();pvLook()});c('#t-b',pvBuy);
+ c('.drop',()=>pickUp(drop.id));c('.bang',skit);
  if(!edit){walk(true);for(const w in PO)room.querySelector('.po.'+w+' canvas').addEventListener('click',()=>{if(++hops===10){flag('hop');checkBadges()}clearTimeout(hopT);hopT=setTimeout(()=>{hops=0},1500);w==='pocha'&&room.querySelector('.bang')?skit():talk(w)})}}
 // 窓の外：時間で空、月で木、日にちで天気がかわる（ほんとうの天気ではない）
 const dayNo=(d,q)=>[...d+q].reduce((a,c)=>(a*33+c.charCodeAt(0))%99991,7);
@@ -115,12 +117,6 @@ function pickUp(id){const t=TREASURE.find(x=>x.id===id),nw=!Object.values(S.find
 // 日替わりのおしゃべり
 function skit(){const d=ymd(),L=SKIT_DAY[d.slice(5)]||SKIT[Object.keys(S.talk).length%SKIT.length],W={m:'meri',p:'pocha',b:'budou'};S.talk[d]=1;save();room.querySelector('.bang')?.remove();
  say2(`<h2>きょうのおしゃべり</h2><div class="skit">${L.map(([w,t])=>say(W[w],t)).join('')}</div><div class="row"><button class="go" data-x="">とじる</button></div>`);checkBadges()}
-// ためし置き
-const pvCan=st=>!owned(pv.i)&&typeof pv.i.c==='number'&&yarnNow(st)>=pv.i.c;
-const pvNote=st=>{const i=pv.i,b=BADGES.find(x=>x.id===i.c);return owned(i)?'もっているよ':b?`実績「${b.n}」でもらえるよ`:i.c==='gift'?'この季節に来ると、もらえるよ':yarnNow(st)>=i.c?`毛糸${i.c}（いま${yarnNow(st)}）`:`毛糸${i.c}。あと${i.c-yarnNow(st)}でこうかんできるよ`};
-function pvLook(){const rm=room.querySelector('.rm');if(!pv||!rm)return;if(pv.list.length){const[r,s]=pv.list[pv.n],p=rm.querySelectorAll('.pn')[r];rm.scrollLeft=p.offsetLeft+p.offsetWidth*ROOMS[r].sp[s][1]/100-rm.clientWidth/2}walk(true)}
-function pvBuy(){const i=pv.i,at=pv.list[pv.n];if(owned(i)||typeof i.c!=='number'||yarnNow()<i.c)return;S.own[i.id]=1;pv=null;if(at)put(...at,i.id);else{S.deco[i.k]=i.id;save()}roomPage();
- say2(`<p class="pop-s">ありがとうめり！</p><div class="big-it">${itemPic(i)}</div><h2>「${i.n}」を部屋に置いたよ！</h2><div class="row"><button class="go" data-x="">わーい！</button></div>`);checkBadges()}
 // 2人は、見えている所を歩く。ときどき、右と左を入れかわる
 function walk(first){const rm=room.querySelector('.rm');if(!rm||edit||document.body.dataset.p!=='room')return;const v=rm.clientWidth,max=rm.querySelector('.rm-in').scrollWidth-(rm.querySelector('.lock')?.offsetWidth||0);if(!first&&Math.random()<.15)flipSide=!flipSide;
  for(const w in PO){const po=room.querySelector('.po.'+w),o=PO[w],left=(w==='pocha')!==flipSide;if(!po)return;
@@ -145,8 +141,8 @@ function wearSheet(i){if(i){wSlot=i.k;S.wear[wWho+'.'+i.k]=i.id;save()}
  const L=ITEMS.filter(x=>x.k===wSlot&&owned(x)),cur=worn(wWho,wSlot);
  if(!sheet.querySelector('.wr')){sheet.className='tall';sheet.firstElementChild.innerHTML='<div class="wr"><div class="wr-c"></div><div class="wr-u"></div></div>'}
  const C=sheet.querySelector('.wr-c');if(C.dataset.w!==wWho){C.dataset.w=wWho;C.innerHTML=(WHO_WEAR.length>1?`<div class="cats">${WHO_WEAR.map(w=>`<button data-w="${w}" aria-pressed="${w===wWho}">${NAME[w]}</button>`).join('')}</div>`:'<h2>きせかえ</h2>')+chara(wWho)}
- const U=sheet.querySelector('.wr-u');U.innerHTML=`<div class="cats">${WSLOT.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===wSlot}">${n}</button>`).join('')}</div>${L.length?`<div class="grid">${L.map(x=>`<button data-i="${x.id}" aria-pressed="${x.id===cur}">${itemPic(x)}<span>${x.n}</span></button>`).join('')}</div>`:'<p class="note">まだ、ここにつける小物がないよ。メリのお店の「きせかえ」や、実績で手に入るよ。</p>'}<div class="row">${cur?'<button data-i="">はずす</button>':'<button data-s>お店へ</button>'}<button class="go" data-z>できた</button></div>`;
- const b=(q,f)=>sheet.querySelectorAll(q).forEach(e=>e.onclick=()=>f(e));
+ const U=sheet.querySelector('.wr-u'),gy=U.dataset.k===wSlot&&U.querySelector('.grid')?.scrollTop||0;U.dataset.k=wSlot;U.innerHTML=`<div class="cats">${WSLOT.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===wSlot}">${n}</button>`).join('')}</div>${L.length?`<div class="grid">${L.map(x=>`<button data-i="${x.id}" aria-pressed="${x.id===cur}">${itemPic(x)}<span>${x.n}</span></button>`).join('')}</div>`:'<p class="note">まだ、ここにつける小物がないよ。メリのお店の「きせかえ」や、実績で手に入るよ。</p>'}<div class="row">${cur?'<button data-i="">はずす</button>':'<button data-s>お店へ</button>'}<button class="go" data-z>できた</button></div>`;
+ if(gy)U.querySelector('.grid').scrollTop=gy;const b=(q,f)=>sheet.querySelectorAll(q).forEach(e=>e.onclick=()=>f(e));
  b('[data-w]',e=>{wWho=e.dataset.w;wearSheet()});b('[data-k]',e=>{wSlot=e.dataset.k;wearSheet()});b('[data-i]',e=>{S.wear[wWho+'.'+wSlot]=e.dataset.i;save();if(e.dataset.i)hop(sheet.querySelector('.chara'));wearSheet()});b('[data-z]',()=>sheet.close());b('[data-s]',()=>{sheet.close();cat=1;location.hash='shop'});
  if(!sheet.open)sheet.showModal()}
 sheet.addEventListener('close',()=>{sheet.className='';if(sheet.querySelector('.wr'))sheet.firstElementChild.innerHTML=''});
@@ -227,16 +223,40 @@ function badgePage(){checkBadges();const st=stats();V.innerHTML=recTabs('badge')
  on('[data-t]',b=>{const t=ITEM[b.dataset.t],r=tier(t.id);say2(`<div class="big-it ${r?'':'shade'}">${itemPic(t)}</div><h2>${r||t.sr==='knit'?t.n:'？？？'}${r&&t.g.length===3?`（${RANK[r]}）`:''}</h2><ul class="dl">${t.g.map((g,j)=>{const w=S.seen[t.id+'.'+(j+1)];return`<li>${t.g.length===3?`<b>${RANK[j+1]}</b><span>${t.d} ${g}${t.u}</span>`:`<span>${t.d}</span>`}<span>${w?md(w)+(t.g.length===3?'':'にもらったよ'):'まだ'}</span></li>`}).join('')}</ul><div class="row"><button data-x="">とじる</button>${r?'<button class="go" data-x="show">部屋にかざる</button>':''}</div>`,()=>show(t))})}
 
 // ---- メリのお店 ----
-const CAT=[['季節',i=>i.sea],['きせかえ',i=>isWear(i)&&!i.sea],['ゆか',i=>i.k==='f'&&!i.sea],['かべ',i=>i.k==='w'&&!i.sea],['たな',i=>i.k==='s'&&!i.sea],['もよう',i=>'rWF'.includes(i.k)]];let cat=0;
+const CAT=[['季節',i=>i.sea],['きせかえ',isWear],['ゆか',i=>i.k==='f'&&!i.sea],['かべ',i=>i.k==='w'&&!i.sea],['たな',i=>i.k==='s'&&!i.sea],['もよう',i=>'rWF'.includes(i.k)]];let cat=0;
 const HELLO=['いらっしゃいめり！ ゆっくり見ていってめり。','編んだ毛糸と、こうかんするめり。','きょうのおすすめは、ぜんぶめり！'];
-function shopPage(){const st=stats(),y=yarnNow(st),now=new Date(),seas=Object.values(SEASONS).filter((s,j)=>inSeason(Object.keys(SEASONS)[j],now)).map(s=>s[0]);
- const L=ITEMS.filter(i=>i.c!==0&&CAT[cat][1](i)&&(!i.sea||inSeason(i.sea,now)||owned(i)));
- $id('stall-t').textContent=HELLO[new Date().getDate()%3];
- V.innerHTML=`<p class="have">${YARN} もっている毛糸 <b>${y}</b></p><div class="cats">${CAT.map(([n],k)=>`<button data-c="${k}" aria-pressed="${k===cat}">${n}</button>`).join('')}</div>${cat?'':`<p class="note">${seas.length?`いまは「${seas.join('」「')}」の小物があるよ。`:'いまは、季節の小物はお休み。'}次の年も、また同じ季節にならぶよ。</p>`}
- <div class="grid shop">${L.map(i=>{const o=owned(i),b=typeof i.c==='string'&&i.c!=='gift'&&BADGES.find(x=>x.id===i.c);return`<button data-b="${i.id}" class="${o?'own':b?'lk':''}">${itemPic(i)}<span>${i.n}</span><em>${o?'もっているよ':b?'実績「'+b.n+'」':i.c==='gift'?'プレゼント':YARN+i.c}</em></button>`}).join('')}</div>`;
- on('[data-c]',b=>{cat=+b.dataset.c;shopPage()});
- on('[data-b]',b=>{const i=ITEM[b.dataset.b],o=owned(i),bd=typeof i.c==='string'&&BADGES.find(x=>x.id===i.c),can=typeof i.c==='number'&&y>=i.c;
-  const wr=isWear(i);if(wr)tryOn=i.id;say2(`${wr?`<div class="two">${WHO_WEAR.map(w=>chara(w)).join('')}</div>`:`<div class="big-it">${itemPic(i)}</div>`}<h2>${i.n}</h2><p>${o?wr?'もっているよ。いつでも着られるめり！':'もっているよ。部屋にかざれるめり！':bd?`お店では売っていないめり。実績「${bd.n}」（${bd.d}）でもらえるめり。`:i.c==='gift'?'この季節に森へ来ると、もらえるめり。':can?`毛糸${i.c}と、こうかんするめり？ のこりは${y-i.c}になるめり。`:`毛糸が、あと${i.c-y}たりないめり。編んだ記録をつけると、たまるめり！`}</p><div class="row"><button data-x="">とじる</button>${o?`<button class="go" data-x="show">${wr?'着る':'部屋にかざる'}</button>`:can?'<button class="go" data-x="buy">こうかんする</button>':''}</div>${o||wr?'':'<div class="row"><button data-x="try">部屋に置いてみる</button></div>'}`,a=>{
-   if(a==='try')return tryItem(i);
-   if(a==='show')return show(i);if(owned(i)||yarnNow()<i.c)return;S.own[i.id]=1;save();shopPage();document.querySelectorAll('#stall .chara').forEach(hop);
-   say2(`<p class="pop-s">ありがとうめり！</p><div class="big-it">${itemPic(i)}</div><h2>「${i.n}」を手に入れた！</h2><div class="row"><button data-x="">とじる</button><button class="go" data-x="show">${isWear(i)?'着る':'部屋にかざる'}</button></div>`,()=>show(i));checkBadges()})})}
+// 上の絵（#stall）は、出したままにする。ふだんはメリ、着る物をおすと着る子、部屋の物をおすと今の部屋に置いた様子。
+// ためすだけでは、毛糸も記録もかわらない（tryOn と pv は、お店を出ると消える）
+let dWho='pocha',dSlot='H',dSel='';
+const bdOf=i=>typeof i.c==='string'&&i.c!=='gift'&&BADGES.find(x=>x.id===i.c);
+function shopPage(){const st=stats(),y=yarnNow(st),now=new Date(),dr=cat===1;
+ const L=ITEMS.filter(i=>i.c!==0&&(dr?i.k===dSlot:CAT[cat][1](i))&&(!i.sea||inSeason(i.sea,now)||owned(i))),on1=dr?worn(dWho,dSlot):dSel;
+ $id('st-c').innerHTML=CAT.map(([n],k)=>`<button data-c="${k}" aria-pressed="${k===cat}">${n}</button>`).join('');
+ V.innerHTML=`<div class="grid shop">${L.map(i=>{const o=owned(i);return`<button data-b="${i.id}" class="${o?'own':bdOf(i)?'lk':''}" aria-pressed="${i.id===on1}">${itemPic(i)}<span>${i.n}</span><em>${o?'もっているよ':bdOf(i)?'実績でもらえる':i.c==='gift'?'プレゼント':YARN+i.c}</em></button>`}).join('')}</div>${cat?'':'<p class="note">季節の小物は、次の年も、また同じ季節にならぶよ。</p>'}`;
+ $id('st-c').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=+b.dataset.c;if(cat===1||dSel&&isWear(ITEM[dSel]))dSel='';if(!dSel)pv=null;shopPage();const t=$id('stall').offsetTop;if(scrollY>t)scrollTo(0,t)});
+ on('[data-b]',b=>tryIt(ITEM[b.dataset.b]));stage(st,y)}
+function tryIt(i){const id=i.id;
+ if(isWear(i)){const off=worn(dWho,i.k)===id&&dSel===id;cat=1;dSlot=i.k;pv=null;if(!tryOn||tryOn.who!==dWho)tryOn={who:dWho};tryOn[i.k]=off?'':id;dSel=off?'':id}
+ else{dSel=id;const w=where(id);pv={i,list:'WF'.includes(i.k)?[]:w?[w]:pvSpots(i),n:0}}
+ shopPage();if(isWear(i)&&dSel)hop($id('stall').querySelector('.st-w .chara'))}
+function stage(st,y){const A=$id('stall'),q=s=>A.querySelector(s),i=ITEM[dSel],mode=cat===1?'w':i?'r':'m';A.dataset.m=mode;
+ q('#st-y').innerHTML=YARN+`<b>${y}</b>`;
+ if(mode==='w'){const w=q('.st-w');if(w.dataset.who!==dWho){w.dataset.who=dWho;w.innerHTML=(WHO_WEAR.length>1?`<div class="st-p">${WHO_WEAR.map(x=>`<button data-w="${x}" aria-pressed="${x===dWho}">${NAME[x]}</button>`).join('')}</div>`:'')+chara(dWho)+`<div class="st-k">${WSLOT.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('')}</div>`;
+   w.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.w){dWho=b.dataset.w;tryOn=null}else dSlot=b.dataset.k;dSel='';shopPage()})}
+  w.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===dSlot))}
+ const at=pv&&pv.list[pv.n];
+ if(mode==='r'){const e=q('.st-r'),W=e.clientWidth,H=e.clientHeight,k=i.k,h=Math.max(H*(k==='s'?3.4:2.1),W*1.2/st.room),pw=h*10/12;e.innerHTML=`<div class="rm-in" style="height:${h}px">${panels(st,skyNow(),roomBg())}</div>`;
+  const[x,v]=at?[at[0]*pw+pw*ROOMS[at[0]].sp[at[1]][1]/100,h*ROOMS[at[0]].sp[at[1]][2]/100-(k==='w'?0:SIZE[id2(i)][1]*pw/20)]:[pw/2,k==='F'?h:h*.33],lim=(a,m)=>Math.min(0,Math.max(-m,a));
+  e.firstChild.style.transform=`translate(${lim(W/2-x,pw*st.room-W)}px,${lim(H/2-v,h-H)}px)`}
+ else q('.st-r').innerHTML='';
+ // メリのひとことと、ボタン
+ const o=i&&owned(i),b=i&&bdOf(i),wr=i&&isWear(i),can=i&&!o&&typeof i.c==='number'&&y>=i.c,now=o&&(wr?S.wear[dWho+'.'+i.k]===i.id:at?slotOf(...at)===i.id:S.deco[i.k]===i.id);
+ q('#st-t').innerHTML=!i?`<b>店長のメリ</b>${mode==='w'?'小物をおすと、着てみられるめり。':HELLO[new Date().getDate()%3]}`:`<b>${i.n}</b>${o?now?wr?'いま、着ているめり。':'いま、かざってあるめり。':wr?'もっているめり。着てみるめり？':'もっているめり。ここに置くめり？':b?`実績「${b.n}」でもらえるめり。<small>${b.d}</small>`:i.c==='gift'?'この季節に来ると、もらえるめり。':can?`毛糸${i.c}と、こうかんめり。`:`毛糸${i.c}。あと${i.c-y}で、こうかんできるめり。`}`;
+ const B=[];if(!wr&&at&&pv.list.length>1)B.push('<button data-z="next">べつの場所</button>');if(can)B.push('<button class="go" data-z="buy">こうかん</button>');else if(o&&wr)B.push(now?'<button data-z="off">はずす</button>':'<button class="go" data-z="on">着る</button>');else if(o&&!now)B.push('<button class="go" data-z="put">かざる</button>');
+ q('.st-b').innerHTML=B.join('');
+ const put1=()=>{if(wr){S.wear[dWho+'.'+i.k]=i.id;if(tryOn)delete tryOn[i.k];save()}else if(at)put(...at,i.id);else{S.deco[i.k]=i.id;save()}};
+ A.querySelectorAll('[data-z]').forEach(e=>e.onclick=()=>{const z=e.dataset.z;
+  if(z==='next')pv.n=(pv.n+1)%pv.list.length;else if(z==='off'){S.wear[dWho+'.'+i.k]='';if(tryOn)delete tryOn[i.k];dSel='';save()}
+  else if(z==='buy')return say2(`<div class="big-it">${itemPic(i)}</div><h2>${i.n}</h2><p>毛糸${i.c}と、こうかんするめり？ のこりは${y-i.c}になるめり。</p><div class="row"><button data-x="">やめる</button><button class="go" data-x="buy">こうかんする</button></div>`,()=>{if(owned(i)||yarnNow()<i.c)return;S.own[i.id]=1;if(wr||at&&!slotOf(...at))put1();else save();shopPage();A.querySelectorAll('.chara').forEach(hop);checkBadges()});
+  else{put1();checkBadges()}shopPage();if(z==='on')hop(q('.st-w .chara'))})}
+const id2=i=>art(i.id);

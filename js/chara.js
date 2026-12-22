@@ -13,8 +13,8 @@ for(const w in RIG)PIC[w]=['','_happy'].map(s=>{const i=new Image();i.src=`img/$
 const SPOT={pocha:{H:[.5,.13,1],N:[.4935,.70,1],G:[[.307,.713],[.673,.715]],Gs:1,B:[.415,.845,1]}};
 const PLACE={'rib-red':[.17,.055,.27,.32],'rib-sky':[.17,.055,.27,.32],star:[.19,.09,.17,.25],beret:[.06,.012,.40,.14],cap:[0,.045,.31,0],crownf:[0,.055,.60,0],pins:[.17,.05,.22,0],grad:[0,.015,.40,-.06],king:[0,.012,.28,0],santa:[.02,.04,.33,.05],
  tie:[0,.055,.19,0],bell:[0,.055,.34,0],'muff-red':[0,.115,.36,0],'muff-rib':[0,.115,.36,0],'muff-rope':[0,.115,.36,0],lace:[0,.05,.35,0],wrist:[0,0,.10,0],'mitt-red':[0,0,.105,0],'mitt-sky':[0,0,.105,0],'b-heart':[0,0,.105,-.12],'b-flower':[0,0,.12,0],'b-meri':[0,0,.13,0],'b-yarn':[0,0,.13,0],'b-key':[0,0,.13,0]};
-const WI={},DR={};let tryOn=null;                    // tryOn=お店でためしに着ている小物
-const worn=(w,k)=>{if(tryOn&&ITEM[tryOn].k===k)return tryOn;const v=S.wear&&S.wear[w+'.'+k];return v&&ITEM[v]&&owned(ITEM[v])?v:''};
+const WI={},DR={};let tryOn=null;                    // tryOn=お店でためしに着ている小物 {who, 種類:小物のID（''は、はずした所）}
+const worn=(w,k)=>{if(tryOn&&tryOn.who===w&&k in tryOn)return tryOn[k];const v=S.wear&&S.wear[w+'.'+k];return v&&ITEM[v]&&owned(ITEM[v])?v:''};
 function dress(w){if(!SPOT[w])return'';const ids=['N','G','B','H'].map(k=>worn(w,k)),key=ids.join();if((DR[w]?DR[w].key:',,,')===key)return key;
  const L=ids.filter(Boolean).map(id=>WI[id]||(WI[id]=Object.assign(new Image(),{src:`img/wear/${id}.webp?v=1`})));if(L.some(i=>!i.complete))return DR[w]?DR[w].key:',,,';      // 絵がとどくまで、前の姿のまま
  const P=SPOT[w];const hd=ids[3]&&WI[ids[3]],hp=hd&&PLACE[ids[3]];     // ぼうしの上が切れないように、ジャンプの高さをおさえる
