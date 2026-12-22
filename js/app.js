@@ -67,7 +67,7 @@ function lesson(){const L=LESSONS[cur.l],N=L.pages.length;
  if(P.one){const w=putFabric($('#f'),P.rows||rep(4,()=>P.one.repeat(4)));if(P.at)glow(w,P.rows,...P.at)}
  if(P.flip){const show=()=>{const w=putFabric($('#f'),P.rows||MIX,st.back);$('#t').innerHTML=P.ft?P.ft[st.back?1:0]:st.back?'裏がわ：<b>左</b>の3列が、ぽこぽこの裏目に見える。':'表がわ：<b>右</b>の3列が、Vの形の表目に見える。';w.classList.add('turn')};show();on('#fl',()=>{st.back=!st.back;st.ok=true;$('#next').disabled=false;show()})}
  on('#st',()=>{st.i++;draw()});
- on('#wk',b=>{b.disabled=true;V.querySelectorAll('.ch td').forEach(x=>x.className='');let k=0;const me=cur.st;const go=()=>{if(!cur||cur.st!==me)return;
+ on('#wk',b=>{b.disabled=true;V.querySelectorAll('.ch td').forEach(x=>x.className='');let k=0;const me=cur.st;const go=()=>{if(!cur||cur.st!==me||!$('#wt'))return;
    if(k>=20){$('#wt').textContent='ゴール！ 下から上へ、ジグザグに進んだね。';b.disabled=false;b.textContent='もう一回歩く';V.querySelectorAll('.chara').forEach(hop);return}
    const row=Math.floor(k/5),ws=row%2===1,c=ws?4-k%5:k%5;V.querySelectorAll('td.cur').forEach(x=>x.className='ok');cellAt(row,c).className='cur';
    $('#wt').textContent=(k%5===0&&k?'くるっと返して、':'')+`${row+1}だんめは${ws?'左から右へ':'右から左へ'}`;const turn=k%5===4;k++;setTimeout(go,turn?900:380)};go()})}
@@ -113,4 +113,6 @@ function draw(top){const p=page(),B=document.body;if(p!=='room')pv=null;B.datase
 document.querySelector('.motes').innerHTML=rep(14,i=>`<i style="left:${(i*37+9)%100}%;top:${20+i*23%62}%;--d:${7+i%5*1.7}s;--w:${-i*1.3}s;--s:${3+i%4*1.5}px"></i>`).join('');
 document.getElementById('duo').innerHTML=chara('meri')+chara('pocha')+chara('budou');
 document.querySelector('#stall .who').innerHTML=chara('meri');
+// レッスンの途中で、下の「レッスン」をおすと地図へ（読んだページは S.at に残っている）
+document.querySelector('#menu a[href="#lesson"]').addEventListener('click',()=>{if(page()==='lesson'&&cur){cur=null;draw(true)}});
 addEventListener('hashchange',()=>{edit=edit&&page()==='room';draw(true)});quilt();draw();cloudStart();bonus();

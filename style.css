@@ -95,7 +95,7 @@ table.ch{border-collapse:collapse;margin:8px auto;table-layout:fixed;width:min(1
 .quilt canvas,.quilt span{display:block;width:100%;aspect-ratio:1;border-radius:8px;object-fit:cover;margin-bottom:6px;filter:drop-shadow(0 5px 5px #0c221988)}.quilt span{border:2px dashed #dff0d0aa;background:#e9f5d82e}
 /* 画面のえらび方。body の data-p は room lesson knit log shop badge */
 :root{--menu:calc(78px + env(safe-area-inset-bottom))}
-body{padding-bottom:var(--menu)}body.in-les{padding-bottom:0}.in-les #menu{display:none}
+body{padding-bottom:var(--menu)}html{scroll-padding-bottom:calc(var(--menu) + 12px)}
 header,#signs,.quilt,#stall,#room{display:none}[data-p=lesson] header,[data-p=knit] header,[data-p=log] header,[data-p=badge] header,[data-p=memo] header,[data-p=works] header,[data-p=lesson] .quilt,[data-p=knit] .quilt,[data-p=shop] #stall,[data-p=room] #room{display:block}[data-p=lesson] #signs,[data-p=knit] #signs{display:flex}
 [data-p=room] main{display:none}body[data-p=room]{overflow:hidden}
 :is([data-p=log],[data-p=badge],[data-p=memo],[data-p=works]) header{height:clamp(178px,26vw,260px)}:is([data-p=log],[data-p=badge],[data-p=memo],[data-p=works]) h1{display:none}:is([data-p=log],[data-p=badge],[data-p=memo],[data-p=works]) main{padding-top:0}:is([data-p=log],[data-p=badge],[data-p=memo],[data-p=works]) #duo{bottom:16px}
