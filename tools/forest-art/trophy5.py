@@ -21,8 +21,9 @@ def hattree():
     for s, z in ((-1, 1.0), (1, 1.2)): tube([(0, .1, z - .3), (s * .5, .05, z - .15), (s * .74, 0, z + .12)], .065, w)
     hat((-.74, 0, 1.18), .4, '#e58f94', '#fff1da'); hat((.74, 0, 1.38), .4, '#8fb573', '#fff1da', '#eec05c'); hat((0, .05, 1.95), .46, '#86aed6', '#fff1da'); yarnball((.5, -.55, .46), .2, '#eec05c', tail=False)
 Q = {'ch5': (cloudkid, 2.6, 2.7), 'p-cap': (hattree, 2.7, 2.9)}
-if __name__ == '__main__':
-    src = os.environ.get('ART_OUT', '/tmp/forest-out'); k = float(os.environ.get('ART_SCALE', '1')); out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../img/room')
+def main(me):
+    src = os.environ.get('ART_OUT', '/tmp/forest-out'); k = float(os.environ.get('ART_SCALE', '1')); out = os.path.join(os.path.dirname(os.path.abspath(me)), '../../img/room')
     for a in sys.argv[1:]:
         f, w, h = Q[a]; n = f'it-tp-{a}-1'; sprite(n, f, w, h, 100); i = Image.open(f'{src}/{n}.png').convert('RGBA'); i = i.crop(i.getchannel('A').point(lambda v: 255 * (v > 40)).getbbox()); s = [round(v / 100 / k, 2) for v in i.size]; q = min(1, 420 / max(i.size))
         i.resize((round(i.width * q), round(i.height * q)), Image.LANCZOS).save(f'{out}/tp-{a}-1.webp', quality=84, method=6); print('SIZE', f'tp-{a}-1', s, flush=True)
+if __name__ == '__main__': main(__file__)
