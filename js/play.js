@@ -61,7 +61,8 @@ function say2(html,then){popQ.push([html,then]);nextPop()}
 function nextPop(){if(pop.open||!popQ.length||cloudDlg.open||$id('sheet').open)return;const[h,f]=popQ.shift();pop.firstElementChild.innerHTML=h;pop.showModal();pop.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{pop.close();if(b.dataset.x&&f)f(b.dataset.x)})}
 pop.addEventListener('close',()=>{const y=room.querySelector('#r-yarn b');if(y)y.textContent=yarnNow()});
 pop.addEventListener('close',()=>setTimeout(nextPop,120));cloudDlg.addEventListener('close',()=>setTimeout(nextPop,120));$id('sheet').addEventListener('close',()=>setTimeout(nextPop,120));
-const itemPic=i=>'WFT'.includes(i.k)?`<span class="sw-pic" style="background-image:url(${pic(i.id)})"></span>`:`<img loading="lazy" src="${pic(i.id)}" alt="">`;
+// 天井・かべ紙・ゆかの小さい見本は、t- の小さい絵を使う（full は大きく見せる時）
+const itemPic=(i,full)=>'WFT'.includes(i.k)?`<span class="sw-pic" style="background-image:url(${pic((full?'':'t-')+i.id)})"></span>`:`<img loading="lazy" src="${pic(i.id)}" alt="">`;
 
 // 実績。新しくとれた物を知らせる
 function checkBadges(){const st=stats();checkTrophy(st);const got=BADGES.filter(b=>!S.seen[b.id]&&st[b.k]>=b.g);if(!got.length)return;
@@ -287,5 +288,5 @@ function stage(st,y){const A=$id('stall'),q=s=>A.querySelector(s),i=ITEM[dSel],m
  const put1=()=>{if(wr){S.wear[dWho+'.'+i.k]=i.id;if(tryOn)delete tryOn[i.k];save()}else if(at)put(...at,i.id);else{S.deco[i.k]=i.id;save()}};
  A.querySelectorAll('[data-z]').forEach(e=>e.onclick=()=>{const z=e.dataset.z;
   if(z==='next')pv.n=(pv.n+1)%pv.list.length;else if(z==='off'){S.wear[dWho+'.'+i.k]='';if(tryOn)delete tryOn[i.k];dSel='';save()}
-  else if(z==='buy')return say2(`<div class="big-it">${itemPic(i)}</div><h2>${i.n}</h2><p>毛糸${i.c}と、こうかんするめり？ のこりは${y-i.c}になるめり。</p><div class="row"><button data-x="">やめる</button><button class="go" data-x="buy">こうかんする</button></div>`,()=>{if(owned(i)||yarnNow()<i.c)return;S.own[i.id]=1;if(wr||at&&!slotOf(...at))put1();else save();shopPage();A.querySelectorAll('.chara').forEach(hop);checkBadges()});
+  else if(z==='buy')return say2(`<div class="big-it">${itemPic(i,1)}</div><h2>${i.n}</h2><p>毛糸${i.c}と、こうかんするめり？ のこりは${y-i.c}になるめり。</p><div class="row"><button data-x="">やめる</button><button class="go" data-x="buy">こうかんする</button></div>`,()=>{if(owned(i)||yarnNow()<i.c)return;S.own[i.id]=1;if(wr||at&&!slotOf(...at))put1();else save();shopPage();A.querySelectorAll('.chara').forEach(hop);checkBadges()});
   else{put1();checkBadges()}shopPage();if(z==='on')hop(q('.st-w .chara'))})}
