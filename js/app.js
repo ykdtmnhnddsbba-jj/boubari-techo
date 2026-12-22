@@ -102,10 +102,10 @@ function knit(){if(!pats().some(([k])=>k===S.pat))S.pat='mery';const p=PAT[S.pat
  (end||n===1?'':[...new Set(p.rows[n-1])].filter(c=>HOW[c]).map(c=>`<details class="hw"><summary>${sym(c)}<span>${RB[c]}の編み方</span></summary><ol>${HOW[c].map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join(''))+
  `<div class="row"><button id="prev" ${n===1?'disabled':''}>1だん<wbr>もどる</button>${end?`<button class="go" id="fin">${S.done[S.pat]?'もう一度編む':'編めた！'}</button>`:`<button class="go" id="nx" style="flex:2">${n===1?'作り目ができた':'このだん、編めた'}</button>`}</div><div class="btns t2">${timeBtns('_k',ymd())}</div>`;bindTime(ymd());
  const go=v=>{S.row[S.pat]=v;hint=false;save();draw();document.querySelectorAll('header .chara').forEach(hop)};
- V.querySelectorAll('[data-p] i').forEach(e=>{const v=PAT[e.parentNode.dataset.p];e.append(fabric(v.rows,v.col))});
+ V.querySelectorAll('[data-p] i').forEach(e=>{const v=PAT[e.parentNode.dataset.p];e.append(thumb(v.rows,v.col))});
  on('[data-p]',b=>{S.pat=b.dataset.p;hint=false;save();draw()});on('#hint',()=>{hint=true;draw()});on('#prev',()=>{addRows('_k',-1);go(n-1)});on('#nx',()=>{addRows('_k',1);go(n+1);checkBadges()});
  on('#fin',()=>{if(S.done[S.pat])return go(1);S.done[S.pat]=true;save();quilt();go(n);checkBadges()})}
-function quilt(){document.getElementById('quilt').replaceChildren(...pats().map(([k,v])=>{const l=document.createElement('li');l.innerHTML='<b>'+wb(v.name)+'</b>';l.prepend(S.done[k]?fabric(v.rows,v.col):document.createElement('span'));return l}))}
+function quilt(){document.getElementById('quilt').replaceChildren(...pats().map(([k,v])=>{const l=document.createElement('li');l.innerHTML='<b>'+wb(v.name)+'</b>';l.prepend(S.done[k]?thumb(v.rows,v.col):document.createElement('span'));return l}))}
 const page=()=>{const h=location.hash.slice(1);return['lesson','knit','log','memo','works','shop','badge','hall'].includes(h)?h:'room'};
 function draw(top){RND=false;const p=page(),B=document.body;if(p!=='shop'){pv=tryOn=null;dSel='';document.querySelector('.st-r').innerHTML=''}B.dataset.p=p;B.classList.toggle('in-les',p==='lesson'&&!!cur);
  for(const a of document.querySelectorAll('nav a')){const t=a.hash.slice(1);(t===p||a.closest('#menu')&&(t==='lesson'&&p==='knit'||t==='log'&&['memo','works','badge'].includes(p)||t==='room'&&p==='hall'))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
@@ -118,4 +118,4 @@ document.getElementById('duo').innerHTML=chara('meri')+chara('pocha')+chara('bud
 document.querySelectorAll('#stall .who').forEach(e=>{e.innerHTML=chara('meri')});
 // レッスンの途中で、下の「レッスン」をおすと地図へ（読んだページは S.at に残っている）
 document.querySelector('#menu a[href="#lesson"]').addEventListener('click',()=>{if(page()==='lesson'&&cur){cur=null;draw(true)}});
-addEventListener('hashchange',()=>{if(sheet.open)sheet.close();edit=edit&&page()==='room';draw(true)});quilt();draw();cloudStart();bonus();
+addEventListener('hashchange',()=>{logD=ymd();calM=logD.slice(0,7);if(sheet.open)sheet.close();edit=edit&&page()==='room';draw(true)});quilt();draw();cloudStart();bonus();
