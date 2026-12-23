@@ -70,8 +70,8 @@ function nyRoom(){const n=nyNow(),q=room.querySelector('.rm');nyPh=nyKey(n);nyB.
   if(!q.querySelector('.po.meri')){q.querySelector('.rm-in').insertAdjacentHTML('beforeend',`<div class="po meri"><p hidden></p>${chara('meri')}</div>`);xmWalk(true);q.querySelector('.po.meri canvas').addEventListener('click',()=>talk('meri'))}}
  // 1日に1回だけ、自動で開く。ほかのお知らせ、ドライブの記録、クリスマスの窓が終わるのを待ってから
  if(nw&&nySeen!==nyPh){clearTimeout(nyT);const t0=Date.now(),go=()=>{if(page()!=='room'||edit)return;const x=xmNow();if(document.querySelector('dialog[open]')||popQ.length||document.hidden||x&&xmNew(x)&&xmSeen!==x.y+x.ph||conf().linked&&cState!=='ok'&&Date.now()-t0<9000){nyT=setTimeout(go,500);return}const m=nyNow();if(m&&nyNew(m)&&nySeen!==nyKey(m))nyOpen()};nyT=setTimeout(go,1900)}}
-// 開いたまま、17時や0時をまたいだ時。0時には、その日のログインボーナスも出す
-setInterval(()=>{if(document.hidden||page()!=='room'||edit||nyKey(nyNow())===nyPh)return;if(nyD.open)return nyBusy?0:nyD.close();if(document.querySelector('dialog[open]'))return;roomPage();if(!S.vis[ymd()]){logD=ymd();calM=logD.slice(0,7);bonus();roomPage()}},10000);
+// 開いたまま、17時や0時をまたいだ時。0時には、その日のログインボーナスも出す。4日からあと（late）は、ぜんぶ受け取るとイベントが終わるので、窓は自分でとじるまで、そのまま
+setInterval(()=>{if(document.hidden||page()!=='room'||edit||nyKey(nyNow())===nyPh)return;if(nyD.open)return nyBusy||/late$/.test(nySeen)?0:nyD.close();if(document.querySelector('dialog[open]'))return;roomPage();if(!S.vis[ymd()]){logD=ymd();calM=logD.slice(0,7);bonus();roomPage()}},10000);
 
 /* ---- お正月の部屋（大きな窓） ---- */
 let nyBusy=false;
