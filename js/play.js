@@ -42,7 +42,7 @@ function addRows(p,n,d=ymd()){const k=d+'|'+p+'|'+DEV,v=Math.max(0,(S.log[k]||0)
 const hm=m=>(m>=60?Math.floor(m/60)+'時間':'')+(m%60||m<60?m%60+'分':'');
 
 // ---- 編んだ時間。はかっている途中の物は、この端末だけに置く（画面をとじても続く） ----
-const TK='amizu.timer';let tm=null;try{tm=JSON.parse(localStorage.getItem(TK))}catch(e){}if(!tm||!tm.p||!(tm.t>0))tm=null;
+const TK='amizu.timer';let tm=null;const tmRead=()=>{try{tm=JSON.parse(localStorage.getItem(TK))}catch(e){}if(!tm||!tm.p||!(tm.t>0))tm=null};tmRead();
 const setTm=v=>{tm=v;try{v?localStorage.setItem(TK,JSON.stringify(v)):localStorage.removeItem(TK)}catch(e){}tick()};
 function tick(){document.body.classList.toggle('timing',!!tm);const e=$id('tm-n');if(e&&tm){const s=Math.max(0,Math.floor((Date.now()-tm.t)/1000)),p=n=>String(n).padStart(2,'0');e.textContent=(s>=3600?Math.floor(s/3600)+':':'')+p(Math.floor(s/60)%60)+':'+p(s%60)}}
 setInterval(tick,1000);

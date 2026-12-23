@@ -24,7 +24,7 @@ const newQuiz=(a,b)=>{const o={};for(const[d,v]of[...okQuiz(a),...okQuiz(b)].sor
 const okPlay=p=>p&&typeof p==='object'&&!Array.isArray(p)?Object.entries(p).filter(([k,v])=>/^\d{4}-\d\d-\d\d\|\w{1,12}$/.test(k)&&Array.isArray(v)&&v.length&&v.length<20&&v.every(n=>Number.isSafeInteger(n)&&n>=0)):[];
 const newPlay=(a,b)=>{const o={};for(const[k,v]of[...okPlay(a),...okPlay(b)].sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0)){const w=o[k]||[];o[k]=Array.from({length:Math.max(v.length,w.length)},(_,i)=>Math.max(v[i]||0,w[i]||0))}return Object.keys(o).length?o:null};
 // 変わった所に、変えた時刻をつける（どちらの端末が新しいかを、場所ごとにくらべるため）
-function stamp(s,old,now=Date.now()){const a=flat(s),b=flat(old);for(const k in a)if(JSON.stringify(a[k])!==JSON.stringify(b[k]))s.u[k]=now}
+function stamp(s,old,now=Date.now()){const a=flat(s),b=flat(old);for(const k in a)if(JSON.stringify(a[k])!==JSON.stringify(b[k]))s.u[k]=Math.max(now,(s.u[k]||0)+1)}      // 時計がずれていても、いま直した方が新しくなるように
 function mergeS(L,R){
  const out=blank(),lu=L.u||{},ru=R.u||{},a=flat({...blank(),...L}),b=flat({...blank(),...R});
  for(const s of[R,L])for(const k in s)if(!(k in out))out[k]=s[k];          // 知らない項目（新しい版のもの）は、消さずに残す

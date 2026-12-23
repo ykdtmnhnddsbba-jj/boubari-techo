@@ -1,8 +1,15 @@
 const KEY='amizu.v1';let S=blank();
-try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'),{v:2})}catch(e){}
+let disk=null;                                 // この画面がさいごに見た、端末の記録（文字のまま）。ちがっていたら、ほかのタブかアプリが保存した
+try{disk=localStorage.getItem(KEY);S=Object.assign(S,JSON.parse(disk||'{}'),{v:2})}catch(e){}
 stayIn();let last=JSON.stringify(S);
-const keep=s=>{S=s;last=JSON.stringify(S);try{localStorage.setItem(KEY,last)}catch(e){}osasoiSaved()};
+// ほかのタブが保存した記録。なければ null
+const others=()=>{try{const t=localStorage.getItem(KEY);if(!t||t===disk)return null;const R=JSON.parse(t);disk=t;return R&&typeof R==='object'&&!Array.isArray(R)?R:null}catch(e){return null}};
+// 書く前に、ほかのタブの分と合わせる（上書きして消さないように。合わせ方は、ドライブの時と同じ mergeS）
+const keep=s=>{const R=others();S=R?mergeS(s,R):s;last=JSON.stringify(S);try{localStorage.setItem(KEY,last);disk=last}catch(e){}osasoiSaved()};
 const save=()=>{if(JSON.stringify(S)===last)return;stamp(S,JSON.parse(last));stayIn();keep(S);cloudSaved()};
+// ほかのタブが保存したら、この画面にも取りこむ（読むだけで、書かない）。見えていない時は、つぎに見えた時に
+function absorb(){if(document.hidden)return;const was=last,run=JSON.stringify(tm);tmRead();save();const R=others();if(R){S=mergeS(S,R);last=JSON.stringify(S)}if(last!==was||JSON.stringify(tm)!==run)refresh()}
+addEventListener('storage',e=>{if(e.key===KEY||e.key===TK)absorb()});document.addEventListener('visibilitychange',absorb);addEventListener('pageshow',e=>{if(e.persisted)absorb()});
 // ドライブの記録と合わせたあとの描き直し。レッスンの途中では、画面を動かさない
 const refresh=()=>{quilt();if(!(cur&&page()==='lesson'))draw();checkBadges()};
 const V=document.getElementById('view'),$=s=>V.querySelector(s),on=(s,f)=>V.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
