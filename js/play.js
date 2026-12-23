@@ -31,7 +31,7 @@ function stats(){const day={},pj={},tool={},min={},pmin={},all={};let rows=0,min
  st.fit=Math.max(0,...WHO_WEAR.map(w=>WSLOT.filter(([k])=>worn(w,k)).length));st.deco=ITEMS.filter(i=>'rWF'.includes(i.k)&&owned(i)).length;st.x_val=vis('-02-14');st.x_hina=vis('-03-03');st.x_kodo=vis('-05-05');st.x_ten=Object.values(day).includes(10)?1:0;st.x_hr=Object.values(min).includes(60)?1:0;st.x_we=D.some((d,i)=>i&&gap(i)===1&&unymd(d).getDay()===0)?1:0;st.x_tri=['meri','pocha','budou'].every(c=>TROPHY.some(t=>t.sr===c&&tier(t.id)))?1:0;
 st.hall=hallCount(st);st.hot=Object.keys(S.flag).filter(k=>k.startsWith('h.')).length;
  for(const f of['hop','early','snow','rainbow'])st['x_'+f]=S.flag[f]?1:0;return st}
-const owned=i=>i.c===0||(i.c==='tp'?tier(i.id)>0:(typeof i.c==='number'||i.c==='gift'?!!S.own[i.id]:!!S.seen[i.c]));
+const owned=i=>i.c===0||(i.c==='tp'?tier(i.id)>0:(typeof i.c==='number'||i.c==='gift'||i.c==='xmas'?!!S.own[i.id]:!!S.seen[i.c]));
 function yarnNow(st=stats()){const P=PAY;let y=P.start+st.vis*P.visit+Math.floor(st.vis/7)*P.week+(st.les*P.les)+st.pat*P.pat+st.fin*P.fin+BADGES.filter(b=>S.seen[b.id]).length*P.badge+Object.keys(S.find).length*P.find+okQuiz(S.quiz).length*P.quiz;
  for(const t of TROPHY)for(let r=1;r<4;r++)if(S.seen[t.id+'.'+r])y+=P.tp[r];
  for(const d in st.day)y+=Math.min(P.rowMax,st.day[d]*P.row);
@@ -132,7 +132,7 @@ function roomPage(){const st=stats(),keepX=room.querySelector('.rm')?.scrollLeft
  c('#r-undo',()=>{const u=roomU;if(!Object.keys(u).some(q=>{const i=q.indexOf('.');return S[q.slice(0,i)][q.slice(i+1)]!==u[q]}))return end();say2('<h2>もようがえの前に、もどす？</h2><p>いま、かえた所が、ぜんぶ前の部屋にもどるよ。</p><div class="row"><button data-x="">やめる</button><button class="go" data-x="u">もどす</button></div>',()=>{undoU(u);end()})});c('#r-badge',()=>location.hash='badge');c('#r-wear',()=>wearSheet());c('#r-hall',()=>location.hash='hall');
  c('[data-s]',b=>pickItem(...b.dataset.s.split('.').map(Number)));c('[data-d]',b=>pickDeco(b.dataset.d));
  c('.drop',()=>pickUp(drop.id));c('.bang',skit);
- if(!edit){walk(true);for(const w in PO)room.querySelector('.po.'+w+' canvas').addEventListener('click',()=>{if(++hops===10){flag('hop');checkBadges()}clearTimeout(hopT);hopT=setTimeout(()=>{hops=0},1500);w==='pocha'&&room.querySelector('.bang')?skit():talk(w)})}}
+ if(!edit){walk(true);for(const w in PO)room.querySelector('.po.'+w+' canvas').addEventListener('click',()=>{if(++hops===10){flag('hop');checkBadges()}clearTimeout(hopT);hopT=setTimeout(()=>{hops=0},1500);w==='pocha'&&room.querySelector('.bang')?skit():talk(w)})}xmRoom()}
 // 窓の外：時間で空、月で木、日にちで天気がかわる（ほんとうの天気ではない）
 const dayNo=(d,q)=>[...d+q].reduce((a,c)=>(a*33+c.charCodeAt(0))%99991,7);
 function skyNow(){const n=new Date(),h=n.getHours(),m=n.getMonth()+1,k=dayNo(ymd(n),'w')%10,cold=m===12||m<3;return{t:h<5||h>=18?'night':h<8?'morning':h<16?'day':'evening',v:cold?'snow':m<5?'spring':m<10?'green':'autumn',w:cold?k<4?'snow':'':k<2?'rain':k===2&&h>=8&&h<16?'rainbow':''}}
@@ -156,7 +156,7 @@ const TALK=()=>{const st=stats(),t=st.day[ymd()]||0,mi=st.min[ymd()]||0,n=ROOMS[
  if(n)L.push(`あと${n.at-st.rows}だんで、「${n.n}」がひらくぽちゃ！`);const d=new Date();if(inSeason('xmas',d))L.push('もうすぐクリスマスぽちゃ！ ツリーをかざりたいぽちゃ'.replace('もうすぐ',d.getDate()>=25?'たのしい':'もうすぐ'));if(inSeason('newyear',d))L.push('お正月は、おもちを食べるぽちゃ');else if(inSeason('winter',d))L.push('さむい日は、編み物がはかどるぽちゃ');for(const[k,t]of[['setsubun','鬼は外、福は内ぽちゃ！'],['valentine','チョコの色の毛糸も、おいしそうぽちゃ'],['hina','ひなかざり、きれいぽちゃ〜'],['spring','お花見しながら編みたいぽちゃ'],['kodomo','こいのぼり、空を泳いでるみたいぽちゃ'],['tsuyu','雨の音を聞きながら編むのも、いいぽちゃ'],['tanabata','たんざくに、「編み図が読めますように」って書いたぽちゃ'],['summer','あつい日は、水をのんでから編むぽちゃ'],['autumn','お月見だんご、まんまるぽちゃ'],['halloween','おかしをくれなきゃ、毛糸をころがすぽちゃ！']])if(inSeason(k,d))L.push(t);return L};
 const TALK_B=()=>{const st=stats(),t=st.day[ymd()]||0,L=['ぽちゃまるの部屋、だいすきぶど！','ぼくも、マフラーを編めるようになりたいぶど','表目と裏目、たまにまちがえるぶど。でも、やりなおせばいいぶど','メリは、やさしい先生ぶど','ふわふわの毛糸、さわってもいいぶど？','編み図の1だんめは、下からぶど。もうおぼえたぶど！'];
  if(t)L.push(`きょうは${t}だんも編んだぶど？ すごいぶど！`,'編んでいる音って、おちつくぶど〜');if(TROPHY.some(t=>tier(t.id)))L.push('トロフィー、ぴかぴかぶど！ 部屋にかざってほしいぶど');if(inSeason('winter',new Date()))L.push('ぼく、ふわふわだから、さむくないぶど');if(S.deco.T&&deco('T'))L.push(`「${ITEM[deco('T')].n}」、ずっと見上げていたいぶど`);if(S.deco.M&&deco('M'))L.push('まどの外、きょうはどんなけしきぶど？');return L};
-let said='';function talk(w='pocha'){const p=room.querySelector('.po.'+w+' p');if(!p)return;room.querySelectorAll('.po p').forEach(x=>x.hidden=true);const L=(w==='budou'?TALK_B:TALK)().filter(x=>x!==said);said=L[Math.floor(Math.random()*L.length)];p.textContent=said;const rm=room.querySelector('.rm'),x=p.parentNode.offsetLeft-rm.scrollLeft+p.parentNode.offsetWidth/2,q=118;p.style.setProperty('--dx',(x<q?q-x:x>rm.clientWidth-q?rm.clientWidth-q-x:0)+'px');p.hidden=false;clearTimeout(poT);poT=setTimeout(()=>{p.hidden=true},5000)}
+let said='';function talk(w='pocha'){const p=room.querySelector('.po.'+w+' p');if(!p)return;room.querySelectorAll('.po p').forEach(x=>x.hidden=true);const L=(w==='budou'?TALK_B:w==='meri'?TALK_M:TALK)().filter(x=>x!==said);said=L[Math.floor(Math.random()*L.length)];p.textContent=said;const rm=room.querySelector('.rm'),x=p.parentNode.offsetLeft-rm.scrollLeft+p.parentNode.offsetWidth/2,q=118;p.style.setProperty('--dx',(x<q?q-x:x>rm.clientWidth-q?rm.clientWidth-q-x:0)+'px');p.hidden=false;clearTimeout(poT);poT=setTimeout(()=>{p.hidden=true},5000)}
 // 小物をえらぶ
 const sheet=$id('sheet');sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
 // もう一度おすと外せることの、ひとこと
@@ -282,7 +282,7 @@ const HELLO=['いらっしゃいめり！ ゆっくり見ていってめり。',
 let dWho='pocha',dSlot='H',dSel='';
 const bdOf=i=>typeof i.c==='string'&&i.c!=='gift'&&BADGES.find(x=>x.id===i.c);
 function shopPage(){const st=stats(),y=yarnNow(st),now=new Date(),dr=cat===1;
- const L=ITEMS.filter(i=>i.c!==0&&(dr?i.k===dSlot:CAT[cat][1](i))&&(!SUB[cat]||!subK||i.k===subK)&&(!i.sea||inSeason(i.sea,now)||owned(i))),on1=dr?worn(dWho,dSlot):dSel;
+ const L=ITEMS.filter(i=>i.c!==0&&(i.c!=='xmas'||owned(i))&&(dr?i.k===dSlot:CAT[cat][1](i))&&(!SUB[cat]||!subK||i.k===subK)&&(!i.sea||inSeason(i.sea,now)||owned(i))),on1=dr?worn(dWho,dSlot):dSel;
  $id('st-c').innerHTML=CAT.map(([n],k)=>`<button data-c="${k}" aria-pressed="${k===cat}">${n}</button>`).join('');
  V.innerHTML=`${SUB[cat]?`<div class="subs">${SUB[cat].map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===subK}">${n}</button>`).join('')}</div>`:''}<div class="grid shop">${L.map(i=>{const o=owned(i);return`<button data-b="${i.id}" class="${o?'own':bdOf(i)?'lk':''}" aria-pressed="${i.id===on1}">${itemPic(i)}<span>${i.n}</span><em>${o?'もっているよ':bdOf(i)?'実績でもらえる':i.c==='gift'?'プレゼント':YARN+i.c}</em></button>`}).join('')}</div>${cat?'':'<p class="note">季節の小物は、次の年も、また同じ季節にならぶよ。</p>'}`;
  $id('st-c').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=+b.dataset.c;subK='';if(cat===1||dSel&&isWear(ITEM[dSel]))dSel='';if(!dSel)pv=null;shopPage();const t=$id('stall').offsetTop;if(scrollY>t)scrollTo(0,t)});

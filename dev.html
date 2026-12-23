@@ -67,6 +67,8 @@ const DM=(()=>{
    award(D[N-1])}
   // あみ図の森にいた時間。ほかの見本が変わらないように、rnd() は使わない
   s.play={};D.forEach((d,i)=>{if(V[i])s.play[d+'|mihon']=[[17,900],[29,K[i]?1500:0],[41,700],[53,400],[67,300]].map(([p,n])=>Math.round(n*((i*p+p)%23)/15))});
+  // クリスマスのイベント。25日は、前の夜に灯りをつけてあることにする。日づけをえらばずに、26日からあとに開いた時は、もう受け取ったことにする
+  {const y=now.getFullYear(),q=(now.getMonth()+1)*100+now.getDate();if(q===1225)s.flag['xm.eve.'+y]=y+'-12-24';if(!day&&(q>1225||q<1224))for(const g of XG)s.own[g.id]=1}
   localStorage.setItem('amizu.v1',JSON.stringify(s));delete window.S}
 
  /* ---- 目じるしと、切りかえの窓。サイトの見た目とまざらないように、shadow DOM に置く ---- */
@@ -83,12 +85,13 @@ button,a,input{min-height:42px;padding:6px 12px;border:1.5px solid #b9a9d3;borde
 <h3>どのくらい続けた状態？</h3><div>${Object.entries(STAGE).map(([k,[n]])=>b('s',k,n,k===stage)).join('')}</div>
 <h3>画面を見る</h3><div>${PG.map(([k,n])=>b('p',k,n)).join('')}${b('x','wear','きせかえ')}${b('x','bonus','ログインボーナス')}${b('x','mail','手紙ばこ')}${b('x','stay','森にいた時間')}</div>
 <h3>日づけ（いま ${now.getMonth()+1}月${now.getDate()}日）</h3><div>${SE.map(([d,n])=>b('d',d,n,d===day)).join('')}<input type="date" aria-label="日づけをえらぶ" value="${ymd()}"></div>
+<h3>クリスマスの2日間</h3><div>${[['1224',12,'24日の昼'],['1224',19,'24日の夜'],['1225',7,'25日の朝'],['1226',12,'26日にはじめて開いた時']].map(([d,h1,n])=>`<button data-xm="${on(+d)},${h1}" aria-pressed="${day===on(+d)&&hour===h1}">${n}</button>`).join('')}</div>
 <h3>時間（空の色がかわる）</h3><div>${[['','いま'],[6,'朝'],[12,'昼'],[17,'夕方'],[21,'夜']].map(([v,n])=>b('h',v,n,v===''?hour<0:v===hour)).join('')}</div>
 <h3>毛糸をふやす</h3><div>${b('y',100,'+100')}${b('y',1000,'+1000')}</div>
 <p>レッスンは、問題に答えなくても「つぎへ」で進めます。</p><div class="end"><a href="./">見本をやめる</a><button data-x="close">とじる</button></div></dialog>`;
   const d=R.querySelector('dialog'),c=(s,f)=>R.querySelectorAll(s).forEach(e=>e.onclick=()=>f(e.dataset));
   R.querySelector('.tag').onclick=()=>d.showModal();d.onclick=e=>{if(e.target===d)d.close()};
-  c('[data-s]',o=>go({s:o.s}));c('[data-d]',o=>go({d:o.d}));c('[data-h]',o=>go({h:o.h}));R.querySelector('input').onchange=e=>e.target.value&&go({d:e.target.value});
+  c('[data-s]',o=>go({s:o.s}));c('[data-d]',o=>go({d:o.d}));c('[data-h]',o=>go({h:o.h}));c('[data-xm]',o=>{const[d,h]=o.xm.split(',');go({d,h})});R.querySelector('input').onchange=e=>e.target.value&&go({d:e.target.value});
   c('[data-p]',o=>{d.close();cur=null;location.hash===`#${o.p}`?draw(true):location.hash=o.p});
   c('[data-y]',o=>{yarn+=+o.y;const n=new URLSearchParams(location.search);n.set('y',yarn);history.replaceState(null,'','?'+n+location.hash);d.close();draw()});
   c('[data-x]',({x})=>{d.close();if(x==='wear'){location.hash='room';wearSheet()}if(x==='mail'){mailList();mailD.showModal()}if(x==='stay'){cur=null;location.hash='log';setTimeout(()=>$id('stay').scrollIntoView(),200)}if(x==='bonus'){delete S.vis[ymd()];bonus();draw()}});
