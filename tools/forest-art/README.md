@@ -21,6 +21,7 @@
 | `icon.py` | ホーム画面のアイコン（3人ならび）。人物の絵を変えたら作り直して、`index.html` と `manifest.webmanifest` の `?v=` を上げる |
 | `cut-budou.py` | ぶどうくんの絵の切り抜きと、ほっぺの赤み取り。緑の地の元絵はリポジトリに入れていない |
 | `stamp.py` | カレンダーのスタンプ `img/stamp/`。人物の絵を切りとって作る（Blender は使わない）。作り直したら `js/play.js` の `STAMP_V` を上げる |
+| `reply.py` | 手紙のお返事の「気持ちスタンプ」12種類 `img/mail/re-*`（`mail.py` の道具を使う）。`ART_S=24 python3 reply.py all` → `python3 reply.py post!` |
 | `post.py` | 筆あと・光の帯をつけて、軽い WebP を `img/ui/` に書き出す |
 
 ```

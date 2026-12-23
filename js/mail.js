@@ -2,6 +2,7 @@
    ・S.mail  … 'd日にち'（毎日の手紙）か 'w日にち'（週の手紙） → '書いた時刻|{中身}'。とどいたときに文を決めて、あとで記録を直しても変えない
    ・S.mopen … 手紙 → はじめて開けた日
    どちらも、どちらかの端末にあれば残す（cloud.js の ANY）。2台で同じ日の手紙ができたら、早く書かれた方が残るので、ふえない
+   ・お返事は、同じ S.mail の 'r…'（mail-re.js）。手紙の数や一らんには入らない（mRead が null にする）
    ・何日も来なかったときは、ためずに1通にまとめる。まえの手紙からあとの記録も、その1通に入る */
 const MW={p:'pocha',b:'budou'},mAdd=(d,n)=>{const q=unymd(d);q.setDate(q.getDate()+n);return ymd(q)},mGap=(a,b)=>Math.round((unymd(b)-unymd(a))/864e5),mHash=t=>[...t].reduce((a,c)=>(a*33+c.charCodeAt(0))%99991,7),mDay=d=>'日月火水木金土'[unymd(d).getDay()]+'曜日';
 const mRead=id=>{const v=S.mail[id];try{const m=JSON.parse(v.slice(v.indexOf('|')+1));if(!MW[m.w]||!Array.isArray(m.p))return null;return{id,d:id.slice(1),...m,...mShow(m,id)}}catch(e){return null}};
@@ -79,9 +80,10 @@ function mDaily(T,old,st,start){const Y=mAdd(T,-1),daily=old.filter(m=>m.id[0]==
  const hit=act.find(x=>x[0]===Y),lastAct=act.filter(x=>x[0]!==Y).pop(),g=mGap(vis,T)-1,also=lastAct?[s('also.'+w,{d:mGap(lastAct[0],T)>6?unymd(lastAct[0]).getMonth()+1+'月'+unymd(lastAct[0]).getDate()+'日':mDay(lastAct[0]),x:mWhat(lastAct[1])})]:[];
  const q=hit?'done':g<1?'came':g<2?'one':g<14?'away':'long',late=prev&&prev.d===Y&&['came','one','away','long'].includes(prev.q)&&(f=>f.r||f.m)(mFacts(mAdd(Y,-1),st));
  const P=[W.first?s('first.'+w):s('hi.'+w),[...(hit?mTell(W,w,hit[1],st,Y):[s(q+'.'+w,{g})]),...also,...(late?[s('late.'+w)]:[])].filter(Boolean).join('\n')];
+ const re=mReTell(W,w,old);if(re)P.splice(1,0,re.t);
  P.push(n%3===2&&mTopic(W,w,T)||s('news.'+w));const sp=MAIL.day[T.slice(5)];
  P.push((sp&&sp[w]?mEnd(sp[w],w):n%2?s('care.'+w):s(`sea.${mSea(T)}.${w}`))+'\n'+(hit?s('bye.'+w):s('glad.'+w)));
- const o={w,k:'d',q,n,t:s('to.'+w)||'きみへ',p:P.map(t=>t.trim()).filter(Boolean),c:mSea(T),u:W.u};if(n%2===(w==='p'?1:0))o.s=s('ps.'+w);if(sp)o.x=1;return o}
+ const o={w,k:'d',q,n,t:s('to.'+w)||'きみへ',p:P.map(t=>t.trim()).filter(Boolean),c:mSea(T),u:W.u};if(n%2===(w==='p'?1:0))o.s=s('ps.'+w);if(sp)o.x=1;if(re){if(re.re)o.re=re.re;if(re.ro)o.ro=re.ro}return o}
 // 先週（月〜日）のまとめ。書くのは、その日の手紙と、ちがう方
 // 思わぬことで手紙が書けなかった日の、短い手紙。記録のことは書かない
 function mPlain(T,old){const l=old.filter(m=>m.id[0]==='d').pop(),w=l&&l.w==='p'?'b':'p';return{w,k:'d',q:'plain',n:0,t:'きみへ',p:(w==='p'?['元気@？ きょうは、短いお手紙@！','いつも森に来てくれて、ありがとう@。きみのことを、ずっとおうえんしている@！']:['こんにちは。きょうは、短いお手紙@。','いつも、ありがとう@。きみのペースで、ゆっくりで、だいじょうぶ@。']).map(t=>mEnd(t,w)),c:mSea(T),u:{}}}
@@ -112,8 +114,8 @@ postB.onclick=()=>{const L=mailNew();L.length===1?mailEnv(L[0]):mailList();if(!m
 mailD.addEventListener('close',()=>{mBox.innerHTML='';mailMark();checkBadges();setTimeout(nextPop,120)});
 const mDate=(d,y)=>{const q=unymd(d);return(y?q.getFullYear()+'年':'')+(q.getMonth()+1)+'月'+q.getDate()+'日'},mImg=(n,c='')=>`<img class="${c}" src="img/mail/${n}.webp?v=1" alt="">`,mSeal=m=>'seal-'+m.w+(m.k==='w'?'g':''),mStamp=m=>`stamp-${m.w}${m.k==='w'||m.k==='h'||m.x?1:0}`;
 const mView=(c,h)=>{mBox.className=c;mBox.innerHTML=h;mailD.scrollTop=0;mBox.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m;if(k==='x')mailD.close();else if(k==='list')mailList();else{const m=mRead(k);if(m)S.mopen[k]?mailPaper(m):mailEnv(m)}})};
-function mailList(){const L=mAll().reverse(),N=L.filter(m=>!S.mopen[m.id]).length;let mo='';
- mView('m-list',`<h2>手紙ばこ</h2><p class="m-lead">${N?`あたらしい手紙が${N}通とどいているよ`:L.length?'とどいた手紙は、いつでも読みかえせるよ':'まだ、手紙はないよ'}</p><ul>${L.map(m=>{const t=m.d.slice(0,7),h=t!==mo?`<li class="mo">${+t.slice(0,4)}年${+t.slice(5)}月</li>`:'';mo=t;const nw=!S.mopen[m.id];return h+`<li><button class="${m.w}${nw?' new':''}" data-m="${m.id}">${mImg(mStamp(m),'st')}<span><small>${mDate(m.d)}（${mDay(m.d)[0]}）</small><b>${NAME[MW[m.w]]}より</b><em>${m.k==='w'?'1週間のお手紙':m.k==='h'?'ようこそのお手紙':nw?'まだ、あけていないよ':esc([...m.p[0]].slice(0,24).join(''))+'…'}</em></span>${nw?mImg(mSeal(m),'se'):''}</button></li>`}).join('')}</ul><div class="row m-b"><button data-m="x">とじる</button></div>`)}
+function mailList(){const L=mAll().reverse(),RS={};for(const r of mReAll())RS[r.id]=r;const N=L.filter(m=>!S.mopen[m.id]).length;let mo='';
+ mView('m-list',`<h2>手紙ばこ</h2><p class="m-lead">${N?`あたらしい手紙が${N}通とどいているよ`:L.length?'とどいた手紙は、いつでも読みかえせるよ':'まだ、手紙はないよ'}</p><ul>${L.map(m=>{const t=m.d.slice(0,7),h=t!==mo?`<li class="mo">${+t.slice(0,4)}年${+t.slice(5)}月</li>`:'';mo=t;const nw=!S.mopen[m.id];return h+`<li><button class="${m.w}${nw?' new':''}" data-m="${m.id}">${mImg(mStamp(m),'st')}<span><small>${mDate(m.d)}（${mDay(m.d)[0]}）</small><b>${NAME[MW[m.w]]}より</b><em>${m.k==='w'?'1週間のお手紙':m.k==='h'?'ようこそのお手紙':nw?'まだ、あけていないよ':esc([...m.p[0]].slice(0,24).join(''))+'…'}</em></span>${nw?mImg(mSeal(m),'se'):RS[m.id]?`<span class="my">${RS[m.id].s?mReImg(RS[m.id].s):''}<small>お返事したよ</small></span>`:''}</button></li>`}).join('')}</ul><div class="row m-b"><button data-m="x">とじる</button></div>`)}
 let mBusy=0;
 // 手紙の字は、ふうとうか手紙を開いた時に、書いた人の分だけ読む（最初の表示を軽くするため）。とどくまでは、いつもの丸い字で読める。読めなかったら、つぎに開いた時にもう一度
 const mFonts={},mFont=m=>{const[q,f]=m.w==='p'?['Yusei+Magic','400 18px "Yusei Magic"']:['Hachi+Maru+Pop','400 17px "Hachi Maru Pop"'];if(mFonts[m.w])return;const l=mFonts[m.w]=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${q}&display=swap`;
@@ -126,9 +128,9 @@ function mailEnv(m){mFont(m);mView('m-env '+m.w,`<p class="m-lead">${m.k==='w'?'
  env.onclick=e=>{if(mBusy||env.classList.contains('wait'))return;mBusy=1;S.mopen[m.id]=ymd();save();mailMark();const b=e.currentTarget;mBox.classList.add('go');setTimeout(()=>{mBusy=0;if(mailD.open&&b.isConnected)mailPaper(m,true)},still.matches?0:1900)}}
 function mailPaper(m,fresh){mFont(m);const X='\\p{Extended_Pictographic}',nb=t=>esc(t).replace(new RegExp(END[MW[m.w]]+`(?:[ー…。！？♪]|${X})+`,'gu'),'<span>$&</span>').replace(new RegExp(X,'gu'),'<i>$&</i>'),nx=mailNew()[0],w=MW[m.w],q=unymd(m.d);
  mView('m-pap '+m.w+(fresh?' in':''),`<article class="${m.k==='w'?'wk':''}">${mImg('orn-'+m.w,'orn')}<div class="m-st">${mImg(mStamp(m))}<svg viewBox="0 0 120 60" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="30" cy="30" r="26"/><circle cx="30" cy="30" r="20" stroke-width="1"/><path d="M58 18q8-6 15 0t15 0 15 0 15 0M60 30q8-6 15 0t15 0 15 0 13 0M58 42q8-6 15 0t15 0 15 0 15 0"/></g><text x="30" y="27" text-anchor="middle">あみ図</text><text x="30" y="40" text-anchor="middle">${q.getMonth()+1}.${q.getDate()}</text></svg></div>
- <p class="m-d">${mDate(m.d,1)}（${mDay(m.d)[0]}）</p><h2>${esc(m.t)}</h2><div class="m-t">${m.p.map(t=>`<p>${nb(t).replaceAll('\n','<br>')}</p>`).join('')}${m.s?`<p class="m-ps"><b>追伸</b>${nb(m.s)}</p>`:''}</div><div class="m-sg">${mImg('sea-'+m.c,'sea')}<p>${NAME[w]}より</p>${chara(w,fresh)}</div></article><div class="row m-b"><button data-m="list">手紙ばこ</button>${nx?`<button class="go" data-m="${nx.id}">もう1通あける</button>`:'<button class="go" data-m="x">とじる</button>'}</div>`);mRule()}
+ <p class="m-d">${mDate(m.d,1)}（${mDay(m.d)[0]}）</p><h2>${esc(m.t)}</h2><div class="m-t">${m.p.map(t=>`<p>${nb(t).replaceAll('\n','<br>')}</p>`).join('')}${m.s?`<p class="m-ps"><b>追伸</b>${nb(m.s)}</p>`:''}</div><div class="m-sg">${mImg('sea-'+m.c,'sea')}<p>${NAME[w]}より</p>${chara(w,fresh)}</div></article>${mReBox(m)}<div class="row m-b"><button data-m="list">手紙ばこ</button>${nx?`<button class="go" data-m="${nx.id}">もう1通あける</button>`:'<button class="go" data-m="x">とじる</button>'}</div>`);mReBind(m);mRule()}
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)mailCheck()});setInterval(()=>{if(!document.hidden&&!S.mail['d'+ymd()])mailCheck()},60000);
 // 見本モード（dev.html）では、前にとどいた手紙も作っておく。きょうの分だけ、まだ開けていない
-if(typeof DM!=='undefined'){const st=stats();for(const d of Object.keys(S.vis).sort().filter(d=>d<ymd()).slice(-45))mailMake(d,st);for(const k in S.mail)S.mopen[k]=ymd();save()}
+if(typeof DM!=='undefined'){const st=stats();for(const d of Object.keys(S.vis).sort().filter(d=>d<ymd()).slice(-45)){mailMake(d,st);const L=mAll(),m=L[L.length-1],i=L.length;if(m&&i%3===0)S.mail[`r${m.id}|${i}mihon`]=new Date(unymd(d).getTime()+64e6).toISOString()+'|'+JSON.stringify({s:Object.keys(RE)[i/3%12],...(i%2?{x:'つづきが、たのしみ！'}:{})})}for(const m of mAll())S.mopen[m.id]=ymd();save()}
 mailMark();mailCheck();

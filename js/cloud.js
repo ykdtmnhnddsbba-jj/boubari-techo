@@ -9,7 +9,7 @@ const GA=window.TechoGoogle?TechoGoogle.create({site:'boubari',clientId:()=>CLIE
 let cloudMsg=GA?GA.message():'',cState=conf().linked?'need':'off',syncing=false,again=false,syncT=0;
 
 /* ---- 記録の形と、合わせ方 ---- */
-// どちらかにあれば残す: les done（クリア） vis（来た日） own（交換した小物） seen（実績とトロフィー。値はとった日） find（日 → ひろった物） talk（おしゃべりを見た日） flag（ひみつの実績の目じるし） mail mopen（手紙と、開けた日。mail は「書いた時刻|中身」なので、早く書かれた方が残る）
+// どちらかにあれば残す: les done（クリア） vis（来た日） own（交換した小物） seen（実績とトロフィー。値はとった日） find（日 → ひろった物） talk（おしゃべりを見た日） flag（ひみつの実績の目じるし） mail mopen（手紙と、開けた日。mail は「書いた時刻|中身」なので、早く書かれた方が残る。お返事も mail の中。mail-re.js）
 // 場所ごとに新しい方: at row（つづき） log time（日|作品|端末 → 段数・分） pj（作品） slot deco（部屋） wear（きせかえ。人.場所 → 小物）
 const ANY=['les','done','vis','own','seen','find','talk','flag','mail','mopen'],NEW=['at','row','log','time','pj','slot','deco','wear','hall'];
 const blank=()=>({v:2,les:{},at:{},pat:'mery',row:{},done:{},u:{},vis:{},own:{},seen:{},find:{},talk:{},flag:{},mail:{},mopen:{},log:{},time:{},pj:{},slot:{},deco:{},wear:{},hall:{}});

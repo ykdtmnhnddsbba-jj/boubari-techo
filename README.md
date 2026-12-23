@@ -21,6 +21,7 @@
 - `js/osasoi.js` と `sw.js` … おさそい通知（「きろく」のスイッチと、通知を出す係。セリフは `sw.js` の `TALK`）。送るサーバーは `tools/osasoi/`
 - `js/mail.js`・`js/mail-text.js` `js/mail-more.js`・`mail.css` … ぽちゃまるとぶどうくんからの、毎日の手紙。月曜は先週のまとめも。記録は `mail`（手紙）と `mopen`（開けた日）。絵は `img/mail/`（`tools/forest-art/mail.py`）
 - `js/xmas.js` `xmas.css` … クリスマスの2日間イベント（12月24・25日）。大きなツリーの灯り、プレゼント3つ（`c:'xmas'` の小物。`S.own`）、手紙（`S.mail` の `x年-12-25`）、編み図「小さなツリー」。25日を過ぎても、まだあけていない子は受け取れる。絵は `img/xmas/`（`tools/forest-art/xmas.py`）
+- `js/mail-re.js` … 手紙のお返事（気持ちのスタンプ12種類と、100文字までのひとこと）。`mail` の中に `r…` のキーで入る。つぎの手紙で2人が話す文も、ここ。絵は `img/mail/re-*.webp`（`tools/forest-art/reply.py`）
 - `js/app.js` … レッスンと編むモード、画面の切りかえ。記録は端末の localStorage `amizu.v1`
 
 編み図は下の段が先頭、文字は右の目から左の目の順。k=表目、p=裏目、o=かけ目、l=左上2目一度、r=右上2目一度、c=中上3目一度、`R~~~`=右上2目交差、`L~~~`=左上2目交差（表から見た記号）。1だんごとに、使う目の数とマスの数をそろえる。1だんめは作り目、偶数だんは裏のだん。
