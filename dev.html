@@ -65,6 +65,8 @@ const DM=(()=>{
    for(const[kind]of DECO){const x=ok.find(x=>x.k===kind);if(x)s.deco[kind]=x.id}
    for(const w of WHO_WEAR)for(const[kind]of WSLOT){const L=ok.filter(x=>x.k===kind);if(L.length)s.wear[w+'.'+kind]=(L.find(x=>!used[w+x.id]&&!Object.values(s.wear).includes(x.id))||L[0]).id}
    award(D[N-1])}
+  // あみ図の森にいた時間。ほかの見本が変わらないように、rnd() は使わない
+  s.play={};D.forEach((d,i)=>{if(V[i])s.play[d+'|mihon']=[[17,900],[29,K[i]?1500:0],[41,700],[53,400],[67,300]].map(([p,n])=>Math.round(n*((i*p+p)%23)/15))});
   localStorage.setItem('amizu.v1',JSON.stringify(s));delete window.S}
 
  /* ---- 目じるしと、切りかえの窓。サイトの見た目とまざらないように、shadow DOM に置く ---- */
@@ -79,7 +81,7 @@ dialog{width:min(420px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overfl
 button,a,input{min-height:42px;padding:6px 12px;border:1.5px solid #b9a9d3;border-radius:12px;background:#fff;color:#2b2438;font-size:14px;line-height:1.4;text-decoration:none;cursor:pointer}button[aria-pressed=true]{background:#6a3fa0;border-color:#6a3fa0;color:#fff}:focus-visible{outline:3px solid #e2a33c;outline-offset:2px}.end{margin-top:16px;justify-content:space-between}</style>
 <button class="tag" type="button">見本モード</button><dialog aria-label="見本モード"><h2>見本モード</h2><p>入っているのは作り物の記録。本物の記録とGoogleドライブには、つながっていません。開き直すと、最初の見本にもどります。</p>
 <h3>どのくらい続けた状態？</h3><div>${Object.entries(STAGE).map(([k,[n]])=>b('s',k,n,k===stage)).join('')}</div>
-<h3>画面を見る</h3><div>${PG.map(([k,n])=>b('p',k,n)).join('')}${b('x','wear','きせかえ')}${b('x','bonus','ログインボーナス')}${b('x','mail','手紙ばこ')}</div>
+<h3>画面を見る</h3><div>${PG.map(([k,n])=>b('p',k,n)).join('')}${b('x','wear','きせかえ')}${b('x','bonus','ログインボーナス')}${b('x','mail','手紙ばこ')}${b('x','stay','森にいた時間')}</div>
 <h3>日づけ（いま ${now.getMonth()+1}月${now.getDate()}日）</h3><div>${SE.map(([d,n])=>b('d',d,n,d===day)).join('')}<input type="date" aria-label="日づけをえらぶ" value="${ymd()}"></div>
 <h3>時間（空の色がかわる）</h3><div>${[['','いま'],[6,'朝'],[12,'昼'],[17,'夕方'],[21,'夜']].map(([v,n])=>b('h',v,n,v===''?hour<0:v===hour)).join('')}</div>
 <h3>毛糸をふやす</h3><div>${b('y',100,'+100')}${b('y',1000,'+1000')}</div>
@@ -89,7 +91,7 @@ button,a,input{min-height:42px;padding:6px 12px;border:1.5px solid #b9a9d3;borde
   c('[data-s]',o=>go({s:o.s}));c('[data-d]',o=>go({d:o.d}));c('[data-h]',o=>go({h:o.h}));R.querySelector('input').onchange=e=>e.target.value&&go({d:e.target.value});
   c('[data-p]',o=>{d.close();cur=null;location.hash===`#${o.p}`?draw(true):location.hash=o.p});
   c('[data-y]',o=>{yarn+=+o.y;const n=new URLSearchParams(location.search);n.set('y',yarn);history.replaceState(null,'','?'+n+location.hash);d.close();draw()});
-  c('[data-x]',({x})=>{d.close();if(x==='wear'){location.hash='room';wearSheet()}if(x==='mail'){mailList();mailD.showModal()}if(x==='bonus'){delete S.vis[ymd()];bonus();draw()}});
+  c('[data-x]',({x})=>{d.close();if(x==='wear'){location.hash='room';wearSheet()}if(x==='mail'){mailList();mailD.showModal()}if(x==='stay'){cur=null;location.hash='log';setTimeout(()=>$id('stay').scrollIntoView(),200)}if(x==='bonus'){delete S.vis[ymd()];bonus();draw()}});
   const free=()=>{const n=document.querySelector('#view #next:disabled');if(n)n.disabled=false};new MutationObserver(free).observe(V,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});free()}
 
  /* ---- index.html を読んで、少しだけ変えて出す。思った形でなければ、出さずに止まる ---- */

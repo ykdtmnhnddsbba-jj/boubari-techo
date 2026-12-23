@@ -1,8 +1,8 @@
 const KEY='amizu.v1';let S=blank();
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'),{v:2})}catch(e){}
-let last=JSON.stringify(S);
+stayIn();let last=JSON.stringify(S);
 const keep=s=>{S=s;last=JSON.stringify(S);try{localStorage.setItem(KEY,last)}catch(e){}osasoiSaved()};
-const save=()=>{if(JSON.stringify(S)===last)return;stamp(S,JSON.parse(last));keep(S);cloudSaved()};
+const save=()=>{if(JSON.stringify(S)===last)return;stamp(S,JSON.parse(last));stayIn();keep(S);cloudSaved()};
 // ドライブの記録と合わせたあとの描き直し。レッスンの途中では、画面を動かさない
 const refresh=()=>{quilt();if(!(cur&&page()==='lesson'))draw();checkBadges()};
 const V=document.getElementById('view'),$=s=>V.querySelector(s),on=(s,f)=>V.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
@@ -135,4 +135,4 @@ document.getElementById('duo').innerHTML=chara('meri')+chara('pocha')+chara('bud
 document.querySelectorAll('#stall .who').forEach(e=>{e.innerHTML=chara('meri')});
 // レッスンの途中で、下の「レッスン」をおすと地図へ（読んだページは S.at に残っている）
 document.querySelector('#menu a[href="#lesson"]').addEventListener('click',()=>{if(page()==='lesson'&&cur){cur=null;draw(true)}});
-addEventListener('hashchange',()=>{logD=ymd();calM=logD.slice(0,7);if(sheet.open)sheet.close();edit=edit&&page()==='room';draw(true)});quilt();draw();cloudStart();bonus();
+addEventListener('hashchange',()=>{logD=ymd();calM=logD.slice(0,7);if(sheet.open)sheet.close();edit=edit&&page()==='room';draw(true)});quilt();draw();cloudStart();stayStart();bonus();

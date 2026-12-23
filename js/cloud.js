@@ -20,6 +20,9 @@ const newMine=(a,b)=>{a=okMine(a);b=okMine(b);return!a||!b?a||b:a.t!==b.t?(a.t>b
 // きょうの1問 quiz（日 → 種類.まちがえたか）。日ごとに1つ。両方にある日は、文字の小さい方（どちらから合わせても同じ）。1つもなければ作らない
 const okQuiz=q=>q&&typeof q==='object'&&!Array.isArray(q)?Object.entries(q).filter(([d,v])=>/^\d{4}-\d\d-\d\d$/.test(d)&&typeof v==='string'&&/^[a-z]{1,12}\.[01]$/.test(v)):[];
 const newQuiz=(a,b)=>{const o={};for(const[d,v]of[...okQuiz(a),...okQuiz(b)].sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0))if(!(d in o)||v<o[d])o[d]=v;return Object.keys(o).length?o:null};
+// あみ図の森にいた時間 play（'日|端末' → [秒…]。stay.js）。どちらの端末の分も残し、同じ所は大きい方（ふえるだけの数なので）。1つもなければ作らない
+const okPlay=p=>p&&typeof p==='object'&&!Array.isArray(p)?Object.entries(p).filter(([k,v])=>/^\d{4}-\d\d-\d\d\|\w{1,12}$/.test(k)&&Array.isArray(v)&&v.length&&v.length<20&&v.every(n=>Number.isSafeInteger(n)&&n>=0)):[];
+const newPlay=(a,b)=>{const o={};for(const[k,v]of[...okPlay(a),...okPlay(b)].sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0)){const w=o[k]||[];o[k]=Array.from({length:Math.max(v.length,w.length)},(_,i)=>Math.max(v[i]||0,w[i]||0))}return Object.keys(o).length?o:null};
 // 変わった所に、変えた時刻をつける（どちらの端末が新しいかを、場所ごとにくらべるため）
 function stamp(s,old,now=Date.now()){const a=flat(s),b=flat(old);for(const k in a)if(JSON.stringify(a[k])!==JSON.stringify(b[k]))s.u[k]=now}
 function mergeS(L,R){
@@ -27,6 +30,7 @@ function mergeS(L,R){
  for(const s of[R,L])for(const k in s)if(!(k in out))out[k]=s[k];          // 知らない項目（新しい版のもの）は、消さずに残す
  {const m=newMine(L.mine,R.mine);if(m)out.mine=m}
  {const q=newQuiz(L.quiz,R.quiz);if(q)out.quiz=q;else delete out.quiz}
+ {const p=newPlay(L.play,R.play);if(p)out.play=p;else delete out.play}
  for(const k of ANY)for(const s of[R,L])for(const i in s[k]||{})if(s[k][i]){const o=out[k][i],n=s[k][i];out[k][i]=typeof o!=='string'?n:typeof n!=='string'?o:o<n?o:n}   // 日づけは、早い方
  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){
   const tl=lu[k]||0,tr=ru[k]||0;let v;

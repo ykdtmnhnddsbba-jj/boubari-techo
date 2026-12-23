@@ -268,3 +268,8 @@ footer{color:#eaf5dd;font-size:14px;padding:22px 4px 0;text-shadow:0 1px 3px #0c
 #pop>div>.row{position:sticky;bottom:0;z-index:2;padding:8px 0;background:#fbf0d8}
 /* きょうの1問 */
 .q1-g{text-align:center;margin-top:14px}.q1-g+.note{text-align:center;margin:0 0 12px}
+
+/* あみ図の森にいた時間（stay.js） */
+.stay{margin-top:34px;border-top:3px dotted #cbb58f}.stay .sum{grid-template-columns:1fr 1fr;margin-top:12px}.stay .sum div{background:#dcebf0}.stay .cats{margin-top:16px}.stay .cal-h{gap:8px}.stay .cal-h b{flex:1;max-width:10em;text-align:center;line-height:1.3}.stay .cal-h button{flex:none}
+.st-n{margin:8px 0 0;text-align:center;font-size:26px;font-weight:900}.bars.w7{grid-template-columns:repeat(7,1fr)}.bars.w7 div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:146px}.bars.w7 span{white-space:normal;text-align:center;line-height:1.2;font-weight:700}.bars.w7 span small{border:0;padding:0;font-size:10px}.bars.w7 i{background:#3f7f95}.bars.w7 div>small{text-align:center;font-size:13px}
+.st-l{list-style:none;margin:14px 0 0;padding:0}.st-l li{display:grid;grid-template-columns:5.2em 1fr 5.4em;gap:6px;align-items:center;padding:7px 0;font-size:15px}.st-l li>i{height:14px;border-radius:7px;background:#e9dcc0;overflow:hidden}.st-l i i{display:block;height:100%;border-radius:7px;background:#3f7f95}.st-l span{text-align:right;font-weight:700}
