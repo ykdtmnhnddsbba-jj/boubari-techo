@@ -21,6 +21,7 @@
 - `js/osasoi.js` と `sw.js` … おさそい通知（「きろく」のスイッチと、通知を出す係。セリフは `sw.js` の `TALK`）。送るサーバーは `tools/osasoi/`
 - `js/mail.js`・`js/mail-text.js` `js/mail-more.js`・`mail.css` … ぽちゃまるとぶどうくんからの、毎日の手紙。月曜は先週のまとめも。記録は `mail`（手紙）と `mopen`（開けた日）。絵は `img/mail/`（`tools/forest-art/mail.py`）
 - `js/xmas.js` `xmas.css` … クリスマスの2日間イベント（12月24・25日）。大きなツリーの灯り、プレゼント3つ（`c:'xmas'` の小物。`S.own`）、手紙（`S.mail` の `x年-12-25`）、編み図「小さなツリー」。25日を過ぎても、まだあけていない子は受け取れる。絵は `img/xmas/`（`tools/forest-art/xmas.py`）
+- `js/goal.js` … 編むモードの、できあがりの絵。始める前、編めただんまでの小さな絵（おすと大きくなる）、編み終わりのお祝い。絵は、模様の図（`PAT`）からその場でかくので、絵のファイルはない。模様の側に `goal:{t,s,d:'hang'}` と書くと、形のある物になる
 - `js/mail-re.js` … 手紙のお返事（気持ちのスタンプ12種類と、100文字までのひとこと）。`mail` の中に `r…` のキーで入る。つぎの手紙で2人が話す文も、ここ。絵は `img/mail/re-*.webp`（`tools/forest-art/reply.py`）
 - `js/app.js` … レッスンと編むモード、画面の切りかえ。記録は端末の localStorage `amizu.v1`
 
