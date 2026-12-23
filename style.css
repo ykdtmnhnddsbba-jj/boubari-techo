@@ -282,3 +282,11 @@ footer{color:#eaf5dd;font-size:14px;padding:22px 4px 0;text-shadow:0 1px 3px #0c
 .g-win .say .nb{white-space:nowrap}
 /* 大きいぼうしをかぶっている時（chara.js が .hat をつける）は、ふきだしを、ぼうしの上に出す */
 .po:has(.hat)>p,.h-c:has(.hat)>p{bottom:122%}
+
+/* 音楽のオン・オフ（bgm.js）。「ホームに追加」は、その下。へやでは、左どなり */
+#bgm{position:absolute;right:6px;top:60px;z-index:5;display:flex;align-items:center;gap:5px;min-height:46px;padding:4px 11px 5px 9px;font-size:10px;line-height:1.3;text-align:left;white-space:nowrap}
+#bgm svg{width:20px;height:20px;fill:#b9a68a;flex:none}#bgm b{display:block;font-size:12.5px}#bgm.on svg{fill:var(--berry)}#bgm.on b{color:#256238}#bgm.new svg{fill:#d9942b}
+[data-p=hall] #bgm{display:none}#a2hs{top:112px}[data-p=room] #a2hs{top:60px;right:92px}
+@media(prefers-reduced-motion:no-preference){#bgm.new svg{animation:bgm 2.4s ease-in-out 5}@keyframes bgm{0%,70%,100%{transform:none}80%{transform:rotate(-14deg) scale(1.15)}90%{transform:rotate(12deg) scale(1.15)}}}
+/* きろくとお店では、ドライブの左どなり（3人の顔や、毛糸にかからないように） */
+:is([data-p=log],[data-p=badge],[data-p=memo],[data-p=works],[data-p=shop]) #bgm{top:8px;right:126px}
