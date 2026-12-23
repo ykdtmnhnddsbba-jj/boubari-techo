@@ -77,7 +77,7 @@ table.ch{border-collapse:collapse;margin:8px auto;table-layout:fixed;width:min(1
 .ch td{border:1.5px solid var(--line);padding:0;height:clamp(30px,8vw,40px);text-align:center;background:#fff}
 .ch th{width:26px;font-size:14px;color:#6d4930;padding:0}
 .ch td svg{display:block;width:60%;height:60%;margin:auto}
-.ch td svg.x4{width:92%;height:76%}.bigsym:has(.x4){width:min(100%,240px);height:auto;padding:26px 14px}.keys svg.x4{width:64px}.hw summary svg.x4{width:72px}
+.ch td svg.x4{width:92%;height:76%}.bigsym:has(.x4){width:min(100%,240px);height:auto;padding:26px 14px}.hw summary svg.x4{width:72px}
 .ch tr.dim td{opacity:.35}.ch tr.now td{background:#fff0bd;border-color:#c79a1f}.ch tr.done td{background:#eef3e4;opacity:.6}
 .ch td.cur{background:var(--sun)!important;box-shadow:inset 0 0 0 3px var(--berry)}.ch td.ok{background:#d3eccf!important}
 .ch.big td{height:clamp(44px,13vw,62px)}.ch td button{width:100%;height:100%;min-height:44px;padding:0;border:0;border-image:none;filter:none}
