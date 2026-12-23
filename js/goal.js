@@ -85,8 +85,8 @@ const GDRAW={
    // たれている所。up＝さいごのだんが下（反対のはし）
    const end=(len,up)=>{const h=Math.round(len*rw);return gBack(bend(f.cv,Tw,h,(i,j)=>{const a=(Tw-i)/st,r=(h-j)/rw,X=i/Tw*2-1;return[...(up?gAt(f,nc-a,N-r):gAt(f,a,r)),.8+.24*Math.sqrt(1-X*X)]}),f.col,.4)},put=(c,X,Y,r)=>{x.save();x.translate(X,Y);x.rotate(r);x.shadowColor='#3a2c5a66';x.shadowBlur=8;x.shadowOffsetY=3;x.drawImage(c,-Tw/2,0);x.restore()};
    put(end(25,true),412,318,-.12);put(end(33,false),338,322,.06);
-   const w=372,h=84,c=30,ring=bend(f.cv,w,h+c,(i,j)=>{const X=i/w*2-1,z=Math.sqrt(Math.max(0,1-X*X)),y=j-c*z,k=Math.min(1,.62+.6*Math.sqrt(z)*.7),e=(y/h-.5)/k+.5;if(e<0||e>1)return null;const m=4+i/rw%(N-8),q=Math.sin(Math.PI*e);return[...gAt(f,1+e*(nc-2)*.62,m),.58+.46*q*(1-.35*X*X)]});
-   x.save();x.shadowColor='#3a2c5a66';x.shadowBlur=8;x.shadowOffsetY=3;x.drawImage(gBack(ring,f.col,.4),134,256);x.restore();ok()})],
+   const w=398,h=84,c=30,ring=bend(f.cv,w,h+c,(i,j)=>{const X=i/w*2-1,z=Math.sqrt(Math.max(0,1-X*X)),y=j-c*z,k=Math.min(1,.62+.6*Math.sqrt(z)*.7),e=(y/h-.5)/k+.5;if(e<0||e>1)return null;const m=4+i/rw%(N-8),q=Math.sin(Math.PI*e);return[...gAt(f,1+e*(nc-2)*.62,m),.58+.46*q*(1-.35*X*X)]});
+   x.save();x.shadowColor='#3a2c5a66';x.shadowBlur=8;x.shadowOffsetY=3;x.drawImage(gBack(ring,f.col,.4),122,260);x.restore();ok()})],
  mori:[560,790,(x,f,ok)=>{const w=440,h=w*f.cv.height/f.cv.width;gStrand(x,'M40 96L280 14L520 96',9,'#f6ead0','#a98a5b');x.drawImage(f.cv,60,104,w,h);gStick(x,26,534,102);for(let i=0;i<9;i++)gStrand(x,`M${84+i*49} 90V130`,8,'#eceef4','#8f95a6');ok()}],
  xtree:[480,650,(x,f,ok)=>{const w=390,h=w*f.cv.height/f.cv.width;gStrand(x,'M240 140C180 60 200 14 240 14S300 60 240 140',12,'#f6ead0','#a98a5b');x.drawImage(f.cv,45,116,w,h);gStrand(x,'M228 134V152M252 134V152',9,'#f6ead0','#a98a5b');ok()}]};
 // 模様の側に goal:{t:'できあがりの名前', s:'ひとこと', d:'hang'} と書いてもよい。d:'hang' は、上のまん中に輪をつけた形（小さなツリーと同じ）。書かなければ編み地の絵のまま

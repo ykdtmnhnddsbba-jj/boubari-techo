@@ -10,7 +10,7 @@ const XG=[
  {box:'p',who:'pocha',id:'tonakai',n:'トナカイのつの',k:'H',t:'ぼくからは、トナカイのつの@！ ぼくと、ぶどうくんに、つけてみてほしい@！'},
  {box:'b',who:'budou',id:'okashi',n:'おかしの家',k:'s',t:'ぼくは、おかしの家をえらんだ@！ たべたくなるけど、がまん@…！'}];
 for(const{id,n,k}of XG){const i={id,n,k,c:'xmas'};ITEMS.push(i);ITEM[id]=i}
-PLACE.tonakai=[0,.035,.40,0];PLACE_W.budou.tonakai=[0,-.05,.36,0];
+PLACE.tonakai=[0,.035,.40,0];PLACE_W.budou.tonakai=[0,-.108,.46,0];
 Object.assign(SIZE,{sori:[3.83,3.2],okashi:[2.11,2.15],'tp-p-xtree-1':[2.36,2.59]});
 
 /* ---- 小さな編み図。表目と裏目だけ。＃＝裏目の記号。まわりの2目・4だんは、ガーター編み ---- */

@@ -12,7 +12,7 @@ const NG3=[
  {box:'p',who:'pocha',id:'fujihat',n:'ふじ山のニットぼうし',k:'H',t:'ぼくからは、ふじ山のぼうし@！ てっぺんのポンポンは、初日の出@！'},
  {box:'b',who:'budou',id:'usukine',n:'おもちつきのうすときね',k:'f',t:'ぼくは、うすときねをえらんだ@！ おもちが、ぼくみたいに、ふわふわ@！'}];
 for(const{id,n,k}of NG3){const i={id,n,k,c:'xmas'};ITEMS.push(i);ITEM[id]=i}
-PLACE.fujihat=[0,.02,.36,0];PLACE_W.budou.fujihat=[0,-.07,.29,0];
+PLACE.fujihat=[0,.02,.36,0];PLACE_W.budou.fujihat=[0,-.179,.43,0];
 Object.assign(SIZE,{osechi:[2.12,1.74],usukine:[3.34,3.42],'tp-p-xsheep-1':[2.56,2.44]});
 const nyYarn=()=>Object.keys(S.flag).reduce((a,k)=>a+(/^ny\.tama\.\d{4}$/.test(k)?NY_TAMA:/^ny\.kuji\.\d{4}-01-0[123]$/.test(k)?NY_KUJI:0),0);
 
