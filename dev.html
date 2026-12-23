@@ -67,8 +67,10 @@ const DM=(()=>{
    award(D[N-1])}
   // あみ図の森にいた時間。ほかの見本が変わらないように、rnd() は使わない
   s.play={};D.forEach((d,i)=>{if(V[i])s.play[d+'|mihon']=[[17,900],[29,K[i]?1500:0],[41,700],[53,400],[67,300]].map(([p,n])=>Math.round(n*((i*p+p)%23)/15))});
-  // クリスマスのイベント。25日は、前の夜に灯りをつけてあることにする。日づけをえらばずに、26日からあとに開いた時は、もう受け取ったことにする
-  {const y=now.getFullYear(),q=(now.getMonth()+1)*100+now.getDate();if(q===1225)s.flag['xm.eve.'+y]=y+'-12-24';if(!day&&(q>1225||q<1224))for(const g of XG)s.own[g.id]=1}
+  // クリスマスのイベント。25日は、前の夜に灯りをつけてあることにする。24〜26日のほかは、もう受け取ったことにする
+  {const y=now.getFullYear(),q=(now.getMonth()+1)*100+now.getDate();if(q===1225)s.flag['xm.eve.'+y]=y+'-12-24';if(q<1224||q>1226)for(const g of XG)s.own[g.id]=1;
+   // お正月。31日から4日までをえらんだ時のほかは、もう受け取ったことにする
+   if(!day||q>104&&q<1231){for(const g of NG3)s.own[g.id]=1;s.flag['ny.tama.'+y]=y+'-01-01'}}
   localStorage.setItem('amizu.v1',JSON.stringify(s));delete window.S}
 
  /* ---- 目じるしと、切りかえの窓。サイトの見た目とまざらないように、shadow DOM に置く ---- */
@@ -86,6 +88,7 @@ button,a,input{min-height:42px;padding:6px 12px;border:1.5px solid #b9a9d3;borde
 <h3>画面を見る</h3><div>${PG.map(([k,n])=>b('p',k,n)).join('')}${b('x','wear','きせかえ')}${b('x','bonus','ログインボーナス')}${b('x','mail','手紙ばこ')}${b('x','stay','森にいた時間')}</div>
 <h3>日づけ（いま ${now.getMonth()+1}月${now.getDate()}日）</h3><div>${SE.map(([d,n])=>b('d',d,n,d===day)).join('')}<input type="date" aria-label="日づけをえらぶ" value="${ymd()}"></div>
 <h3>クリスマスの2日間</h3><div>${[['1224',12,'24日の昼'],['1224',19,'24日の夜'],['1225',7,'25日の朝'],['1226',12,'26日にはじめて開いた時']].map(([d,h1,n])=>`<button data-xm="${on(+d)},${h1}" aria-pressed="${day===on(+d)&&hour===h1}">${n}</button>`).join('')}</div>
+<h3>年こしとお正月</h3><div>${[['12-31',12,'31日の昼'],['12-31',19,'31日の夜'],['01-01',7,'1日の朝'],['01-02',10,'2日'],['01-03',10,'3日'],['01-04',12,'4日にはじめて開いた時']].map(([d,h1,n])=>{const e=(now.getMonth()<6?Y-1:Y)+(d[0]==='0'?1:0)+'-'+d;return`<button data-xm="${e},${h1}" aria-pressed="${day===e&&hour===h1}">${n}</button>`}).join('')}</div>
 <h3>時間（空の色がかわる）</h3><div>${[['','いま'],[6,'朝'],[12,'昼'],[17,'夕方'],[21,'夜']].map(([v,n])=>b('h',v,n,v===''?hour<0:v===hour)).join('')}</div>
 <h3>毛糸をふやす</h3><div>${b('y',100,'+100')}${b('y',1000,'+1000')}</div>
 <p>レッスンは、問題に答えなくても「つぎへ」で進めます。</p><div class="end"><a href="./">見本をやめる</a><button data-x="close">とじる</button></div></dialog>`;

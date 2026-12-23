@@ -13,7 +13,7 @@ addEventListener('storage',e=>{if(e.key===KEY||e.key===TK)absorb()});document.ad
 // ドライブの記録と合わせたあとの描き直し。レッスンの途中では、画面を動かさない
 const refresh=()=>{quilt();if(!(cur&&page()==='lesson'))draw();checkBadges()};
 const V=document.getElementById('view'),$=s=>V.querySelector(s),on=(s,f)=>V.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
-const wb=t=>t.replace(/(.)編み$/,'$1<wbr>編み').replace('ドウォ','ド<wbr>ウォ').replace(/の(マフ|かべ)/,'の<wbr>$1').replace('なツリー','な<wbr>ツリー');
+const wb=t=>t.replace(/(.)編み$/,'$1<wbr>編み').replace('ドウォ','ド<wbr>ウォ').replace(/の(マフ|かべ)/,'の<wbr>$1').replace(/な(ツリー|ひつじ)/,'な<wbr>$1');
 const PINK=[232,140,145];
 // 記号の形は JIS。長い線の目が、上にかさなる
 const SYM={k:'M10 2V18',p:'M2 10H18',o:'M10 3.5a6.5 6.5 0 1 0 .01 0Z',l:'M17 3 3 17M10 10l7 7',r:'M3 3 17 17M10 10l-7 7',c:'M10 2V18M10 8 3 17M10 8l7 9',R:'M4 3 76 13M4 7.5 76 17.5M4 13 31 9.2M4 17.5 31 13.7M49 6.8 76 3M49 11.3 76 7.5',L:'M76 3 4 13M76 7.5 4 17.5M76 13 49 9.2M76 17.5 49 13.7M31 6.8 4 3M31 11.3 4 7.5'};
