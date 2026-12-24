@@ -81,24 +81,25 @@ const GL=(()=>{const cv=document.createElement('canvas'),CV=cv.width=cv.height=7
 // ---- 動き。画面にいる全員を1つのループで描く ----
 // 笑顔：タップやジャンプのあとは SMILE ミリ秒、じっとしているときも、ときどき SMILE_SELF ミリ秒。つづけてタップすると、そのぶんのびる
 const SMILE=3000,SMILE_SELF=2600,nextSmile=t=>t+7000+Math.random()*7000;
-function hop(el){const m=M.get(el);if(m){m.hop=performance.now();m.till=m.hop+SMILE}}
+function hop(el){const m=M.get(el);if(m&&!el.dataset.zz){m.hop=performance.now();m.till=m.hop+SMILE}}
 function animate(t){
  for(const el of document.querySelectorAll('.chara')){const w=el.dataset.who,box=el.getBoundingClientRect();if(!box.width)continue;if(!ready(w)){need(w);continue}const dk=dress(w);
   let m=M.get(el);if(!m){m={s:{meri:0,pocha:1.7,budou:3.1}[w],hop:el.dataset.joy==='1'?t:-9e9,till:el.dataset.joy==='1'?t+SMILE:0,self:nextSmile(t)-4000,arm:0,t,next:t+1200+Math.random()*2500,joy:el.dataset.joy==='1'?1:0,x:el.getContext('2d')};M.set(el,m);el.addEventListener('click',()=>hop(el))}
   if(box.bottom<0||box.top>innerHeight)continue;
   const s=Math.min(512,Math.max(16,Math.round(box.width*Math.min(devicePixelRatio||1,2)))),[X,Y,w1,h1]=rect(w),cw=Math.round(s*w1),ch=Math.round(s*h1),same=el.width===cw&&el.height===ch;
   if(!same){el.width=cw;el.height=ch;const o=SPILL&&w1*h1!==1;el.style.overflow=o?'visible':'';el.style.setProperty('object-view-box',o?`inset(${-Y/h1*100}% ${-X/w1*100}% 0%)`:'')}el.classList.toggle('hat',!!DR[w]&&DR[w].top<0);
-  if(still.matches&&same&&m.drawn&&m.dk===dk&&t>m.till+100&&m.joy===(el.dataset.joy==='1'?1:0))continue;
+  const zz=el.dataset.zz?1:0;if(zz){m.till=0;m.self=t+4000;m.next=t+1500}      // zz=夜、眠っている（nade.js）
+  if(still.matches&&same&&m.drawn&&m.dk===dk&&m.z===zz&&t>m.till+100&&m.joy===(el.dataset.joy==='1'?1:0))continue;
   // ゆっくり息をしているだけの時は、1秒に30回かけば、なめらかに見える（電池と、ほかの動きのため）。ジャンプ、手ふり、笑顔、まばたきの間は、毎回かく
-  const joy1=t<m.till||el.dataset.joy==='1';if(same&&m.drawn&&m.dk===dk&&t-m.t<28&&t<=m.next&&t<=m.self&&t>m.hop+1300&&!joy1&&m.joy===0&&m.arm<.01)continue;
+  const joy1=t<m.till||el.dataset.joy==='1';if(same&&m.drawn&&m.dk===dk&&m.z===zz&&t-m.t<28&&t<=m.next&&t<=m.self&&t>m.hop+1300&&!joy1&&m.joy===0&&m.arm<.01)continue;
   const h=(t-m.hop)/1000,mv=still.matches?0:1,a=t/1000+m.s,dt=Math.min(100,t-m.t);m.t=t;
   if(mv&&t>m.self){m.till=Math.max(m.till,t+SMILE_SELF);m.self=nextSmile(t+SMILE_SELF)}
   const glad=t<m.till||el.dataset.joy==='1',arm=h<SMILE/1000||el.dataset.joy==='1'?1:0;
   m.joy+=((glad?1:0)-m.joy)*(1-Math.exp(-dt/(glad?60:170)));m.arm+=(arm-m.arm)*(1-Math.exp(-dt/160));if(Math.abs(m.joy-(glad?1:0))<.02||!mv)m.joy=glad?1:0;
   m.pe=(m.pe||0)+((m.pet||0)-(m.pe||0))*(1-Math.exp(-dt/140));const pe=mv*m.pe,pw=Math.sin(t/150);     // pe=なでられている強さ（nade.js）
-  const live=h<1.2?1-h/1.2:0,J=mv*Math.abs(Math.sin(h/1.2*Math.PI*3))*live,sq=mv*Math.cos(h/1.2*Math.PI*6)*.07*live,b=mv*Math.sin(a*2.1);
+  const live=h<1.2?1-h/1.2:0,J=mv*Math.abs(Math.sin(h/1.2*Math.PI*3))*live,sq=mv*Math.cos(h/1.2*Math.PI*6)*.07*live,b=mv*Math.sin(a*(zz?1.15:2.1))*(zz?1.7:1);m.z=zz;m.ze=mv?(m.ze||0)+(zz-(m.ze||0))*(1-Math.exp(-dt/350)):zz;const ze=m.ze;
   if(t>m.next+170)m.next=t+(Math.random()<.2?220:1800+Math.random()*3200);
-  const f={sway:mv*Math.sin(a*1.05)*.016,head:mv*(Math.sin(a*1.05-.7)*.022+Math.sin(a*2.1)*.004)+pe*(pw*.035+(m.petX||0)*.03),sx:1-b*.007+sq*.8+pe*(.025+pw*.012),sy:1+b*.013-sq-pe*(.045+pw*.015),up:Math.min(J*.075,DR[w]?Math.max(.012,DR[w].top-Y-.012):1),joy:m.joy,blink:mv&&t>m.next?Math.min(.9,1.4*Math.sin(Math.PI*Math.min(1,(t-m.next)/170))):0,wave:(RIG[w].amp||1)*mv*(m.arm*(.16+Math.sin(t/95)*.24)+(1-m.arm)*b*.05)};
+  const f={sway:mv*Math.sin(a*1.05)*.016*(1-ze)+ze*.022,head:mv*(Math.sin(a*1.05-.7)*.022+Math.sin(a*2.1)*.004)*(1-ze)+ze*.05+pe*(pw*.035+(m.petX||0)*.03),sx:1-b*.007+sq*.8+pe*(.025+pw*.012),sy:1+b*.013-sq-pe*(.045+pw*.015)-ze*.045,up:Math.min(J*.075,DR[w]?Math.max(.012,DR[w].top-Y-.012):1),joy:m.joy,blink:ze>.05?ze*.93:mv&&t>m.next?Math.min(.9,1.4*Math.sin(Math.PI*Math.min(1,(t-m.next)/170))):0,wave:(RIG[w].amp||1)*mv*(m.arm*(.16+Math.sin(t/95)*.24)+(1-m.arm)*b*.05)};
   m.x.clearRect(0,0,cw,ch);
   if(GL&&GL.draw(w,cw,ch,f))m.x.drawImage(GL.cv,0,0,cw,ch,0,0,cw,ch);
   else{m.x.save();m.x.scale(cw/w1,ch/h1);m.x.translate(.5-X,.92-f.up-Y);m.x.rotate(f.sway*1.5);m.x.scale(f.sx,f.sy);m.x.drawImage(look(w)[glad?1:0],X-.5,Y-.92,w1,h1);m.x.restore()}
