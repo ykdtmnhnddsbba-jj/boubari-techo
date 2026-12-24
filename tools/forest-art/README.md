@@ -12,6 +12,7 @@
 | `room.py` | ぽちゃまるの部屋。壁 `wall-*`、床 `floor-*`、ラグ `rug-*`、窓・たな・とびら `fix-*`、小物 `it-*`、お店 `shop-*`、メニューの絵 `ic-*` |
 | `more.py` | お店の品ぞろえその2。めがね・せなか・手に持つ物、模様のラグ・かべ紙・ゆか、お正月の物。`python3 more.py 名前…` |
 | `fx.py` | きせかえのエフェクト。`ART_S=24 python3 fx.py all` → `python3 fx.py post` で、`img/wear/fx-名前.webp`（お店の絵）と `fx-名前-p.webp`（動く小さな絵のならび）まで出る |
+| `wakaba.py` | 葉っぱの衣装「わかばの森」（ぶどうくんのふく3つ、とんがりぼうし、シダのつばさ、かさ、首かざり、うでわ、ほっぺ、エフェクトの葉）。`ART_S=28 ART_SCALE=.75 python3 wakaba.py all` → `python3 wakaba.py post` → `python3 fx.py post fx-kaze` |
 | `hoho.py` | きせかえの「ほっぺ」。`ART_S=24 python3 hoho.py all` で、`img/wear/ck-名前.webp` まで出る。かたほうだけ描く |
 | `tomo.py` | 頭にのる「お友だち」の切り抜き。顔のある生き物は、Blender で作らず Gemini に頼む（たろうの希望）。元絵と指示文は、プロジェクトのファイル `design/着せ替えを分ける/お友だち/` |
 | `nikko.py` | 「お友だち」の笑顔。元絵の目と口だけを変えて、`tomo.py` にわたす |
@@ -54,7 +55,7 @@ python3 post.py                       # 名前をつけると、その絵だけ
 - ぽちゃまるの絵（640×640）と同じ場所・大きさで描くので、`P(よこpx, たてpx)` で場所を決める。すける布は `sheer()` と `cloth()`（頂点の色の A が、布のこさ）
 - `ART_S=32 ART_SCALE=.75 python3 hakana.py dress-f dress-b`（1まい20秒ほど）、`python3 hakana.py post`。出てきた数字を `js/chara.js` の `PLACE` に写す
 - ドレスとベールは、体の前（`-f`）と、うしろ（`-b`）の2枚で、`js/chara.js` の `LAY` に名前を書く。何もつかない名前は、お店の絵
-- ふく（種類 D）は、体の形に合わせるので、ぽちゃまるだけ（`js/data.js` の `WSLOT`）。色ちがいのドレスは `DRESS` に1行
+- ふく（種類 D）は、体の形に合わせるので、人ごと。だれが着られるかは `js/data.js` の `FUKU`。ぶどうくんのふくは `wakaba.py`（りんかくは `HW`。口が下がる .445 より下に、えりを置く。体の前の1枚だけなので `LAY` には書かない）。色ちがいのドレスは `DRESS` に1行
 
 ## 1つずつ形のちがうトロフィーを足す
 `trophy.py` に形を作り、`TQ` に `'名前': (形, よこ, たて)` を足す。`python3 trophy.py 名前`、`python3 post.py room`、`js/data.js` の `TROPHY` に1行（最後の文字は `CASE` の印）。メリとぽちゃまるは、いつも `relief()` で `img/` の絵から起こす。

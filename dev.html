@@ -63,7 +63,7 @@ const DM=(()=>{
   if(stage!=='week'){const ok=mix([...ITEMS,...TROPHY].filter(x=>owned(x)&&(!x.sea||inSeason(x.sea,now)))),used={},fill=all?1:{month:.6,year:.85}[stage],nr=stats().room;ok.sort((a,b)=>(b.sea?1:0)-(a.sea?1:0));
    ROOMS.slice(0,nr).forEach((R,r)=>R.sp.forEach(([kind],i)=>{const x=rnd()<fill&&ok.find(x=>x.k===kind&&!used[x.id]);s.slot[r+'.'+i]=x?x.id:'';if(x)used[x.id]=1}));
    for(const[kind]of DECO){const x=ok.find(x=>x.k===kind);if(x)s.deco[kind]=x.id}
-   for(const w of WHO_WEAR)for(const[kind]of WSLOT){const L=ok.filter(x=>x.k===kind);if(L.length)s.wear[w+'.'+kind]=(L.find(x=>!used[w+x.id]&&!Object.values(s.wear).includes(x.id))||L[0]).id}
+   for(const w of WHO_WEAR)for(const[kind]of WSLOT){const L=ok.filter(x=>x.k===kind&&fits(w,x));if(L.length)s.wear[w+'.'+kind]=(L.find(x=>!used[w+x.id]&&!Object.values(s.wear).includes(x.id))||L[0]).id}
    award(D[N-1])}
   // あみ図の森にいた時間。ほかの見本が変わらないように、rnd() は使わない
   s.play={};D.forEach((d,i)=>{if(V[i])s.play[d+'|mihon']=[[17,900],[29,K[i]?1500:0],[41,700],[53,400],[67,300]].map(([p,n])=>Math.round(n*((i*p+p)%23)/15))});

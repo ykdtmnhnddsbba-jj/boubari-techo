@@ -174,8 +174,8 @@ function pickDeco(k){const c=deco(k),off=CANOFF.includes(k);openSheet(DECO.find(
 const toWindow=k=>{if('MK'.includes(k))setTimeout(()=>{const rm=room.querySelector('.rm'),L=[...room.querySelectorAll('.sky')].map(e=>e.closest('.pn').offsetLeft+e.offsetLeft);if(rm&&L.length&&!L.some(x=>x>rm.scrollLeft+60&&x<rm.scrollLeft+rm.clientWidth-60))rm.scrollLeft=L.sort((a,b)=>Math.abs(a-rm.scrollLeft)-Math.abs(b-rm.scrollLeft))[0]-rm.clientWidth/2},80)};
 // きせかえの窓
 let wWho='pocha',wSlot='H';
-function wearSheet(i){if(!sheet.open)wearU={};if(i){wSlot=i.k;wWho=wearer(wWho,wSlot);setWear(wWho,i.k,i.id);save()}
- if(!canWear(wWho,wSlot))wSlot='H';const L=ITEMS.filter(x=>x.k===wSlot&&owned(x)),cur=worn(wWho,wSlot);
+function wearSheet(i){if(!sheet.open)wearU={};if(i){wSlot=i.k;wWho=wearer(wWho,i);setWear(wWho,i.k,i.id);save()}
+ if(!canWear(wWho,wSlot))wSlot='H';const L=ITEMS.filter(x=>x.k===wSlot&&fits(wWho,x)&&owned(x)),cur=worn(wWho,wSlot);
  if(!sheet.querySelector('.wr')){sheet.className='tall';sheet.firstElementChild.innerHTML='<div class="wr"><div class="wr-c"></div><div class="wr-u"></div></div>'}
  const C=sheet.querySelector('.wr-c');if(C.dataset.w!==wWho){C.dataset.w=wWho;C.innerHTML=(WHO_WEAR.length>1?`<div class="cats">${WHO_WEAR.map(w=>`<button data-w="${w}" aria-pressed="${w===wWho}">${NAME[w]}</button>`).join('')}</div>`:'<h2>きせかえ</h2>')+chara(wWho)}
  const U=sheet.querySelector('.wr-u'),gy=U.dataset.k===wSlot&&U.querySelector('.grid')?.scrollTop||0;U.dataset.k=wSlot;U.innerHTML=`<div class="subs st-k">${slotsOf(wWho).map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===wSlot}">${n}</button>`).join('')}</div>${L.length?(cur?OFF_NOTE:'')+`<div class="grid">${L.map(x=>`<button data-i="${x.id}" aria-pressed="${x.id===cur}">${itemPic(x)}<span>${x.n}</span></button>`).join('')}<button data-s><img src="img/room/ic-shop.webp?v=1" alt=""><span>お店へ</span></button></div>`:'<p class="note">まだ、ここにつける小物がないよ。メリのお店の「きせかえ」や、実績で手に入るよ。</p><button data-s>お店へ</button>'}<div class="row"><button data-u>着がえずにもどる</button><button class="go" data-z>できた</button></div>`;
@@ -285,13 +285,13 @@ const HELLO=['いらっしゃいめり！ ゆっくり見ていってめり。',
 let dWho='pocha',dSlot='H',dSel='';
 const bdOf=i=>typeof i.c==='string'&&i.c!=='gift'&&BADGES.find(x=>x.id===i.c);
 function shopPage(){if(!canWear(dWho,dSlot))dSlot='H';const st=stats(),y=yarnNow(st),now=new Date(),dr=cat===1;
- const L=ITEMS.filter(i=>i.c!==0&&(i.c!=='xmas'||owned(i))&&(dr?i.k===dSlot:CAT[cat][1](i))&&(!SUB[cat]||!subK||i.k===subK)&&(!i.sea||inSeason(i.sea,now)||owned(i))),on1=dr?worn(dWho,dSlot):dSel;
+ const L=ITEMS.filter(i=>i.c!==0&&(i.c!=='xmas'||owned(i))&&(dr?i.k===dSlot&&fits(dWho,i):CAT[cat][1](i))&&(!SUB[cat]||!subK||i.k===subK)&&(!i.sea||inSeason(i.sea,now)||owned(i))),on1=dr?worn(dWho,dSlot):dSel;
  $id('st-c').innerHTML=CAT.map(([n],k)=>`<button data-c="${k}" aria-pressed="${k===cat}">${n}</button>`).join('');
  V.innerHTML=`${dr?`<div class="subs st-k">${slotsOf(dWho).map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===dSlot}">${n}</button>`).join('')}</div>`:SUB[cat]?`<div class="subs">${SUB[cat].map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===subK}">${n}</button>`).join('')}</div>`:''}<div class="grid shop">${L.map(i=>{const o=owned(i);return`<button data-b="${i.id}" class="${o?'own':bdOf(i)?'lk':''}" aria-pressed="${i.id===on1}">${itemPic(i)}<span>${i.n}</span><em>${o?'もっているよ':bdOf(i)?'実績でもらえる':i.c==='gift'?'プレゼント':YARN+i.c}</em></button>`}).join('')}</div>${cat?'':'<p class="note">季節の小物は、次の年も、また同じ季節にならぶよ。</p>'}`;
  $id('st-c').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=+b.dataset.c;subK='';if(cat===1||dSel&&isWear(ITEM[dSel]))dSel='';if(!dSel)pv=null;shopPage();const t=$id('stall').offsetTop;if(scrollY>t)scrollTo(0,t)});
  on('.st-k button',b=>{dSlot=b.dataset.k;dSel='';shopPage()});on('[data-sub]',b=>{subK=b.dataset.sub;shopPage()});on('[data-b]',b=>tryIt(ITEM[b.dataset.b]));stage(st,y)}
 function tryIt(i){const id=i.id;
- if(isWear(i)){dWho=wearer(dWho,i.k);const off=worn(dWho,i.k)===id&&(dSel===id||wearOf(dWho,i.k)===id);if(cat)cat=1;dSlot=i.k;pv=null;if(!tryOn||tryOn.who!==dWho)tryOn={who:dWho};      // 着ている物をもう一度おすと、ぬぐ。ためしに着た物なら、もとの服にもどる
+ if(isWear(i)){dWho=wearer(dWho,i);const off=worn(dWho,i.k)===id&&(dSel===id||wearOf(dWho,i.k)===id);if(cat)cat=1;dSlot=i.k;pv=null;if(!tryOn||tryOn.who!==dWho)tryOn={who:dWho};      // 着ている物をもう一度おすと、ぬぐ。ためしに着た物なら、もとの服にもどる
   if(off){delete tryOn[i.k];if(wearOf(dWho,i.k)===id){setWear(dWho,i.k,'');save()}}else tryOn[i.k]=id;dSel=off?'':id}
  else{dSel=id;const w=where(id);pv={i,list:isDeco(i)?[]:w?[w]:pvSpots(i),n:0}}
  shopPage();if(isWear(i)&&dSel)hop($id('stall').querySelector('.st-w .chara'))}
