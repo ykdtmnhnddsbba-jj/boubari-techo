@@ -39,10 +39,11 @@ const BOX=[0,0,1,1],SPILL=CSS.supports('object-view-box','inset(0)'),area=(top,o
 // ONTOP=お友だちが、いっしょに頭にのれる物（てっぺんが、あいている）。ほかのぼうしの時は、Pk の場所
 const ONTOP=['rib-red','rib-sky','star','clover','flakepin','kanzashi','sakurapin','pins','crownf','leafband','pomhair','earmuff'];
 // お友だちは、体の絵には重ねず、体をかいたすぐあとに、頭の動きに合わせて1ぴきずつかく。だから、自分でゆれたり、はねたりできる。おしりの場所は、いつも頭（ぶどうくんのぼうしの時は、かた）についている。
+// 笑顔の絵は img/wear/<ID>_s.webp（目と口だけがちがい、形は同じ。tools/forest-art/nikko.py）。のっている人が笑顔の時と、自分ではねた時に出る
 // TOMO: お友だちごとの動き [ゆれる大きさ, ゆれる速さ, 息の大きさ, はねる高さ, つづけて何回, 1回の秒数, つぎにはねるまでの秒数（この1〜2倍）]
 const TOMO={'tm-kotori':[.05,2.6,.012,.045,3,.26,4],'tm-hitsuji':[.035,1.3,.026,.035,1,.46,6],'tm-usagi':[.03,1.8,.014,.075,2,.38,5],'tm-koneko':[.065,1.1,.018,.045,1,.40,7],'tm-hamu':[.04,3.1,.016,.032,2,.24,4.5]};
 // WK=うしろから重ねる順。持ち物の上に手ぶくろなので、手ぶくろでにぎって見える
-const WI={},DR={},WK=['C','O','N','I','G','B','E','H','P','A'],BARE=WK.map(()=>'').join(),placeOf=(w,id)=>PLACE_W[w]&&PLACE_W[w][id]||PLACE[id];let tryOn=null;                    // tryOn=お店でためしに着ている小物 {who, 種類:小物のID（''は、はずした所）}
+const WI={},WS={},DR={},WK=['C','O','N','I','G','B','E','H','P','A'],BARE=WK.map(()=>'').join(),placeOf=(w,id)=>PLACE_W[w]&&PLACE_W[w][id]||PLACE[id];let tryOn=null;                    // tryOn=お店でためしに着ている小物 {who, 種類:小物のID（''は、はずした所）}
 // 記録にある、着ている物。20261224d までは、持ち物（I）も手ぶくろと同じ場所（人.G）に入れていた。その記録は、読む時に持ち物として見る（書きかえるのは、つぎに手の物をかえた時。play.js の setWear）。
 // 前の版のままのタブや端末が、あとから 人.G に持ち物を入れた時は、新しい方をとる
 const wearOf=(w,k)=>{const W=S.wear||{},U=S.u||{},g=W[w+'.G'],i=w+'.I';if('GI'.includes(k)&&ITEM[g]&&ITEM[g].k==='I')return k==='G'?'':i in W&&(U['wear.'+i]||0)>=(U['wear.'+w+'.G']||0)?W[i]:g;return W[w+'.'+k]||''};
@@ -51,7 +52,7 @@ function dress(w){if(!SPOT[w])return'';const ids=WK.map(k=>worn(w,k)),at=k=>ids[
  const L=ids.filter(Boolean).map(id=>WI[id]||(WI[id]=Object.assign(new Image(),{src:`img/wear/${id}${ITEM[id].k==='A'?'-p':''}.webp?v=1`})));if(L.some(i=>!i.complete))return DR[w]?DR[w].key:BARE;      // 絵がとどくまで、前の姿のまま
  const P=SPOT[w],h=at('H'),hd=h&&WI[h],hp=hd&&placeOf(w,h),pt=at('P'),pi=pt&&WI[pt],Ps=h&&!ONTOP.includes(h)?P.Pk:P.P;     // ぼうしの上が切れないように、ジャンプの高さをおさえる
  const over=at('C')||at('I'),top=Math.min(hd&&hd.naturalWidth?P.H[1]+hp[1]*P.H[2]-hp[2]*P.H[2]*hd.naturalHeight/hd.naturalWidth/2:1,pi&&pi.naturalWidth?Ps[1]-placeOf(w,pt)[2]*Ps[2]*pi.naturalHeight/pi.naturalWidth:1),R=area(top,over,SPILL&&at('A'));
- DR[w]={key,top,R,fx:at('A'),bud:pi&&pi.naturalWidth?{id:pt,im:pi,x:Ps[0],y:Ps[1],w:placeOf(w,pt)[2]*Ps[2],h:placeOf(w,pt)[2]*Ps[2]*pi.naturalHeight/pi.naturalWidth,r:Ps===P.Pk?-.1:0}:null,pic:PIC[w].map(base=>{const n=640,mk=()=>{const c=document.createElement('canvas');c.width=Math.round(n*R[2]);c.height=Math.round(n*R[3]);const x=c.getContext('2d');x.translate(-R[0]*n,-R[1]*n);return[c,x]},[c,x]=mk();
+ DR[w]={key,top,R,fx:at('A'),bud:pi&&pi.naturalWidth?{id:pt,im:pi,sm:WS[pt]||(WS[pt]=Object.assign(new Image(),{src:`img/wear/${pt}_s.webp?v=1`})),x:Ps[0],y:Ps[1],w:placeOf(w,pt)[2]*Ps[2],h:placeOf(w,pt)[2]*Ps[2]*pi.naturalHeight/pi.naturalWidth,r:Ps===P.Pk?-.1:0}:null,pic:PIC[w].map(base=>{const n=640,mk=()=>{const c=document.createElement('canvas');c.width=Math.round(n*R[2]);c.height=Math.round(n*R[3]);const x=c.getContext('2d');x.translate(-R[0]*n,-R[1]*n);return[c,x]},[c,x]=mk();
   const wear=(id,front)=>{const im=WI[id];if(!id||!im.naturalWidth)return;const k=ITEM[id].k,[dx,dy,wd,rt,how]=placeOf(w,id),put=(x,px,py,q,r,flip)=>{const a=wd*q*n,b=a*im.naturalHeight/im.naturalWidth*(how==='ring'?.36:1);x.save();x.translate(px*n,py*n);if(flip)x.scale(-1,1);x.rotate(r);if(front){x.beginPath();x.rect(-a,0,a*2,b);x.moveTo(n*.367,0);x.ellipse(0,0,n*.367,b*.26,0,0,Math.PI);x.closePath();x.clip('evenodd')}x.drawImage(im,-a/2,-b/2,a,b);x.restore()};
    if(Array.isArray(P[k][0]))return P[k].forEach(([px,py],i)=>put(x,px,py+dy,P[k+'s'],k==='G'?P.Gr[id==='wrist'||id==='bangle'?1:0]:rt,i===1));
    const sh=k==='I'&&P.Ig&&id!=='yarnbag'&&at('G')&&ITEM[at('G')].id.startsWith('mitt')?id==='kasa'?[-.012,-.03]:P.Ig:[0,0],[px,py,q]=[P[k][0]+sh[0],P[k][1]+sh[1],P[k][2]],cut=k==='N'&&P.wrap&&id!=='tie';if(!cut)put(x,px+dx*q,py+dy*q,q,rt);
@@ -102,7 +103,8 @@ function tomoDraw(x,B,w,f,m,t,X,Y,ux,uy,mv,h,pe,ze){const[sa,sv,br,hi,n,d,gap]=T
  const me=tomoHop(s,n,d),him=tomoHop(h-.10,3,.36),up=him[0]*Math.max(.05,hi)*(1-ze),pet=pe*Math.abs(Math.sin(t/140))*.016;      // him=のっている人のジャンプに、少しおくれてついていく
  const sq=mv*(me[1]+him[1]*(1-ze))-mv*Math.sin(a*(ze>.5?1.15:sv*1.2))*br*(1-ze*.4),[px,py]=warpAt(w,f,B.x,B.y),[qx,qy]=warpAt(w,f,B.x,B.y-.12);
  const lift=mv*Math.min(Math.max(me[0]*hi,up)+pet,Math.max(0,py-B.h*1.09-Y)),r=B.r+mv*(Math.atan2(qx-px,py-qy)*.8+Math.sin(a*sv)*sa*(1-ze*.8)+pe*Math.sin(t/110)*.07);
- m.bl=lift;x.save();x.setTransform(ux,0,0,uy,(px-X)*ux,(py-lift-Y)*uy);x.rotate(r);x.scale(1+sq*.8,1-sq);x.drawImage(B.im,-B.w/2,-B.h,B.w,B.h);x.restore()}
+ m.bl=lift;x.save();x.setTransform(ux,0,0,uy,(px-X)*ux,(py-lift-Y)*uy);x.rotate(r);x.scale(1+sq*.8,1-sq);x.drawImage(B.im,-B.w/2,-B.h,B.w,B.h);
+ const own=mv&&s>0&&s<n*d+.9?1:0;m.bj=mv?(m.bj||0)+(own-(m.bj||0))*.25:0;const joy=Math.max(m.joy,m.bj);if(joy>.02&&B.sm.complete&&B.sm.naturalWidth){x.globalAlpha=Math.min(1,joy);x.drawImage(B.sm,-B.w/2,-B.h,B.w,B.h)}x.restore()}
 
 // ---- 動き。画面にいる全員を1つのループで描く ----
 // 笑顔：タップやジャンプのあとは SMILE ミリ秒、じっとしているときも、ときどき SMILE_SELF ミリ秒。つづけてタップすると、そのぶんのびる
@@ -117,7 +119,7 @@ function animate(t){
   const zz=el.dataset.zz?1:0;if(zz){m.till=0;m.self=t+4000;m.next=t+1500}      // zz=夜、眠っている（nade.js）
   if(still.matches&&same&&m.drawn&&m.dk===dk&&m.z===zz&&t>m.till+100&&m.joy===(el.dataset.joy==='1'?1:0))continue;
   // ゆっくり息をしているだけの時は、1秒に30回かけば、なめらかに見える（電池と、ほかの動きのため）。ジャンプ、手ふり、笑顔、まばたきの間は、毎回かく
-  const joy1=t<m.till||el.dataset.joy==='1';if(same&&m.drawn&&m.dk===dk&&m.z===zz&&t-m.t<28&&t<=m.next&&t<=m.self&&t>m.hop+1700&&!(DR[w]&&DR[w].bud&&!still.matches&&t>m.bn-40)&&!joy1&&m.joy===0&&m.arm<.01)continue;
+  const joy1=t<m.till||el.dataset.joy==='1';if(same&&m.drawn&&m.dk===dk&&m.z===zz&&t-m.t<28&&t<=m.next&&t<=m.self&&t>m.hop+1700&&!(DR[w]&&DR[w].bud&&!still.matches&&(t>m.bn-40||m.bj>.02))&&!joy1&&m.joy===0&&m.arm<.01)continue;
   const h=(t-m.hop)/1000,mv=still.matches?0:1,a=t/1000+m.s,dt=Math.min(100,t-m.t);m.t=t;
   if(mv&&t>m.self){m.till=Math.max(m.till,t+SMILE_SELF);m.self=nextSmile(t+SMILE_SELF)}
   const glad=t<m.till||el.dataset.joy==='1',arm=h<SMILE/1000||el.dataset.joy==='1'?1:0;
