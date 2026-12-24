@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.environ.get('ART_OUT', '/tmp/forest-out'); DST = os.path.join(HERE, '../../img/wear'); CELL = 96
 # エフェクト: 使う小さな絵。gl-=光や、すける物なので、Blender を使わずにここでかく
 SETS = {'fx-kira': ['star', 'spark', 'star2'], 'fx-heart': ['heart', 'heart2', 'heart3'], 'fx-petal': ['petal', 'petal2', 'bloom'], 'fx-snow': ['flake', 'flake2', 'gl-puff'], 'fx-leaf': ['leaf', 'leaf2', 'leaf3'],
-        'fx-note': ['note', 'note2', 'note3'], 'fx-bubble': ['gl-bub', 'gl-bub2'], 'fx-yarn': ['ball', 'ball2', 'ball3'], 'fx-fly': ['fly', 'fly2'], 'fx-hotaru': ['gl-hota', 'gl-hota2'], 'fx-moon': ['moon', 'star', 'star3']}
+        'fx-note': ['note', 'note2', 'note3'], 'fx-bubble': ['gl-bub', 'gl-bub2'], 'fx-yarn': ['ball', 'ball2', 'ball3'], 'fx-fly': ['fly', 'fly2'], 'fx-hotaru': ['gl-hota', 'gl-hota2'], 'fx-moon': ['moon', 'star', 'star3'], 'fx-awai': ['gl-awa', 'gl-awa2', 'gl-hana']}
 
 def draw(names):
     from more import plate, soft, star, heart, disc, tube, ball, yarn, mat, onwall, yarnball, _bloom, h_flake, c_fly, cw, slab
@@ -54,6 +54,9 @@ def glow(n):
     """光とシャボン玉。ふちどりは、つけない"""
     k = CELL * 4; y, x = np.mgrid[0:k, 0:k] / (k - 1) * 2 - 1; r = np.hypot(x, y); o = np.zeros((k, k, 4)); lay = lambda c, a: o.__setitem__(slice(None), np.dstack([o[..., :3] * (1 - a[..., None]) + np.array(c) * a[..., None], o[..., 3] + a * (1 - o[..., 3])]))
     if 'puff' in n: lay((1, 1, 1), np.clip((.62 - r) / .2, 0, 1) * .96)
+    elif 'awa' in n: lay((.72, .66, .98) if n[-1] == '2' else (.52, .76, .98), np.clip(1 - r, 0, 1) ** 1.3 * .85); lay((1, 1, 1), np.clip((.34 - r) / .16, 0, 1) * .96); lay((1, 1, 1), np.clip(1 - np.abs(x * y) * 260 - r * 1.15, 0, 1) * .8)
+    elif 'hana' in n:      # すける花びら
+        w = .52 * np.sin(np.clip((y + .92) / 1.84, 0, 1) * math.pi) ** .7 * (1 - .25 * y); e = np.clip((w - np.abs(x)) / .03, 0, 1) * (np.abs(y) < .92) * np.clip((np.hypot(x, y + 1.0) - .22) / .03, 0, 1); lay((.95, .74, .88), e * (.42 + .3 * np.clip(y * .5 + .5, 0, 1))); lay((1, .97, 1), e * np.clip(1 - (np.abs(x + .12) + np.abs(y * .5)) * 2.4, 0, 1) * .7); lay((.72, .56, .82), e * np.clip((np.abs(x) - w + .09) / .06, 0, 1) * .7)
     elif 'hota' in n: g = (.80, .95, .25) if n[-1] != '2' else (1, .86, .30); lay(g, np.clip(1 - r, 0, 1) ** 1.6 * .75); lay((1, 1, .82), np.clip((.27 - r) / .1, 0, 1))
     else:
         a = np.arctan2(y, x) + (1.5 if n[-1] == '2' else 0); e = np.clip((.93 - r) / .03, 0, 1); lay((.86, .95, 1), e * (.16 + .30 * np.clip(r, 0, 1) ** 4))
@@ -65,8 +68,9 @@ def sprite(n):
     if n.startswith('gl-'): return glow(n)
     i = Image.open(f'{SRC}/fx-{n}.png').convert('RGBA'); i = i.crop(i.getchannel('A').point(lambda v: 255 * (v > 40)).getbbox()); k = CELL * 2; i.thumbnail((k - 22, k - 22), Image.LANCZOS); c = Image.new('RGBA', (k, k)); c.paste(i, ((k - i.width) // 2, (k - i.height) // 2))
     e = c.getchannel('A').filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1.2)).point(lambda v: int(v * .85)); b = Image.new('RGBA', (k, k), (110, 72, 46, 0)); b.putalpha(e); b.alpha_composite(c); return b
-def post():
+def post(names=()):
     for f, L in SETS.items():
+        if names and f not in names: continue
         P = [sprite(n) for n in L]; s = Image.new('RGBA', (CELL * len(P), CELL)); [s.paste(p.resize((CELL, CELL), Image.LANCZOS), (i * CELL, 0)) for i, p in enumerate(P)]; s.save(f'{DST}/{f}-p.webp', quality=84, method=6)
         # お店の絵。大きい1つのまわりに、小さいのをちらす
         c = Image.new('RGBA', (300, 300)); dark = f == 'fx-hotaru'
@@ -75,5 +79,5 @@ def post():
             q = round(300 * w * (1.0 if not dark else 1.05)); p = P[(5 - i) % len(P)].rotate(a, Image.BICUBIC, True); q = round(q * p.width / CELL / 2); p = p.resize((q, q), Image.LANCZOS); c.alpha_composite(p, (round(300 * x - q / 2), round(300 * y - q / 2)))
         c.save(f'{DST}/{f}.webp', quality=86, method=6); print(f, [os.path.getsize(f'{DST}/{f}{e}.webp') for e in ('', '-p')])
 if __name__ == '__main__':
-    if sys.argv[1:] == ['post']: post()
+    if sys.argv[1:2] == ['post']: post(sys.argv[2:])
     else: N = sys.argv[1:]; sys.argv = sys.argv[:1]; draw(N)

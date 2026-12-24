@@ -4,7 +4,7 @@
    ・動きをへらす設定の時は、止まった絵になる
    FX: [動き方, 数, 大きさ（体の箱が1）, 1まわりの秒数]。絵は img/wear/fx-名前-p.webp（tools/forest-art/fx.py） */
 const FX={'fx-kira':['tw',10,.15,2.6],'fx-heart':['up',9,.135,5],'fx-petal':['down',10,.11,6.5],'fx-snow':['down',11,.11,8],'fx-leaf':['down',9,.135,6],'fx-note':['up',8,.15,5.5],'fx-bubble':['up',9,.15,7],
- 'fx-hotaru':['ring',8,.2,11],'fx-yarn':['yarn',3,.17,7],'fx-fly':['ring',4,.18,9],'fx-moon':['ring',6,.15,10]},FXT=['#e0607a','#f0b84a','#5fa9b0'];
+ 'fx-hotaru':['ring',8,.2,11],'fx-yarn':['yarn',3,.17,7],'fx-fly':['ring',4,.18,9],'fx-moon':['ring',6,.15,10],'fx-awai':['kie',15,.15,6.5]},FXT=['#e0607a','#f0b84a','#5fa9b0'];
 const fxR=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};      // いつも同じ、ばらばらの数（0〜1）
 // x=canvas, im=小さな絵のならび, X Y=canvas の左上の場所, u=体の箱の大きさ（px）, t=秒, al=こさ, few=小さい時は数をへらす
 function fxDraw(x,id,im,X,Y,u,t,al,few){const[mo,n0,s0,T]=FX[id],n=mo==='yarn'?n0:few?Math.ceil(n0*.6):n0,sz=few?s0*1.25:s0,c=im.naturalHeight,kinds=im.naturalWidth/c;
@@ -15,6 +15,8 @@ function fxDraw(x,id,im,X,Y,u,t,al,few){const[mo,n0,s0,T]=FX[id],n=mo==='yarn'?n
   if(mo==='tw'){const a=(i+fxR(j,4)*.8)/n*Math.PI*2,r=.40+fxR(j,5)*.1,p=Math.sin(Math.PI*q);at(true);put(i,.5+Math.cos(a)*r*1.02,Math.min(.89,.50+Math.sin(a)*r*.98),sz*big*(.25+.75*p),(fxR(j,6)-.5)*.7+q*.5,p*1.5)}
   else if(mo==='up'||mo==='down'){const y=mo==='up'?.93-q*.95:-.02+q*.95,lane=front?.36+fxR(j,4)*.13:fxR(j,4)*.46,sw=Math.sin(q*Math.PI*(mo==='up'?3:4)+i*2)*(mo==='up'?.025:.04),fade=Math.min(1,q*6,(1-q)*5),r=id==='fx-bubble'?0:mo==='up'?Math.sin(q*9+i)*.25:fxR(j,5)*6.3+q*(sd*2.6);
    at(front);put(i,.5+sd*lane+sw,y,sz*big*(mo==='up'?.65+q*.4:1),r,fade,id==='fx-petal'||id==='fx-leaf'?.55+.45*Math.abs(Math.cos(q*8+i)):1)}
+  else if(mo==='kie'){const lane=front?.33+fxR(j,4)*.15:fxR(j,4)*.46;      // ゆっくりのぼりながら、小さくなって、消えていく
+   at(front);put(j,.5+sd*(lane+q*.03)+Math.sin(q*5+i*2)*.02,.93-Math.pow(q,.85)*(.55+fxR(j,5)*.4),sz*big*(1.1-q*.65),j%3===2?fxR(j,6)*6.3+q*2.2:0,Math.min(1,q*7)*Math.pow(1-q,.5)*(.85+.15*Math.sin(t*3+i*2)))}
   else if(mo==='ring'){const f=id==='fx-hotaru',a=(i/n+t/T)*Math.PI*2+(f?fxR(i,7)*.7:0),z=Math.sin(a),w=f?Math.sin(t*.9+i*2.1)*.045:Math.sin(a*3+i)*.025,rx=f?.40+fxR(i,4)*.1:.485;
    at(z>0);const s=sz*(1+z*.16)*(f?.75+fxR(i,3)*.5:id==='fx-moon'&&i%3?.72:1);
    put(i,.5+Math.cos(a)*rx,.43+z*.40+w,s,id==='fx-fly'?Math.sin(t*1.7+i)*.18-Math.sin(a)*.35:f?0:Math.sin(t*1.3+i)*.22,f?.35+.65*(.5+.5*Math.sin(t*1.9+i*1.7)):1,id==='fx-fly'?.3+.7*Math.abs(Math.sin(t*5.5+i*1.3)):1)}
