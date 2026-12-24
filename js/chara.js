@@ -38,6 +38,9 @@ const PLACE_W={budou:{cap:[0,-.138,.43,0],aran:[0,-.149,.43,0],frog:[0,-.11,.45,
 const BOX=[0,0,1,1],SPILL=CSS.supports('object-view-box','inset(0)'),area=(top,over,fx)=>{const u=top<.15?SPILL?.42:Math.max(0,.07-top):fx?.12:0,e=over||fx?.1:0;if(!u&&!e)return BOX;if(SPILL)return[-e,-u,1+e*2,1+u];const l=Math.max(1+u,1+e*2);return[.5-l/2,1-l,l,l]};
 // ONTOP=お友だちが、いっしょに頭にのれる物（てっぺんが、あいている）。ほかのぼうしの時は、Pk の場所
 const ONTOP=['rib-red','rib-sky','star','clover','flakepin','kanzashi','sakurapin','pins','crownf','leafband','pomhair','earmuff'];
+// お友だちは、体の絵には重ねず、体をかいたすぐあとに、頭の動きに合わせて1ぴきずつかく。だから、自分でゆれたり、はねたりできる。おしりの場所は、いつも頭（ぶどうくんのぼうしの時は、かた）についている。
+// TOMO: お友だちごとの動き [ゆれる大きさ, ゆれる速さ, 息の大きさ, はねる高さ, つづけて何回, 1回の秒数, つぎにはねるまでの秒数（この1〜2倍）]
+const TOMO={'tm-kotori':[.05,2.6,.012,.045,3,.26,4],'tm-hitsuji':[.035,1.3,.026,.035,1,.46,6],'tm-usagi':[.03,1.8,.014,.075,2,.38,5],'tm-koneko':[.065,1.1,.018,.045,1,.40,7],'tm-hamu':[.04,3.1,.016,.032,2,.24,4.5]};
 // WK=うしろから重ねる順。持ち物の上に手ぶくろなので、手ぶくろでにぎって見える
 const WI={},DR={},WK=['C','O','N','I','G','B','E','H','P','A'],BARE=WK.map(()=>'').join(),placeOf=(w,id)=>PLACE_W[w]&&PLACE_W[w][id]||PLACE[id];let tryOn=null;                    // tryOn=お店でためしに着ている小物 {who, 種類:小物のID（''は、はずした所）}
 // 記録にある、着ている物。20261224d までは、持ち物（I）も手ぶくろと同じ場所（人.G）に入れていた。その記録は、読む時に持ち物として見る（書きかえるのは、つぎに手の物をかえた時。play.js の setWear）。
@@ -48,14 +51,13 @@ function dress(w){if(!SPOT[w])return'';const ids=WK.map(k=>worn(w,k)),at=k=>ids[
  const L=ids.filter(Boolean).map(id=>WI[id]||(WI[id]=Object.assign(new Image(),{src:`img/wear/${id}${ITEM[id].k==='A'?'-p':''}.webp?v=1`})));if(L.some(i=>!i.complete))return DR[w]?DR[w].key:BARE;      // 絵がとどくまで、前の姿のまま
  const P=SPOT[w],h=at('H'),hd=h&&WI[h],hp=hd&&placeOf(w,h),pt=at('P'),pi=pt&&WI[pt],Ps=h&&!ONTOP.includes(h)?P.Pk:P.P;     // ぼうしの上が切れないように、ジャンプの高さをおさえる
  const over=at('C')||at('I'),top=Math.min(hd&&hd.naturalWidth?P.H[1]+hp[1]*P.H[2]-hp[2]*P.H[2]*hd.naturalHeight/hd.naturalWidth/2:1,pi&&pi.naturalWidth?Ps[1]-placeOf(w,pt)[2]*Ps[2]*pi.naturalHeight/pi.naturalWidth:1),R=area(top,over,SPILL&&at('A'));
- DR[w]={key,top,R,fx:at('A'),pic:PIC[w].map(base=>{const n=640,mk=()=>{const c=document.createElement('canvas');c.width=Math.round(n*R[2]);c.height=Math.round(n*R[3]);const x=c.getContext('2d');x.translate(-R[0]*n,-R[1]*n);return[c,x]},[c,x]=mk();
+ DR[w]={key,top,R,fx:at('A'),bud:pi&&pi.naturalWidth?{id:pt,im:pi,x:Ps[0],y:Ps[1],w:placeOf(w,pt)[2]*Ps[2],h:placeOf(w,pt)[2]*Ps[2]*pi.naturalHeight/pi.naturalWidth,r:Ps===P.Pk?-.1:0}:null,pic:PIC[w].map(base=>{const n=640,mk=()=>{const c=document.createElement('canvas');c.width=Math.round(n*R[2]);c.height=Math.round(n*R[3]);const x=c.getContext('2d');x.translate(-R[0]*n,-R[1]*n);return[c,x]},[c,x]=mk();
   const wear=(id,front)=>{const im=WI[id];if(!id||!im.naturalWidth)return;const k=ITEM[id].k,[dx,dy,wd,rt,how]=placeOf(w,id),put=(x,px,py,q,r,flip)=>{const a=wd*q*n,b=a*im.naturalHeight/im.naturalWidth*(how==='ring'?.36:1);x.save();x.translate(px*n,py*n);if(flip)x.scale(-1,1);x.rotate(r);if(front){x.beginPath();x.rect(-a,0,a*2,b);x.moveTo(n*.367,0);x.ellipse(0,0,n*.367,b*.26,0,0,Math.PI);x.closePath();x.clip('evenodd')}x.drawImage(im,-a/2,-b/2,a,b);x.restore()};
    if(Array.isArray(P[k][0]))return P[k].forEach(([px,py],i)=>put(x,px,py+dy,P[k+'s'],k==='G'?P.Gr[id==='wrist'||id==='bangle'?1:0]:rt,i===1));
-   if(k==='P')return put(x,Ps[0],Ps[1]-wd*Ps[2]*im.naturalHeight/im.naturalWidth/2,Ps[2],Ps===P.Pk?-.1:0);
    const sh=k==='I'&&P.Ig&&id!=='yarnbag'&&at('G')&&ITEM[at('G')].id.startsWith('mitt')?id==='kasa'?[-.012,-.03]:P.Ig:[0,0],[px,py,q]=[P[k][0]+sh[0],P[k][1]+sh[1],P[k][2]],cut=k==='N'&&P.wrap&&id!=='tie';if(!cut)put(x,px+dx*q,py+dy*q,q,rt);
    if(cut){const[c2,y]=mk();put(y,px+dx*q,py+dy*q,q,rt);y.globalCompositeOperation='destination-in';y.drawImage(base,0,0,n,n);x.drawImage(c2,R[0]*n,R[1]*n)}
    if(k==='I'&&P.hand&&id!=='yarnbag'){const[c2,y]=mk(),[hx,hy,hr]=P.hand.map(v=>v*n),g=y.createRadialGradient(hx,hy,hr*.72,hx,hy,hr);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');y.fillStyle=g;y.fillRect(hx-hr,hy-hr,hr*2,hr*2);y.globalCompositeOperation='source-in';y.drawImage(base,0,0,n,n);x.drawImage(c2,R[0]*n,R[1]*n)}};
-  const bk=at('C');wear(bk);x.drawImage(base,0,0,n,n);if(bk&&placeOf(w,bk)[4]==='ring')wear(bk,1);ids.forEach((id,i)=>'CA'.includes(WK[i])||wear(id));return c})};if(GL)GL.forget(w);return key}
+  const bk=at('C');wear(bk);x.drawImage(base,0,0,n,n);if(bk&&placeOf(w,bk)[4]==='ring')wear(bk,1);ids.forEach((id,i)=>'CPA'.includes(WK[i])||wear(id));return c})};if(GL)GL.forget(w);return key}
 const look=w=>DR[w]?DR[w].pic:PIC[w];
 const rect=w=>DR[w]?DR[w].R:BOX,ready=w=>PIC[w].every(i=>i.complete&&i.naturalWidth);
 
@@ -87,6 +89,21 @@ const GL=(()=>{const cv=document.createElement('canvas'),CV=cv.width=cv.height=7
   g.uniform1f(u.neck,r.neck);g.uniform1f(u.reach,r.reach);g.uniform2f(u.wave,m.wave,-m.wave);g.uniform1f(u.joy,m.joy);g.uniform1f(u.blink,m.blink);g.uniform4f(u.eyes,...r.eyes);g.uniform2f(u.eye,...r.eye);
   g.drawArrays(g.TRIANGLES,0,n*n*6);return true}}})();
 
+// ---- お友だち ----
+const sstep=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
+// 絵の (x, y) が、体の動き f で、どこへ行くか。上の vs の main と同じ計算（うでの所をのぞく）
+function warpAt(w,f,x,y){const nk=RIG[w].neck,up=Math.min(1,Math.max(0,(.92-y)/.82)),h=sstep(nk+.06,nk-.25,y);x+=f.sway*up*up+f.head*h*(.4+.6*up);y+=f.head*(x-.5)*h*.5;return[.5+(x-.5)*f.sx,.92+(y-.92)*f.sy-f.up]}
+// はねる動き。s=はじめてからの秒、n=回数、d=1回の秒数。[高さ 0〜1, つぶれ] を返す。しゃがむ → はねる → 着地でつぶれる
+const tomoHop=(s,n,d)=>{if(s<0||s>n*d+.34)return[0,0];if(s<.14)return[0,Math.sin(s/.14*Math.PI/2)*.10];s-=.14;if(s<n*d){const q=s%d/d,i=Math.floor(s/d),y=4*q*(1-q);return[y*(1-i*.22),.10-.16*y]}return[0,.10*(1-(s-n*d)/.2)]};
+// t=いま（ミリ秒）、mv=0は動きをへらす設定、h=体がジャンプしてからの秒、pe=なでられている強さ、ze=眠りの深さ
+function tomoDraw(x,B,w,f,m,t,X,Y,ux,uy,mv,h,pe,ze){const[sa,sv,br,hi,n,d,gap]=TOMO[B.id]||[.04,2,.015,.04,1,.4,6],a=t/1000+m.s*2.3;
+ if(m.bn===undefined||t>m.bn+4000)m.bn=t+1200+Math.random()*gap*1000;                             // はじめと、しばらく画面の外にいた後
+ if((ze>.05||h<1.7)&&t<m.bn)m.bn=Math.max(m.bn,t+1500);const s=(t-m.bn)/1000;if(s>n*d+.34)m.bn=t+gap*(1+Math.random())*1000;
+ const me=tomoHop(s,n,d),him=tomoHop(h-.10,3,.36),up=him[0]*Math.max(.05,hi)*(1-ze),pet=pe*Math.abs(Math.sin(t/140))*.016;      // him=のっている人のジャンプに、少しおくれてついていく
+ const sq=mv*(me[1]+him[1]*(1-ze))-mv*Math.sin(a*(ze>.5?1.15:sv*1.2))*br*(1-ze*.4),[px,py]=warpAt(w,f,B.x,B.y),[qx,qy]=warpAt(w,f,B.x,B.y-.12);
+ const lift=mv*Math.min(Math.max(me[0]*hi,up)+pet,Math.max(0,py-B.h*1.09-Y)),r=B.r+mv*(Math.atan2(qx-px,py-qy)*.8+Math.sin(a*sv)*sa*(1-ze*.8)+pe*Math.sin(t/110)*.07);
+ m.bl=lift;x.save();x.setTransform(ux,0,0,uy,(px-X)*ux,(py-lift-Y)*uy);x.rotate(r);x.scale(1+sq*.8,1-sq);x.drawImage(B.im,-B.w/2,-B.h,B.w,B.h);x.restore()}
+
 // ---- 動き。画面にいる全員を1つのループで描く ----
 // 笑顔：タップやジャンプのあとは SMILE ミリ秒、じっとしているときも、ときどき SMILE_SELF ミリ秒。つづけてタップすると、そのぶんのびる
 const SMILE=3000,SMILE_SELF=2600,nextSmile=t=>t+7000+Math.random()*7000;
@@ -100,7 +117,7 @@ function animate(t){
   const zz=el.dataset.zz?1:0;if(zz){m.till=0;m.self=t+4000;m.next=t+1500}      // zz=夜、眠っている（nade.js）
   if(still.matches&&same&&m.drawn&&m.dk===dk&&m.z===zz&&t>m.till+100&&m.joy===(el.dataset.joy==='1'?1:0))continue;
   // ゆっくり息をしているだけの時は、1秒に30回かけば、なめらかに見える（電池と、ほかの動きのため）。ジャンプ、手ふり、笑顔、まばたきの間は、毎回かく
-  const joy1=t<m.till||el.dataset.joy==='1';if(same&&m.drawn&&m.dk===dk&&m.z===zz&&t-m.t<28&&t<=m.next&&t<=m.self&&t>m.hop+1300&&!joy1&&m.joy===0&&m.arm<.01)continue;
+  const joy1=t<m.till||el.dataset.joy==='1';if(same&&m.drawn&&m.dk===dk&&m.z===zz&&t-m.t<28&&t<=m.next&&t<=m.self&&t>m.hop+1700&&!(DR[w]&&DR[w].bud&&!still.matches&&t>m.bn-40)&&!joy1&&m.joy===0&&m.arm<.01)continue;
   const h=(t-m.hop)/1000,mv=still.matches?0:1,a=t/1000+m.s,dt=Math.min(100,t-m.t);m.t=t;
   if(mv&&t>m.self){m.till=Math.max(m.till,t+SMILE_SELF);m.self=nextSmile(t+SMILE_SELF)}
   const glad=t<m.till||el.dataset.joy==='1',arm=h<SMILE/1000||el.dataset.joy==='1'?1:0;
@@ -110,8 +127,9 @@ function animate(t){
   if(t>m.next+170)m.next=t+(Math.random()<.2?220:1800+Math.random()*3200);
   const f={sway:mv*Math.sin(a*1.05)*.016*(1-ze)+ze*.022,head:mv*(Math.sin(a*1.05-.7)*.022+Math.sin(a*2.1)*.004)*(1-ze)+ze*.05+pe*(pw*.035+(m.petX||0)*.03),sx:1-b*.007+sq*.8+pe*(.025+pw*.012),sy:1+b*.013-sq-pe*(.045+pw*.015)-ze*.045,up:Math.min(J*.075,DR[w]?Math.max(.012,DR[w].top-Y-.012):1),joy:m.joy,blink:ze>.05?ze*.93:mv&&t>m.next?Math.min(.9,1.4*Math.sin(Math.PI*Math.min(1,(t-m.next)/170))):0,wave:(RIG[w].amp||1)*mv*(m.arm*(.16+Math.sin(t/95)*.24)+(1-m.arm)*b*.05)};
   m.x.clearRect(0,0,cw,ch);
-  if(GL&&GL.draw(w,cw,ch,f))m.x.drawImage(GL.cv,0,0,cw,ch,0,0,cw,ch);
-  else{m.x.save();m.x.scale(cw/w1,ch/h1);m.x.translate(.5-X,.92-f.up-Y);m.x.rotate(f.sway*1.5);m.x.scale(f.sx,f.sy);m.x.drawImage(look(w)[glad?1:0],X-.5,Y-.92,w1,h1);m.x.restore()}
+  let gl=1;if(GL&&GL.draw(w,cw,ch,f))m.x.drawImage(GL.cv,0,0,cw,ch,0,0,cw,ch);
+  else{gl=0;m.x.save();m.x.scale(cw/w1,ch/h1);m.x.translate(.5-X,.92-f.up-Y);m.x.rotate(f.sway*1.5);m.x.scale(f.sx,f.sy);m.x.drawImage(look(w)[glad?1:0],X-.5,Y-.92,w1,h1);m.x.restore()}
+  if(DR[w]&&DR[w].bud)tomoDraw(m.x,DR[w].bud,w,gl?f:{...f,head:0,sway:f.sway*1.28},m,t,X,Y,cw/w1,ch/h1,mv,h,pe,ze);
   if(DR[w]&&DR[w].fx)fxDraw(m.x,DR[w].fx,WI[DR[w].fx],X,Y,cw/w1,m.ft=mv?(m.ft??m.s*9)+dt/1000*(1+m.arm*1.1)*(1-ze*.6):4,1-ze*.45,box.width<120);      // エフェクト（fx.js）。ジャンプの間は元気に、眠っている間はゆっくり、うすく
   m.drawn=true;m.dk=dk}
  requestAnimationFrame(animate)}
