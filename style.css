@@ -290,3 +290,6 @@ footer{color:#eaf5dd;font-size:14px;padding:22px 4px 0;text-shadow:0 1px 3px #0c
 @media(prefers-reduced-motion:no-preference){#bgm.new svg{animation:bgm 2.4s ease-in-out 5}@keyframes bgm{0%,70%,100%{transform:none}80%{transform:rotate(-14deg) scale(1.15)}90%{transform:rotate(12deg) scale(1.15)}}}
 /* きろくとお店では、ドライブの左どなり（3人の顔や、毛糸にかからないように） */
 :is([data-p=log],[data-p=badge],[data-p=memo],[data-p=works],[data-p=shop]) #bgm{top:8px;right:126px}
+/* 部屋の3人をなでる（js/nade.js） */
+.po p{pointer-events:none}.po>p:not([hidden])~.bang{visibility:hidden}.po .chara{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.ht{position:absolute;z-index:2;width:28px;margin:-14px;pointer-events:none;transform:rotate(var(--r)) scale(var(--s))}.ht svg{display:block;fill:#f27a95;stroke:#fff8ee;stroke-width:2.6;stroke-linejoin:round;filter:drop-shadow(0 2px 2px #4a2d1555)}
+@media(prefers-reduced-motion:no-preference){.ht{animation:ht 1.3s ease-out both}}@keyframes ht{0%{opacity:0;transform:scale(.2)}18%{opacity:1;transform:rotate(var(--r)) scale(calc(var(--s)*1.2))}100%{opacity:0;transform:translate(var(--m),-95px) rotate(var(--r)) scale(var(--s))}}

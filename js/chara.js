@@ -95,9 +95,10 @@ function animate(t){
   if(mv&&t>m.self){m.till=Math.max(m.till,t+SMILE_SELF);m.self=nextSmile(t+SMILE_SELF)}
   const glad=t<m.till||el.dataset.joy==='1',arm=h<SMILE/1000||el.dataset.joy==='1'?1:0;
   m.joy+=((glad?1:0)-m.joy)*(1-Math.exp(-dt/(glad?60:170)));m.arm+=(arm-m.arm)*(1-Math.exp(-dt/160));if(Math.abs(m.joy-(glad?1:0))<.02||!mv)m.joy=glad?1:0;
+  m.pe=(m.pe||0)+((m.pet||0)-(m.pe||0))*(1-Math.exp(-dt/140));const pe=mv*m.pe,pw=Math.sin(t/150);     // pe=なでられている強さ（nade.js）
   const live=h<1.2?1-h/1.2:0,J=mv*Math.abs(Math.sin(h/1.2*Math.PI*3))*live,sq=mv*Math.cos(h/1.2*Math.PI*6)*.07*live,b=mv*Math.sin(a*2.1);
   if(t>m.next+170)m.next=t+(Math.random()<.2?220:1800+Math.random()*3200);
-  const f={sway:mv*Math.sin(a*1.05)*.016,head:mv*(Math.sin(a*1.05-.7)*.022+Math.sin(a*2.1)*.004),sx:1-b*.007+sq*.8,sy:1+b*.013-sq,up:Math.min(J*.075,DR[w]?Math.max(.012,DR[w].top-Y-.012):1),joy:m.joy,blink:mv&&t>m.next?Math.min(.9,1.4*Math.sin(Math.PI*Math.min(1,(t-m.next)/170))):0,wave:(RIG[w].amp||1)*mv*(m.arm*(.16+Math.sin(t/95)*.24)+(1-m.arm)*b*.05)};
+  const f={sway:mv*Math.sin(a*1.05)*.016,head:mv*(Math.sin(a*1.05-.7)*.022+Math.sin(a*2.1)*.004)+pe*(pw*.035+(m.petX||0)*.03),sx:1-b*.007+sq*.8+pe*(.025+pw*.012),sy:1+b*.013-sq-pe*(.045+pw*.015),up:Math.min(J*.075,DR[w]?Math.max(.012,DR[w].top-Y-.012):1),joy:m.joy,blink:mv&&t>m.next?Math.min(.9,1.4*Math.sin(Math.PI*Math.min(1,(t-m.next)/170))):0,wave:(RIG[w].amp||1)*mv*(m.arm*(.16+Math.sin(t/95)*.24)+(1-m.arm)*b*.05)};
   m.x.clearRect(0,0,cw,ch);
   if(GL&&GL.draw(w,cw,ch,f))m.x.drawImage(GL.cv,0,0,cw,ch,0,0,cw,ch);
   else{m.x.save();m.x.scale(cw/w1,ch/h1);m.x.translate(.5-X,.92-f.up-Y);m.x.rotate(f.sway*1.5);m.x.scale(f.sx,f.sy);m.x.drawImage(look(w)[glad?1:0],X-.5,Y-.92,w1,h1);m.x.restore()}

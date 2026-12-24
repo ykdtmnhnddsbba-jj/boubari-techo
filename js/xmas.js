@@ -45,7 +45,7 @@ function xmMail(y){if(xmId())return;const st=stats(),L=[st.les?`レッスンを$
 document.body.insertAdjacentHTML('beforeend','<button id="xm" type="button" hidden><img alt="" width="122" height="170"><span>クリスマス</span></button><dialog id="xmas" aria-label="クリスマスの部屋"><div></div></dialog>');
 const xmB=$id('xm'),xmD=$id('xmas'),xmImg=n=>`img/xmas/${n}.webp?v=1`;let xmSeen='',xmT=0,xmPh='';
 xmB.onclick=()=>xmOpen();
-const TALK_M=()=>['ぽちゃまるの部屋に、おじゃましているめり。','ココアのにおいがするめり。あたたまるめり。','ツリーのかざり、3人で編んだめり。','「小さなツリー」の編み図、編むモードに入れておいためり。'];
+const TALK_M=()=>['ぽちゃまるの部屋に、おじゃましているめり。','ココアのにおいがするめり。あたたまるめり。','ツリーのかざり、3人で編んだめり。','指で、なでてもいいめり。はりは、ねかせてあるめり。','「小さなツリー」の編み図、編むモードに入れておいためり。'];
 function xmRoom(){const n=xmNow(),q=room.querySelector('.rm');xmPh=n?n.y+n.ph:'';xmB.hidden=!n;if(!n)return;
  const i=xmB.querySelector('img');if(!i.src)i.src=xmImg('icon');const nw=xmNew(n);xmB.classList.toggle('on',nw);if(edit)return;
  if(n.ph!=='late'){room.querySelectorAll('.pn:not(.lock)').forEach((p,k)=>p.insertAdjacentHTML('beforeend',`<img class="xm-l" ${k?'loading="lazy"':''} src="${xmImg('lights')}" alt="">`));
@@ -53,7 +53,7 @@ function xmRoom(){const n=xmNow(),q=room.querySelector('.rm');xmPh=n?n.y+n.ph:''
  // 1回だけ、自動で開く。ほかのお知らせと、ドライブの記録がとどくのを待ってから
  if(nw&&xmSeen!==xmPh){clearTimeout(xmT);const t0=Date.now(),go=()=>{if(page()!=='room'||edit)return;if(document.querySelector('dialog[open]')||popQ.length||document.hidden||conf().linked&&cState!=='ok'&&Date.now()-t0<9000){xmT=setTimeout(go,500);return}const m=xmNow();if(m&&xmNew(m))xmOpen()};xmT=setTimeout(go,1600)}}
 // メリは、2人のあいだの、少し後ろ
-function xmWalk(first){const m=room.querySelector('.po.meri'),q=room.querySelector('.rm');if(!m)return;const x=q.scrollLeft+q.clientWidth/2,o=parseFloat(m.style.left)||0;if(first||Math.abs(x-o)>q.clientWidth*.3){m.style.transitionDuration=first||still.matches?'0s':'';m.style.left=x+'px'}}
+function xmWalk(first){const m=room.querySelector('.po.meri'),q=room.querySelector('.rm');if(!m||m.classList.contains('nade'))return;const x=q.scrollLeft+q.clientWidth/2,o=parseFloat(m.style.left)||0;if(first||Math.abs(x-o)>q.clientWidth*.3){m.style.transitionDuration=first||still.matches?'0s':'';m.style.left=x+'px'}}
 setInterval(()=>{if(page()==='room')xmWalk()},4200);
 // 開いたまま、17時や朝5時をまたいだ時
 setInterval(()=>{if(document.hidden||page()!=='room'||edit||document.querySelector('dialog[open]'))return;const n=xmNow();if((n?n.y+n.ph:'')!==xmPh)roomPage()},20000);
