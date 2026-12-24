@@ -28,7 +28,8 @@ function stats(){const day={},pj={},tool={},min={},pmin={},all={};let rows=0,min
  const lt=Object.keys(S.mopen);st.ltr=lt.length;st.ltw=lt.filter(k=>k[0]==='w').length;      // 開けた手紙と、そのうち、週のまとめ
  st.tpn=TROPHY.filter(t=>t.g.length===1&&tier(t.id)).length;st.set=CASE.filter(([c])=>{const L=TROPHY.filter(t=>t.sr===c);return L.length&&L.every(t=>tier(t.id)===t.g.length)}).length;
  st.wkn=Object.keys(wk).length;const ms=new Set(Object.keys(mo).map(m=>+m.slice(5)));st.mon=ms.size;for(let m=1;m<13;m++)st['m'+m]=ms.has(m)?1:0;
- st.fit=Math.max(0,...WHO_WEAR.map(w=>WSLOT.filter(([k])=>k!=='A'&&worn(w,k)).length));st.deco=ITEMS.filter(i=>'rWF'.includes(i.k)&&owned(i)).length;st.x_val=vis('-02-14');st.x_hina=vis('-03-03');st.x_kodo=vis('-05-05');st.x_ten=Object.values(day).includes(10)?1:0;st.x_hr=Object.values(min).includes(60)?1:0;st.x_we=D.some((d,i)=>i&&gap(i)===1&&unymd(d).getDay()===0)?1:0;st.x_tri=['meri','pocha','budou'].every(c=>TROPHY.some(t=>t.sr===c&&tier(t.id)))?1:0;
+ st.fit=Math.max(0,...WHO_WEAR.map(w=>['H','E','N','GI','B','C'].filter(q=>[...q].some(k=>worn(w,k))).length));      // 数えるのは、はじめからある6か所だけ（手ぶくろと持ち物は、合わせて1つ）。場所をふやしても、実績の条件はかわらない
+ st.deco=ITEMS.filter(i=>'rWF'.includes(i.k)&&owned(i)).length;st.x_val=vis('-02-14');st.x_hina=vis('-03-03');st.x_kodo=vis('-05-05');st.x_ten=Object.values(day).includes(10)?1:0;st.x_hr=Object.values(min).includes(60)?1:0;st.x_we=D.some((d,i)=>i&&gap(i)===1&&unymd(d).getDay()===0)?1:0;st.x_tri=['meri','pocha','budou'].every(c=>TROPHY.some(t=>t.sr===c&&tier(t.id)))?1:0;
 st.hall=hallCount(st);st.hot=Object.keys(S.flag).filter(k=>k.startsWith('h.')).length;
  for(const f of['hop','early','snow','rainbow'])st['x_'+f]=S.flag[f]?1:0;return st}
 const owned=i=>i.c===0||(i.c==='tp'?tier(i.id)>0:(typeof i.c==='number'||i.c==='gift'||i.c==='xmas'?!!S.own[i.id]:!!S.seen[i.c]));
@@ -98,7 +99,9 @@ const where=id=>{for(let r=0;r<ROOMS.length;r++)for(let s=0;s<ROOMS[r].sp.length
 let wearU=null,roomU=null;
 const setU=(u,box,k,v,old)=>{const q=box+'.'+k;if(u&&!(q in u))u[q]=old;S[box][k]=v};
 const undoU=u=>{for(const q in u){const i=q.indexOf('.');S[q.slice(0,i)][q.slice(i+1)]=u[q]}save()};
-const setSlot=(r,s,id)=>setU(roomU,'slot',r+'.'+s,id,slotOf(r,s)),setDeco=(k,id)=>setU(roomU,'deco',k,id,deco(k)||'none'),setWear=(w,k,id)=>setU(wearU,'wear',w+'.'+k,id,worn(w,k));
+const setSlot=(r,s,id)=>setU(roomU,'slot',r+'.'+s,id,slotOf(r,s)),setDeco=(k,id)=>setU(roomU,'deco',k,id,deco(k)||'none');
+// 前の記録で、手ぶくろの場所に持ち物が入っていたら、先に、持ち物の場所へ移す（chara.js の wearOf）
+function setWear(w,k,id){const g=S.wear[w+'.G'],set=(k,id)=>setU(wearU,'wear',w+'.'+k,id,worn(w,k));if('GI'.includes(k)&&ITEM[g]&&ITEM[g].k==='I'){set('I',wearOf(w,'I'));set('G','')}set(k,id)}
 function put(r,s,id){const w=id&&where(id);if(w)setSlot(...w,'');setSlot(r,s,id);save()}
 const box=(id,k,x,y,z)=>{const[w,h]=SIZE[art(id)],q=k==='s'?Math.min(.62,1.32/h):k==='f'&&y>85?1.1:k==='w'&&y<19?Math.min(1,2.15/h):1;return`left:${x}%;width:${w*q*10}%;aspect-ratio:${w}/${h};z-index:${z};`+(k==='h'?`top:${y}%;transform:translateX(-50%)`:k==='w'?`top:${y}%;transform:translate(-50%,-50%)`:`bottom:${100-y}%;transform:translateX(-50%)`)};
 // 部屋の中身（壁・ゆか・作りつけ・小物）。お店のためし置きでも使う
@@ -171,11 +174,11 @@ function pickDeco(k){const c=deco(k),off=CANOFF.includes(k);openSheet(DECO.find(
 const toWindow=k=>{if('MK'.includes(k))setTimeout(()=>{const rm=room.querySelector('.rm'),L=[...room.querySelectorAll('.sky')].map(e=>e.closest('.pn').offsetLeft+e.offsetLeft);if(rm&&L.length&&!L.some(x=>x>rm.scrollLeft+60&&x<rm.scrollLeft+rm.clientWidth-60))rm.scrollLeft=L.sort((a,b)=>Math.abs(a-rm.scrollLeft)-Math.abs(b-rm.scrollLeft))[0]-rm.clientWidth/2},80)};
 // きせかえの窓
 let wWho='pocha',wSlot='H';
-function wearSheet(i){if(!sheet.open)wearU={};if(i){wSlot=i.k;setWear(wWho,i.k,i.id);save()}
- const L=ITEMS.filter(x=>x.k===wSlot&&owned(x)),cur=worn(wWho,wSlot);
+function wearSheet(i){if(!sheet.open)wearU={};if(i){wSlot=i.k;wWho=wearer(wWho,wSlot);setWear(wWho,i.k,i.id);save()}
+ if(!canWear(wWho,wSlot))wSlot='H';const L=ITEMS.filter(x=>x.k===wSlot&&owned(x)),cur=worn(wWho,wSlot);
  if(!sheet.querySelector('.wr')){sheet.className='tall';sheet.firstElementChild.innerHTML='<div class="wr"><div class="wr-c"></div><div class="wr-u"></div></div>'}
  const C=sheet.querySelector('.wr-c');if(C.dataset.w!==wWho){C.dataset.w=wWho;C.innerHTML=(WHO_WEAR.length>1?`<div class="cats">${WHO_WEAR.map(w=>`<button data-w="${w}" aria-pressed="${w===wWho}">${NAME[w]}</button>`).join('')}</div>`:'<h2>きせかえ</h2>')+chara(wWho)}
- const U=sheet.querySelector('.wr-u'),gy=U.dataset.k===wSlot&&U.querySelector('.grid')?.scrollTop||0;U.dataset.k=wSlot;U.innerHTML=`<div class="cats">${WSLOT.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===wSlot}">${n}</button>`).join('')}</div>${L.length?(cur?OFF_NOTE:'')+`<div class="grid">${L.map(x=>`<button data-i="${x.id}" aria-pressed="${x.id===cur}">${itemPic(x)}<span>${x.n}</span></button>`).join('')}<button data-s><img src="img/room/ic-shop.webp?v=1" alt=""><span>お店へ</span></button></div>`:'<p class="note">まだ、ここにつける小物がないよ。メリのお店の「きせかえ」や、実績で手に入るよ。</p><button data-s>お店へ</button>'}<div class="row"><button data-u>着がえずにもどる</button><button class="go" data-z>できた</button></div>`;
+ const U=sheet.querySelector('.wr-u'),gy=U.dataset.k===wSlot&&U.querySelector('.grid')?.scrollTop||0;U.dataset.k=wSlot;U.innerHTML=`<div class="subs st-k">${slotsOf(wWho).map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===wSlot}">${n}</button>`).join('')}</div>${L.length?(cur?OFF_NOTE:'')+`<div class="grid">${L.map(x=>`<button data-i="${x.id}" aria-pressed="${x.id===cur}">${itemPic(x)}<span>${x.n}</span></button>`).join('')}<button data-s><img src="img/room/ic-shop.webp?v=1" alt=""><span>お店へ</span></button></div>`:'<p class="note">まだ、ここにつける小物がないよ。メリのお店の「きせかえ」や、実績で手に入るよ。</p><button data-s>お店へ</button>'}<div class="row"><button data-u>着がえずにもどる</button><button class="go" data-z>できた</button></div>`;
  if(gy)U.querySelector('.grid').scrollTop=gy;const b=(q,f)=>sheet.querySelectorAll('button'+q).forEach(e=>e.onclick=()=>f(e));      // 外がわの箱にも data-k と data-w があるので、ボタンだけ
  b('[data-w]',e=>{wWho=e.dataset.w;wearSheet()});b('[data-k]',e=>{wSlot=e.dataset.k;wearSheet()});b('[data-i]',e=>{const id=e.dataset.i===cur?'':e.dataset.i;setWear(wWho,wSlot,id);save();if(id)hop(sheet.querySelector('.chara'));wearSheet()});b('[data-u]',()=>{undoU(wearU);sheet.close()});b('[data-z]',()=>sheet.close());b('[data-s]',()=>{sheet.close();cat=1;dSlot=wSlot;dWho=wWho;location.hash='shop'});
  if(!sheet.open)sheet.showModal()}
@@ -281,22 +284,21 @@ const HELLO=['いらっしゃいめり！ ゆっくり見ていってめり。',
 // ためすだけでは、毛糸も記録もかわらない（tryOn と pv は、お店を出ると消える）
 let dWho='pocha',dSlot='H',dSel='';
 const bdOf=i=>typeof i.c==='string'&&i.c!=='gift'&&BADGES.find(x=>x.id===i.c);
-function shopPage(){const st=stats(),y=yarnNow(st),now=new Date(),dr=cat===1;
+function shopPage(){if(!canWear(dWho,dSlot))dSlot='H';const st=stats(),y=yarnNow(st),now=new Date(),dr=cat===1;
  const L=ITEMS.filter(i=>i.c!==0&&(i.c!=='xmas'||owned(i))&&(dr?i.k===dSlot:CAT[cat][1](i))&&(!SUB[cat]||!subK||i.k===subK)&&(!i.sea||inSeason(i.sea,now)||owned(i))),on1=dr?worn(dWho,dSlot):dSel;
  $id('st-c').innerHTML=CAT.map(([n],k)=>`<button data-c="${k}" aria-pressed="${k===cat}">${n}</button>`).join('');
- V.innerHTML=`${SUB[cat]?`<div class="subs">${SUB[cat].map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===subK}">${n}</button>`).join('')}</div>`:''}<div class="grid shop">${L.map(i=>{const o=owned(i);return`<button data-b="${i.id}" class="${o?'own':bdOf(i)?'lk':''}" aria-pressed="${i.id===on1}">${itemPic(i)}<span>${i.n}</span><em>${o?'もっているよ':bdOf(i)?'実績でもらえる':i.c==='gift'?'プレゼント':YARN+i.c}</em></button>`}).join('')}</div>${cat?'':'<p class="note">季節の小物は、次の年も、また同じ季節にならぶよ。</p>'}`;
+ V.innerHTML=`${dr?`<div class="subs st-k">${slotsOf(dWho).map(([k,n])=>`<button data-k="${k}" aria-pressed="${k===dSlot}">${n}</button>`).join('')}</div>`:SUB[cat]?`<div class="subs">${SUB[cat].map(([k,n])=>`<button data-sub="${k}" aria-pressed="${k===subK}">${n}</button>`).join('')}</div>`:''}<div class="grid shop">${L.map(i=>{const o=owned(i);return`<button data-b="${i.id}" class="${o?'own':bdOf(i)?'lk':''}" aria-pressed="${i.id===on1}">${itemPic(i)}<span>${i.n}</span><em>${o?'もっているよ':bdOf(i)?'実績でもらえる':i.c==='gift'?'プレゼント':YARN+i.c}</em></button>`}).join('')}</div>${cat?'':'<p class="note">季節の小物は、次の年も、また同じ季節にならぶよ。</p>'}`;
  $id('st-c').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=+b.dataset.c;subK='';if(cat===1||dSel&&isWear(ITEM[dSel]))dSel='';if(!dSel)pv=null;shopPage();const t=$id('stall').offsetTop;if(scrollY>t)scrollTo(0,t)});
- on('[data-sub]',b=>{subK=b.dataset.sub;shopPage()});on('[data-b]',b=>tryIt(ITEM[b.dataset.b]));stage(st,y)}
+ on('.st-k button',b=>{dSlot=b.dataset.k;dSel='';shopPage()});on('[data-sub]',b=>{subK=b.dataset.sub;shopPage()});on('[data-b]',b=>tryIt(ITEM[b.dataset.b]));stage(st,y)}
 function tryIt(i){const id=i.id;
- if(isWear(i)){const off=worn(dWho,i.k)===id&&(dSel===id||S.wear[dWho+'.'+i.k]===id);if(cat)cat=1;dSlot=i.k;pv=null;if(!tryOn||tryOn.who!==dWho)tryOn={who:dWho};      // 着ている物をもう一度おすと、ぬぐ。ためしに着た物なら、もとの服にもどる
-  if(off){delete tryOn[i.k];if(S.wear[dWho+'.'+i.k]===id){S.wear[dWho+'.'+i.k]='';save()}}else tryOn[i.k]=id;dSel=off?'':id}
+ if(isWear(i)){dWho=wearer(dWho,i.k);const off=worn(dWho,i.k)===id&&(dSel===id||wearOf(dWho,i.k)===id);if(cat)cat=1;dSlot=i.k;pv=null;if(!tryOn||tryOn.who!==dWho)tryOn={who:dWho};      // 着ている物をもう一度おすと、ぬぐ。ためしに着た物なら、もとの服にもどる
+  if(off){delete tryOn[i.k];if(wearOf(dWho,i.k)===id){setWear(dWho,i.k,'');save()}}else tryOn[i.k]=id;dSel=off?'':id}
  else{dSel=id;const w=where(id);pv={i,list:isDeco(i)?[]:w?[w]:pvSpots(i),n:0}}
  shopPage();if(isWear(i)&&dSel)hop($id('stall').querySelector('.st-w .chara'))}
 function stage(st,y){const A=$id('stall'),q=s=>A.querySelector(s),i=ITEM[dSel],mode=cat===1||i&&isWear(i)?'w':i?'r':'m';A.dataset.m=mode;
  q('#st-y').innerHTML=YARN+`<b>${y}</b>`;
- if(mode==='w'){const w=q('.st-w');if(w.dataset.who!==dWho){w.dataset.who=dWho;w.innerHTML=(WHO_WEAR.length>1?`<div class="st-p">${WHO_WEAR.map(x=>`<button data-w="${x}" aria-pressed="${x===dWho}">${NAME[x]}</button>`).join('')}</div>`:'')+chara(dWho)+`<div class="st-k">${WSLOT.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('')}</div>`;
-   w.querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=1;if(b.dataset.w){dWho=b.dataset.w;tryOn=null}else dSlot=b.dataset.k;dSel='';shopPage()})}
-  w.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===dSlot))}
+ if(mode==='w'){const w=q('.st-w');if(w.dataset.who!==dWho){w.dataset.who=dWho;w.innerHTML=(WHO_WEAR.length>1?`<div class="st-p">${WHO_WEAR.map(x=>`<button data-w="${x}" aria-pressed="${x===dWho}">${NAME[x]}</button>`).join('')}</div>`:'')+chara(dWho);
+   w.querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=1;dWho=b.dataset.w;tryOn=null;dSel='';shopPage()})}}
  const at=pv&&pv.list[pv.n];
  // 部屋がまるごと入る引き。部屋の外がわは、同じ壁とゆかをつづけて見せる
  if(mode==='r'){const e=q('.st-r'),W=e.clientWidth,h=e.clientHeight,k=i.k,up='TLhMK'.includes(k),u=h/(up?'MK'.includes(k)?8.3:7:12),oy=up?2.368*u:0,pw=u*10,all=pw*st.room,sp=at&&ROOMS[at[0]].sp[at[1]],      // 天井と窓の物は、上の方を大きく見せる。u=部屋の1マス
@@ -305,11 +307,11 @@ function stage(st,y){const A=$id('stall'),q=s=>A.querySelector(s),i=ITEM[dSel],m
   e.innerHTML=`<div class="st-bg" style="${bg};top:${oy-2.368*u}px;height:${15.789*u}px;background-size:${pw}px 19.63%,${pw}px 3.2%,${pw}px 59.53%,${pw}px 38.39%;background-position:${X}px -.79%,${X}px 19.5%,${X}px 15.2%,${X}px 105.83%"></div><div class="rm-in" style="height:${12*u}px;transform:translate(${X}px,${oy}px)">${panels(st,skyNow(),bg)}</div>${at&&k!=='h'?`<i class="here" style="left:${X+x}px;top:${Math.max(30,y)}px"></i>`:''}`}
  else q('.st-r').innerHTML='';
  // メリのひとことと、ボタン
- const o=i&&owned(i),b=i&&bdOf(i),wr=i&&isWear(i),can=i&&!o&&typeof i.c==='number'&&y>=i.c,now=o&&(wr?S.wear[dWho+'.'+i.k]===i.id:at?slotOf(...at)===i.id:S.deco[i.k]===i.id);
- q('#st-t').innerHTML=!i?`<b>店長のメリ</b>${mode==='w'?'小物をおすと、着てみられるめり。':HELLO[new Date().getDate()%3]}`:`<b>${i.n}</b>${o?now?wr?i.k==='A'?'つけているめり。もう一度おすと、はずれるめり。':'着ているめり。もう一度おすと、ぬげるめり。':'いま、かざってあるめり。':wr?`もっているめり。${i.k==='A'?'つけて':'着て'}みるめり？`:'もっているめり。ここに置くめり？':b?`実績「${b.n}」でもらえるめり。<small>${b.d}</small>`:i.c==='gift'?'この季節に来ると、もらえるめり。':can?`毛糸${i.c}と、こうかんめり。`:`毛糸${i.c}。あと${i.c-y}で、こうかんできるめり。`}`;
- const B=[];if(!wr&&at&&pv.list.length>1)B.push('<button data-z="next">べつの場所</button>');if(can)B.push('<button class="go" data-z="buy">こうかん</button>');else if(o&&wr){if(!now)B.push('<button class="go" data-z="on">'+(i.k==='A'?'つける':'着る')+'</button>')}else if(o&&!now)B.push('<button class="go" data-z="put">かざる</button>');
+ const o=i&&owned(i),b=i&&bdOf(i),wr=i&&isWear(i),can=i&&!o&&typeof i.c==='number'&&y>=i.c,tk=i&&'AOIP'.includes(i.k),now=o&&(wr?wearOf(dWho,i.k)===i.id:at?slotOf(...at)===i.id:S.deco[i.k]===i.id);
+ q('#st-t').innerHTML=!i?`<b>店長のメリ</b>${mode==='w'?'小物をおすと、着てみられるめり。':HELLO[new Date().getDate()%3]}`:`<b>${i.n}</b>${o?now?wr?tk?'つけているめり。もう一度おすと、はずれるめり。':'着ているめり。もう一度おすと、ぬげるめり。':'いま、かざってあるめり。':wr?`もっているめり。${tk?'つけて':'着て'}みるめり？`:'もっているめり。ここに置くめり？':b?`実績「${b.n}」でもらえるめり。<small>${b.d}</small>`:i.c==='gift'?'この季節に来ると、もらえるめり。':can?`毛糸${i.c}と、こうかんめり。`:`毛糸${i.c}。あと${i.c-y}で、こうかんできるめり。`}`;
+ const B=[];if(!wr&&at&&pv.list.length>1)B.push('<button data-z="next">べつの場所</button>');if(can)B.push('<button class="go" data-z="buy">こうかん</button>');else if(o&&wr){if(!now)B.push('<button class="go" data-z="on">'+(tk?'つける':'着る')+'</button>')}else if(o&&!now)B.push('<button class="go" data-z="put">かざる</button>');
  q('.st-b').innerHTML=B.join('');
- const put1=()=>{if(wr){S.wear[dWho+'.'+i.k]=i.id;if(tryOn)delete tryOn[i.k];save()}else if(at)put(...at,i.id);else{setDeco(i.k,i.id);save()}};
+ const put1=()=>{if(wr){setWear(dWho,i.k,i.id);if(tryOn)delete tryOn[i.k];save()}else if(at)put(...at,i.id);else{setDeco(i.k,i.id);save()}};
  A.querySelectorAll('[data-z]').forEach(e=>e.onclick=()=>{const z=e.dataset.z;
   if(z==='next')pv.n=(pv.n+1)%pv.list.length;
   else if(z==='buy')return say2(`<div class="big-it">${itemPic(i,1)}</div><h2>${i.n}</h2><p>毛糸${i.c}と、こうかんするめり？ のこりは${y-i.c}になるめり。</p><div class="row"><button data-x="">やめる</button><button class="go" data-x="buy">こうかん</button></div>`,()=>{if(owned(i)||yarnNow()<i.c)return;S.own[i.id]=1;if(wr||at&&!slotOf(...at))put1();else save();shopPage();A.querySelectorAll('.chara').forEach(hop);checkBadges()});
