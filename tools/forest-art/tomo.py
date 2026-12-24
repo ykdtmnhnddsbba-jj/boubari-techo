@@ -1,4 +1,4 @@
-# ぶどうくんの頭にのる「お友だち」。Gemini で作った、緑一色の地の絵（名前.jpeg か .png）から地をぬいて、img/wear/tm-名前.webp に書き出す。元絵はリポジトリに入れていない
+# 頭にのる「お友だち」。Gemini で作った、緑一色の地の絵（名前.jpeg か .png）から地をぬいて、img/wear/tm-名前.webp に書き出す。元絵はリポジトリに入れていない
 #   pip install numpy pillow scipy ； python3 tomo.py 元絵のフォルダー
 import glob, os, sys
 import numpy as np

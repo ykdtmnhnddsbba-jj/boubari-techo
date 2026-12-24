@@ -20,7 +20,7 @@ const ITEMS=[
  ['rocking','ゆりいす','f',240],['sofa','編み地のソファ','f',300],['house','毛糸の小さな家','f',380],['tank','お魚の水そう','f',400],['piano','森のピアノ','f',500],['canopy','カーテンつきベッド','f',600],['carousel','3人のメリーゴーランド','f',780],['kotatsu','ぬくぬくこたつ','f',260,'winter'],
  ['shimekazari','しめかざり','w','gift','newyear'],['koma','くるくるこま','s',50,'newyear'],['hagoita','はごいた','w',70,'newyear'],['tako','メリのたこ','w',80,'newyear'],['hitsuji','もこもこひつじ','s',90,'newyear'],['shishi','ししまい','s',110,'newyear'],['kadomatsu','かどまつ','f',120,'newyear']
 ,
- // 身につける小物（きせかえ）。種類: H=あたま E=め P=頭にのるお友だち（ぶどうくんだけ） O=ほっぺ N=くび G=手ぶくろ・うでわ I=持ち物 B=むね C=せなか。絵は img/wear/、つける場所は chara.js の PLACE
+ // 身につける小物（きせかえ）。種類: H=あたま E=め P=頭にのるお友だち O=ほっぺ N=くび G=手ぶくろ・うでわ I=持ち物 B=むね C=せなか。絵は img/wear/、つける場所は chara.js の PLACE
  ['rib-red','赤いリボン','H',40],['rib-sky','空色のリボン','H',40],['star','星のかみかざり','H',50],['beret','ベレーぼう','H',90],['cap','ポンポンぼうし','H',110],['crownf','花かんむり','H',130],['pins','編み針のかみかざり','H','rows50'],['grad','卒業のぼうし','H','grad'],['king','金のかんむり','H','day30'],['santa','サンタのぼうし','H','gift','xmas'],
  ['tie','水玉のちょうネクタイ','N',50],['bell','鈴の首かざり','N',60],['muff-red','しましまマフラー','N',90],['muff-rib','ゴム編みのマフラー','N','pat4'],['muff-rope','なわ編みのマフラー','N','rope'],['lace','レースのえり','N','bird'],
  ['wrist','ポンポンのうでわ','G',50],['mitt-red','ハートの手ぶくろ','G',90],['mitt-sky','青い手ぶくろ','G','hour3'],
@@ -31,9 +31,7 @@ const ITEMS=[
  ['b-mush','きのこのバッジ','B',40],['b-star','にこにこ星のバッジ','B',40],['b-maple','もみじのバッジ','B',40],['b-cookie','くまクッキーのバッジ','B',50],['b-pocha','ぽちゃまるのバッジ','B',60],['b-budou','ぶどうくんのバッジ','B',60],['b-rope','なわ編みのバッジ','B',70],['b-rosette','編み物リボンバッジ','B',80],['b-fuji','ふじ山のバッジ','B',50,'newyear'],
  ['bigbow','せなかの大きなリボン','C',120],['leafwing','葉っぱのはね','C',160],['cape','赤いマント','C',160],['nightcape','星空のマント','C',200],['butterfly','ちょうのはね','C',210],['wing','白いつばさ','C',240],
  ['b-heart','ハートのバッジ','B',30],['b-flower','花のバッジ','B',30],['b-meri','メリのバッジ','B',60],['b-yarn','毛糸玉のバッジ','B','rows100'],['b-key','ひみつのかぎバッジ','B','les9'],
- // 足（Y）。ぽちゃまるだけ。絵は tools/forest-art/kutsu.py。やめる時は、この行と WSLOT の 'Y' を消せば、買った分の毛糸は、自分で元にもどる
- ['sh-sock','しましまくつした','Y',50],['sh-red','赤いくつ','Y',60],['sh-snk','青いスニーカー','Y',80],['sh-naga','黄色い長ぐつ','Y',80],['sh-room','ポンポンのルームシューズ','Y',90],['sh-moko','もこもこブーツ','Y',110],
- // 頭にのるお友だち（P）。ぶどうくんだけ。顔のある生き物なので、絵は Gemini（tools/forest-art/tomo.py で切り抜く）
+ // 頭にのるお友だち（P）。顔のある生き物なので、絵は Gemini（tools/forest-art/tomo.py で切り抜く）
  ['tm-kotori','青いことり','P',160],['tm-hitsuji','ふわふわひつじ','P',160],['tm-usagi','まんまるうさぎ','P',160],['tm-koneko','ぶちのこねこ','P',160],['tm-hamu','白いハムスター','P',160],
  // ほっぺ（O）。シールとペイント。絵は tools/forest-art/hoho.py
  ['ck-rose','ほんのりピンク','O',30],['ck-heart','ハートのシール','O',40],['ck-star','お星さまのシール','O',40],['ck-guru','ぐるぐるペイント','O',40],['ck-flower','お花のシール','O',50],['ck-paw','ねこの足あとペイント','O',50],['ck-ichigo','いちごのシール','O',60],['ck-keito','毛糸玉のシール','O',60],['ck-niji','にじのシール','O',70],
@@ -60,7 +58,7 @@ const ITEMS=[
  ['kabocha','かぼちゃのランタン','s','gift','halloween'],['hang-obake','おばけのかざり','h',120,'halloween'],['kabohat','かぼちゃのぼうし','H',110,'halloween'],['bat','コウモリのはね','C',130,'halloween']
 ].map(([id,n,k,c,sea])=>({id,n,k,c,sea}));
 // 着る場所 [種類, 名前, つけられる人（書かなければ、2人とも）]
-const WSLOT=[['H','あたま'],['P','お友だち',['budou']],['E','めがね'],['O','ほっぺ'],['N','くび'],['G','手ぶくろ'],['I','持ち物'],['B','むね'],['C','せなか'],['Y','足',['pocha']],['A','エフェクト']],isWear=i=>WSLOT.some(([k])=>k===i.k),WHO_WEAR=['pocha','budou'],canWear=(w,k)=>WSLOT.some(s=>s[0]===k&&(!s[2]||s[2].includes(w))),slotsOf=w=>WSLOT.filter(([k])=>canWear(w,k)),wearer=(w,k)=>canWear(w,k)?w:WHO_WEAR.find(x=>canWear(x,k));
+const WSLOT=[['H','あたま'],['P','お友だち'],['E','めがね'],['O','ほっぺ'],['N','くび'],['G','手ぶくろ'],['I','持ち物'],['B','むね'],['C','せなか'],['A','エフェクト']],isWear=i=>WSLOT.some(([k])=>k===i.k),WHO_WEAR=['pocha','budou'],canWear=(w,k)=>WSLOT.some(s=>s[0]===k&&(!s[2]||s[2].includes(w))),slotsOf=w=>WSLOT.filter(([k])=>canWear(w,k)),wearer=(w,k)=>canWear(w,k)?w:WHO_WEAR.find(x=>canWear(x,k));
 /* トロフィー [ID, 名前, 種類, 数える物（stats() の名前）, 単位, [銅, 銀, 金], せつめい]。お店では売らない。絵は img/room/tp-ID-1〜3.webp */
 const TROPHY=[
  ['rows','だんのトロフィー','s','rows','だん',[100,500,2000],'編んだ段の合計'],['hours','時間のトロフィー','s','hours','時間',[5,30,100],'編んだ時間の合計'],
