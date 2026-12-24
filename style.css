@@ -281,7 +281,7 @@ footer{color:#eaf5dd;font-size:14px;padding:22px 4px 0;text-shadow:0 1px 3px #0c
 @media(prefers-reduced-motion:no-preference){.g-win.new .g-pop u{display:block;opacity:0;animation:g-fall 2.6s var(--d) ease-in 2}.g-win.new .g-cv{animation:g-in .7s cubic-bezier(.2,1.6,.4,1)}}@keyframes g-fall{0%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(560px) rotate(300deg)}}@keyframes g-in{0%{transform:scale(.3)}}
 .g-win .say .nb{white-space:nowrap}
 /* 大きいぼうしをかぶっている時（chara.js が .hat をつける）は、ふきだしを、ぼうしの上に出す */
-.po:has(.hat)>p,.h-c:has(.hat)>p{bottom:122%}
+.po:has(.hat)>p,.h-c:has(.hat)>p{bottom:122%}.po:has(.hat)>.bang{left:88%}
 
 /* 音楽のオン・オフ（bgm.js）。「ホームに追加」は、その下。へやでは、左どなり */
 #bgm{position:absolute;right:6px;top:60px;z-index:5;display:flex;align-items:center;gap:5px;min-height:46px;padding:4px 11px 5px 9px;font-size:10px;line-height:1.3;text-align:left;white-space:nowrap}
