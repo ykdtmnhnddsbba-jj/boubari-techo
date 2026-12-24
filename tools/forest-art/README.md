@@ -14,6 +14,7 @@
 | `fx.py` | きせかえのエフェクト。`ART_S=24 python3 fx.py all` → `python3 fx.py post` で、`img/wear/fx-名前.webp`（お店の絵）と `fx-名前-p.webp`（動く小さな絵のならび）まで出る |
 | `hoho.py` | きせかえの「ほっぺ」。`ART_S=24 python3 hoho.py all` で、`img/wear/ck-名前.webp` まで出る。かたほうだけ描く |
 | `tomo.py` | 頭にのる「お友だち」の切り抜き。顔のある生き物は、Blender で作らず Gemini に頼む（たろうの希望）。元絵と指示文は、プロジェクトのファイル `design/着せ替えを分ける/お友だち/` |
+| `nikko.py` | 「お友だち」の笑顔。元絵の目と口だけを変えて、`tomo.py` にわたす |
 | `ceil.py` | 天井 `ceil-*`、ライト `it-light-*`、つるす物 `it-hang-*`、窓わく `win-*`、カーテン `cur-*` |
 | `season.py` | 季節の品（節分〜ハロウィン） |
 | `trophy.py` | 1つずつ形のちがうトロフィー `tp-名前-1`（`room.py` の道具を使う） |

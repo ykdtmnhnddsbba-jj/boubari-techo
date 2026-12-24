@@ -1,9 +1,12 @@
+# お友だちの笑顔。もとの絵の目を、まわりの毛の色でぬって「＾＾」をかき、口を小さくあける（ことりは目だけ）。ほかの所は変えない
+#   pip install numpy pillow scipy ； python3 nikko.py 元絵のフォルダー 書き出すフォルダー ； python3 tomo.py 書き出したフォルダー（→ img/wear/tm-名前_s.webp）
+#   M=口の場所 [まん中のよこ, 線の分かれ目のたて, 線のいちばん下のたて, はばの半分]。新しい子を足す時は、ここに足す
 import sys,numpy as np
-from PIL import Image,ImageFilter
+from PIL import Image,ImageDraw,ImageFilter
 from scipy import ndimage as N
 from scipy.sparse import lil_matrix
 from scipy.sparse.linalg import spsolve
-D='/tmp/sm/'
+D=sys.argv[1]+'/'
 def eyes(F):
     d=F.sum(2)<230; d=N.binary_closing(d,iterations=3); l,n=N.label(d); s=[(int((l==i).sum()),i) for i in range(1,n+1)]
     r=[]
@@ -11,10 +14,6 @@ def eyes(F):
         y,x=np.where(l==i); h,w=np.ptp(y)+1,np.ptp(x)+1
         if .6<h/w<1.7 and a>.55*h*w: r.append((x.mean(),y.mean(),w,h))
     return sorted(r[:2])
-if __name__=='__main__':
-    for n in ['kotori','hitsuji','usagi','koneko','hamu']:
-        F=np.asarray(Image.open(D+n+'.jpeg').convert('RGB')).astype(float); print(n,[tuple(round(float(v)) for v in e) for e in eyes(F)])
-from PIL import ImageDraw
 SS=4
 M={'hitsuji':(512,515,523,41),'usagi':(512,595,604,43),'koneko':(512,515,532,48),'hamu':(512,479,496,61)}
 def stroke(img,pts,ws,col,sheen=0):
@@ -58,8 +57,4 @@ def smile(n,mouth=True):
         stroke(F,U,[H*.085]*80,(128,70,48))
     return np.clip(F,0,255)
 if __name__=='__main__':
-    S=Image.new('RGB',(2000,1260))
-    for i,n in enumerate(['kotori','hitsuji','usagi','koneko','hamu']):
-        for j,im in enumerate((np.asarray(Image.open(D+n+'.jpeg').convert('RGB')),smile(n,False),smile(n))):
-            im=Image.fromarray(im.astype('u1')); im.save(f'/tmp/sm/{n}-{j}.png'); c=(512,470); S.paste(im.crop((262,270,762,790)).resize((400,416),Image.LANCZOS),(i*400,j*420))
-    S.save('/tmp/s.png')
+    for n in ['kotori','hitsuji','usagi','koneko','hamu']: Image.fromarray(smile(n).astype('u1')).save(f'{sys.argv[2]}/{n}_s.png'); print(n)
