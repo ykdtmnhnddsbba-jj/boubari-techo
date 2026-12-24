@@ -22,7 +22,7 @@ let bdEl=null,bdLast=[],bdT=0;
 function buddyIn(box){const st=stats(),n=st.day[ymd()]||0;let first=false;
  if(!bdEl){const w=Math.random()<.5?'pocha':'budou';bdEl=document.createElement('div');bdEl.className='bd '+w;bdEl.dataset.w=w;bdEl.innerHTML=`<p hidden aria-hidden="true"></p><div>${chara(w)}</div>`;bdEl.querySelector('canvas').addEventListener('click',()=>buddy('tap'));first=true}
  box.append(bdEl);if(first){const g=()=>{if(!bdEl)return;pop.open||popQ.length?setTimeout(g,400):buddy(tm?'timing':n?'openN':'open',{n})};g()}}
-function buddy(k,v={}){if(!bdEl)return;const w=bdEl.dataset.w,[mv,L]=BUD[k],P=[...L.a,...L.a,...(L[w[0]]||[])],it=w==='pocha'&&k==='tap'&&['H','N','B'].map(q=>worn(w,q)).find(Boolean);if(it)P.push(`「${ITEM[it].n}」、にあう@？`,`「${ITEM[it].n}」、おきにいり@`);
+function buddy(k,v={}){if(!bdEl)return;const w=bdEl.dataset.w,[mv,L]=BUD[k],P=[...L.a,...L.a,...(L[w[0]]||[])],it=w==='pocha'&&k==='tap'&&['H','N','B','A'].map(q=>worn(w,q)).find(Boolean);if(it)P.push(`「${ITEM[it].n}」、にあう@？`,`「${ITEM[it].n}」、おきにいり@`);
  const ok=P.filter(x=>!/\{(\w)\}/.test(x.replace(/\{(\w)\}/g,(m,q)=>q in v?'':m)));let c=ok.filter(x=>!bdLast.includes(x));if(!c.length)c=ok.filter(x=>x!==bdLast[0]);if(!c.length)c=ok;if(!c.length)return;const s=c[Math.floor(Math.random()*c.length)];bdLast=[s,...bdLast].slice(0,5);
  const p=bdEl.querySelector('p'),d=bdEl.querySelector('div');p.textContent=s.replace(/\{(\w)\}/g,(m,q)=>v[q]).replace(/@/g,END[w]);p.hidden=false;clearTimeout(bdT);bdT=setTimeout(()=>{p.hidden=true},k==='fin'||k==='stop'?5000:3200);
  d.className='';void d.offsetWidth;d.className='m-'+mv;if(mv!=='nod')requestAnimationFrame(()=>hop(d.firstElementChild))}

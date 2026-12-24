@@ -11,6 +11,7 @@
 | `ui.py` | 看板 `sign`、紙のふち `frame`、かざり `sprig`、ボタン `btn-*`、吹き出し `bub-*`・`tail-*`、地図の小物 `stops`、`peg`・`beads`・`medals` |
 | `room.py` | ぽちゃまるの部屋。壁 `wall-*`、床 `floor-*`、ラグ `rug-*`、窓・たな・とびら `fix-*`、小物 `it-*`、お店 `shop-*`、メニューの絵 `ic-*` |
 | `more.py` | お店の品ぞろえその2。めがね・せなか・手に持つ物、模様のラグ・かべ紙・ゆか、お正月の物。`python3 more.py 名前…` |
+| `fx.py` | きせかえのエフェクト。`ART_S=24 python3 fx.py all` → `python3 fx.py post` で、`img/wear/fx-名前.webp`（お店の絵）と `fx-名前-p.webp`（動く小さな絵のならび）まで出る |
 | `ceil.py` | 天井 `ceil-*`、ライト `it-light-*`、つるす物 `it-hang-*`、窓わく `win-*`、カーテン `cur-*` |
 | `season.py` | 季節の品（節分〜ハロウィン） |
 | `trophy.py` | 1つずつ形のちがうトロフィー `tp-名前-1`（`room.py` の道具を使う） |

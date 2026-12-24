@@ -28,7 +28,7 @@ function stats(){const day={},pj={},tool={},min={},pmin={},all={};let rows=0,min
  const lt=Object.keys(S.mopen);st.ltr=lt.length;st.ltw=lt.filter(k=>k[0]==='w').length;      // 開けた手紙と、そのうち、週のまとめ
  st.tpn=TROPHY.filter(t=>t.g.length===1&&tier(t.id)).length;st.set=CASE.filter(([c])=>{const L=TROPHY.filter(t=>t.sr===c);return L.length&&L.every(t=>tier(t.id)===t.g.length)}).length;
  st.wkn=Object.keys(wk).length;const ms=new Set(Object.keys(mo).map(m=>+m.slice(5)));st.mon=ms.size;for(let m=1;m<13;m++)st['m'+m]=ms.has(m)?1:0;
- st.fit=Math.max(0,...WHO_WEAR.map(w=>WSLOT.filter(([k])=>worn(w,k)).length));st.deco=ITEMS.filter(i=>'rWF'.includes(i.k)&&owned(i)).length;st.x_val=vis('-02-14');st.x_hina=vis('-03-03');st.x_kodo=vis('-05-05');st.x_ten=Object.values(day).includes(10)?1:0;st.x_hr=Object.values(min).includes(60)?1:0;st.x_we=D.some((d,i)=>i&&gap(i)===1&&unymd(d).getDay()===0)?1:0;st.x_tri=['meri','pocha','budou'].every(c=>TROPHY.some(t=>t.sr===c&&tier(t.id)))?1:0;
+ st.fit=Math.max(0,...WHO_WEAR.map(w=>WSLOT.filter(([k])=>k!=='A'&&worn(w,k)).length));st.deco=ITEMS.filter(i=>'rWF'.includes(i.k)&&owned(i)).length;st.x_val=vis('-02-14');st.x_hina=vis('-03-03');st.x_kodo=vis('-05-05');st.x_ten=Object.values(day).includes(10)?1:0;st.x_hr=Object.values(min).includes(60)?1:0;st.x_we=D.some((d,i)=>i&&gap(i)===1&&unymd(d).getDay()===0)?1:0;st.x_tri=['meri','pocha','budou'].every(c=>TROPHY.some(t=>t.sr===c&&tier(t.id)))?1:0;
 st.hall=hallCount(st);st.hot=Object.keys(S.flag).filter(k=>k.startsWith('h.')).length;
  for(const f of['hop','early','snow','rainbow'])st['x_'+f]=S.flag[f]?1:0;return st}
 const owned=i=>i.c===0||(i.c==='tp'?tier(i.id)>0:(typeof i.c==='number'||i.c==='gift'||i.c==='xmas'?!!S.own[i.id]:!!S.seen[i.c]));
@@ -306,8 +306,8 @@ function stage(st,y){const A=$id('stall'),q=s=>A.querySelector(s),i=ITEM[dSel],m
  else q('.st-r').innerHTML='';
  // メリのひとことと、ボタン
  const o=i&&owned(i),b=i&&bdOf(i),wr=i&&isWear(i),can=i&&!o&&typeof i.c==='number'&&y>=i.c,now=o&&(wr?S.wear[dWho+'.'+i.k]===i.id:at?slotOf(...at)===i.id:S.deco[i.k]===i.id);
- q('#st-t').innerHTML=!i?`<b>店長のメリ</b>${mode==='w'?'小物をおすと、着てみられるめり。':HELLO[new Date().getDate()%3]}`:`<b>${i.n}</b>${o?now?wr?'着ているめり。もう一度おすと、ぬげるめり。':'いま、かざってあるめり。':wr?'もっているめり。着てみるめり？':'もっているめり。ここに置くめり？':b?`実績「${b.n}」でもらえるめり。<small>${b.d}</small>`:i.c==='gift'?'この季節に来ると、もらえるめり。':can?`毛糸${i.c}と、こうかんめり。`:`毛糸${i.c}。あと${i.c-y}で、こうかんできるめり。`}`;
- const B=[];if(!wr&&at&&pv.list.length>1)B.push('<button data-z="next">べつの場所</button>');if(can)B.push('<button class="go" data-z="buy">こうかん</button>');else if(o&&wr){if(!now)B.push('<button class="go" data-z="on">着る</button>')}else if(o&&!now)B.push('<button class="go" data-z="put">かざる</button>');
+ q('#st-t').innerHTML=!i?`<b>店長のメリ</b>${mode==='w'?'小物をおすと、着てみられるめり。':HELLO[new Date().getDate()%3]}`:`<b>${i.n}</b>${o?now?wr?i.k==='A'?'つけているめり。もう一度おすと、はずれるめり。':'着ているめり。もう一度おすと、ぬげるめり。':'いま、かざってあるめり。':wr?`もっているめり。${i.k==='A'?'つけて':'着て'}みるめり？`:'もっているめり。ここに置くめり？':b?`実績「${b.n}」でもらえるめり。<small>${b.d}</small>`:i.c==='gift'?'この季節に来ると、もらえるめり。':can?`毛糸${i.c}と、こうかんめり。`:`毛糸${i.c}。あと${i.c-y}で、こうかんできるめり。`}`;
+ const B=[];if(!wr&&at&&pv.list.length>1)B.push('<button data-z="next">べつの場所</button>');if(can)B.push('<button class="go" data-z="buy">こうかん</button>');else if(o&&wr){if(!now)B.push('<button class="go" data-z="on">'+(i.k==='A'?'つける':'着る')+'</button>')}else if(o&&!now)B.push('<button class="go" data-z="put">かざる</button>');
  q('.st-b').innerHTML=B.join('');
  const put1=()=>{if(wr){S.wear[dWho+'.'+i.k]=i.id;if(tryOn)delete tryOn[i.k];save()}else if(at)put(...at,i.id);else{setDeco(i.k,i.id);save()}};
  A.querySelectorAll('[data-z]').forEach(e=>e.onclick=()=>{const z=e.dataset.z;

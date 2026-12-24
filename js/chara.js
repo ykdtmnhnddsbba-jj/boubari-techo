@@ -33,20 +33,20 @@ const PLACE={'rib-red':[.17,.055,.27,.32],'rib-sky':[.17,.055,.27,.32],star:[.19
 const PLACE_W={budou:{cap:[0,-.138,.43,0],aran:[0,-.149,.43,0],frog:[0,-.11,.45,0],catear:[0,-.124,.45,0],berry:[0,-.122,.45,0],oni:[0,-.118,.45,0],santa:[.02,-.132,.48,0],nightcap:[.03,-.133,.52,0],acornhat:[0,-.124,.46,0],mushhat:[0,-.125,.56,0],kabohat:[0,-.144,.47,0],mochihat:[0,-.139,.41,0],sheephat:[0,-.09,.55,0],kabuto:[0,-.12,.52,0],beret:[0,-.103,.5,0],grad:[0,-.095,.6,-.03],king:[0,-.063,.37,0],bunny:[0,-.084,.4,0],straw:[0,-.086,.64,-.03],kerchief:[0,-.059,.6,0],wizard:[0,-.136,.58,0],crownf:[0,-.016,.5,0],leafband:[0,-.014,.5,0],sprout:[0,-.104,.22,0],earmuff:[0,.11,.73,0],pomhair:[0,.03,.6,0],'rib-red':[.185,.035,.22,.4],'rib-sky':[.185,.035,.22,.4],star:[.185,.035,.16,.3],clover:[.185,.035,.16,.3],flakepin:[.185,.035,.18,.1],pins:[.2,.035,.2,.1],kanzashi:[.185,.065,.22,.1],sakurapin:[.21,.04,.2,.1],'g-heart':[0,-.002,.29,0],'g-star':[0,-.004,.3,0],'g-flower':[0,-.004,.285,0],wrist:[0,-.032,.1,0],bangle:[0,-.032,.105,0],'muff-red':[0,.09,.355,0],'muff-rib':[0,.09,.355,0],'muff-rope':[0,.09,.355,0],'muff-nordic':[0,.095,.355,0],'muff-pom':[0,.1,.355,0],bell:[0,.062,.335,0],lace:[0,.057,.345,0],frill:[0,.06,.355,0],snood:[0,.07,.38,0],cape:[0,.06,.72,0],nightcape:[0,.06,.72,0],bigbow:[0,.05,.71,0],leafwing:[0,-.05,.72,0],bat:[0,-.05,.72,0],wing:[0,-.03,.72,0],butterfly:[0,-.02,.7,0],ukiwa:[0,.13,.8,0,'ring'],candy:[-.005,.02,.115,.1,'hold'],wand:[-.005,.01,.115,.12,'hold'],bouquet:[-.01,0,.17,.1,'hold'],fan:[-.005,0,.15,.1,'hold'],kasa:[-.01,-.015,.2,.05,'hold']}};
 // 絵をかく範囲 [左, 上, はば, 高さ]。1が canvas の1辺。ぼうしの上や、はねの横が切れないように、着ている時だけ、箱の外まで広げてかく（場所や体の大きさはかわらない）。
 // はみ出してかけないブラウザでは、少し小さくして、箱の中におさめる
-const BOX=[0,0,1,1],SPILL=CSS.supports('object-view-box','inset(0)'),area=(top,over)=>{const u=top<.15?SPILL?.42:Math.max(0,.07-top):0,e=over?.1:0;if(!u&&!e)return BOX;if(SPILL)return[-e,-u,1+e*2,1+u];const l=Math.max(1+u,1+e*2);return[.5-l/2,1-l,l,l]};
-const WI={},DR={},WK=['C','N','G','B','E','H'],BARE=WK.map(()=>'').join(),placeOf=(w,id)=>PLACE_W[w]&&PLACE_W[w][id]||PLACE[id];let tryOn=null;                    // tryOn=お店でためしに着ている小物 {who, 種類:小物のID（''は、はずした所）}
+const BOX=[0,0,1,1],SPILL=CSS.supports('object-view-box','inset(0)'),area=(top,over,fx)=>{const u=top<.15?SPILL?.42:Math.max(0,.07-top):fx?.12:0,e=over||fx?.1:0;if(!u&&!e)return BOX;if(SPILL)return[-e,-u,1+e*2,1+u];const l=Math.max(1+u,1+e*2);return[.5-l/2,1-l,l,l]};
+const WI={},DR={},WK=['C','N','G','B','E','H','A'],BARE=WK.map(()=>'').join(),placeOf=(w,id)=>PLACE_W[w]&&PLACE_W[w][id]||PLACE[id];let tryOn=null;                    // tryOn=お店でためしに着ている小物 {who, 種類:小物のID（''は、はずした所）}
 const worn=(w,k)=>{if(tryOn&&tryOn.who===w&&k in tryOn)return tryOn[k];const v=S.wear&&S.wear[w+'.'+k];return v&&ITEM[v]&&owned(ITEM[v])?v:''};
 function dress(w){if(!SPOT[w])return'';const ids=WK.map(k=>worn(w,k)),key=ids.join();if((DR[w]?DR[w].key:BARE)===key)return key;
- const L=ids.filter(Boolean).map(id=>WI[id]||(WI[id]=Object.assign(new Image(),{src:`img/wear/${id}.webp?v=1`})));if(L.some(i=>!i.complete))return DR[w]?DR[w].key:BARE;      // 絵がとどくまで、前の姿のまま
+ const L=ids.filter(Boolean).map(id=>WI[id]||(WI[id]=Object.assign(new Image(),{src:`img/wear/${id}${ITEM[id].k==='A'?'-p':''}.webp?v=1`})));if(L.some(i=>!i.complete))return DR[w]?DR[w].key:BARE;      // 絵がとどくまで、前の姿のまま
  const P=SPOT[w],h=ids[5],hd=h&&WI[h],hp=hd&&placeOf(w,h);     // ぼうしの上が切れないように、ジャンプの高さをおさえる
- const over=ids.some(id=>id&&ITEM[id].k==='C'||id&&placeOf(w,id)[4]==='hold'),top=hd&&hd.naturalWidth?P.H[1]+hp[1]*P.H[2]-hp[2]*P.H[2]*hd.naturalHeight/hd.naturalWidth/2:1,R=area(top,over);
- DR[w]={key,top,R,pic:PIC[w].map(base=>{const n=640,mk=()=>{const c=document.createElement('canvas');c.width=Math.round(n*R[2]);c.height=Math.round(n*R[3]);const x=c.getContext('2d');x.translate(-R[0]*n,-R[1]*n);return[c,x]},[c,x]=mk();
+ const over=ids.slice(0,6).some(id=>id&&ITEM[id].k==='C'||id&&placeOf(w,id)[4]==='hold'),top=hd&&hd.naturalWidth?P.H[1]+hp[1]*P.H[2]-hp[2]*P.H[2]*hd.naturalHeight/hd.naturalWidth/2:1,R=area(top,over,SPILL&&ids[6]);
+ DR[w]={key,top,R,fx:ids[6],pic:PIC[w].map(base=>{const n=640,mk=()=>{const c=document.createElement('canvas');c.width=Math.round(n*R[2]);c.height=Math.round(n*R[3]);const x=c.getContext('2d');x.translate(-R[0]*n,-R[1]*n);return[c,x]},[c,x]=mk();
   const wear=(id,front)=>{const im=WI[id];if(!id||!im.naturalWidth)return;const k=ITEM[id].k,[dx,dy,wd,rt,how]=placeOf(w,id),put=(x,px,py,q,r,flip)=>{const a=wd*q*n,b=a*im.naturalHeight/im.naturalWidth*(how==='ring'?.36:1);x.save();x.translate(px*n,py*n);if(flip)x.scale(-1,1);x.rotate(r);if(front){x.beginPath();x.rect(-a,0,a*2,b);x.moveTo(n*.367,0);x.ellipse(0,0,n*.367,b*.26,0,0,Math.PI);x.closePath();x.clip('evenodd')}x.drawImage(im,-a/2,-b/2,a,b);x.restore()};
    if(k==='G'&&how!=='hold')return P.G.forEach(([px,py],i)=>put(x,px,py+dy,P.Gs,P.Gr[id==='wrist'||id==='bangle'?1:0],i===1));
    const[px,py,q]=P[how==='hold'?'I':k],cut=k==='N'&&P.wrap&&id!=='tie';if(!cut)put(x,px+dx*q,py+dy*q,q,rt);
    if(cut){const[c2,y]=mk();put(y,px+dx*q,py+dy*q,q,rt);y.globalCompositeOperation='destination-in';y.drawImage(base,0,0,n,n);x.drawImage(c2,R[0]*n,R[1]*n)}
    if(how==='hold'&&P.hand&&id!=='yarnbag'){const[c2,y]=mk(),[hx,hy,hr]=P.hand.map(v=>v*n),g=y.createRadialGradient(hx,hy,hr*.72,hx,hy,hr);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');y.fillStyle=g;y.fillRect(hx-hr,hy-hr,hr*2,hr*2);y.globalCompositeOperation='source-in';y.drawImage(base,0,0,n,n);x.drawImage(c2,R[0]*n,R[1]*n)}};
-  wear(ids[0]);x.drawImage(base,0,0,n,n);if(ids[0]&&placeOf(w,ids[0])[4]==='ring')wear(ids[0],1);ids.slice(1).forEach(id=>wear(id));return c})};if(GL)GL.forget(w);return key}
+  wear(ids[0]);x.drawImage(base,0,0,n,n);if(ids[0]&&placeOf(w,ids[0])[4]==='ring')wear(ids[0],1);ids.slice(1,6).forEach(id=>wear(id));return c})};if(GL)GL.forget(w);return key}
 const look=w=>DR[w]?DR[w].pic:PIC[w];
 const rect=w=>DR[w]?DR[w].R:BOX,ready=w=>PIC[w].every(i=>i.complete&&i.naturalWidth);
 
@@ -103,6 +103,7 @@ function animate(t){
   m.x.clearRect(0,0,cw,ch);
   if(GL&&GL.draw(w,cw,ch,f))m.x.drawImage(GL.cv,0,0,cw,ch,0,0,cw,ch);
   else{m.x.save();m.x.scale(cw/w1,ch/h1);m.x.translate(.5-X,.92-f.up-Y);m.x.rotate(f.sway*1.5);m.x.scale(f.sx,f.sy);m.x.drawImage(look(w)[glad?1:0],X-.5,Y-.92,w1,h1);m.x.restore()}
+  if(DR[w]&&DR[w].fx)fxDraw(m.x,DR[w].fx,WI[DR[w].fx],X,Y,cw/w1,m.ft=mv?(m.ft??m.s*9)+dt/1000*(1+m.arm*1.1)*(1-ze*.6):4,1-ze*.45,box.width<120);      // エフェクト（fx.js）。ジャンプの間は元気に、眠っている間はゆっくり、うすく
   m.drawn=true;m.dk=dk}
  requestAnimationFrame(animate)}
 requestAnimationFrame(animate);

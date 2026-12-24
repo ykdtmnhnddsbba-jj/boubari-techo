@@ -31,6 +31,9 @@ const ITEMS=[
  ['b-mush','きのこのバッジ','B',40],['b-star','にこにこ星のバッジ','B',40],['b-maple','もみじのバッジ','B',40],['b-cookie','くまクッキーのバッジ','B',50],['b-pocha','ぽちゃまるのバッジ','B',60],['b-budou','ぶどうくんのバッジ','B',60],['b-rope','なわ編みのバッジ','B',70],['b-rosette','編み物リボンバッジ','B',80],['b-fuji','ふじ山のバッジ','B',50,'newyear'],
  ['bigbow','せなかの大きなリボン','C',120],['leafwing','葉っぱのはね','C',160],['cape','赤いマント','C',160],['nightcape','星空のマント','C',200],['butterfly','ちょうのはね','C',210],['wing','白いつばさ','C',240],
  ['b-heart','ハートのバッジ','B',30],['b-flower','花のバッジ','B',30],['b-meri','メリのバッジ','B',60],['b-yarn','毛糸玉のバッジ','B','rows100'],['b-key','ひみつのかぎバッジ','B','les9'],
+ // エフェクト（体のまわりで動く絵）。種類: A。動き方は js/fx.js の FX。絵は img/wear/（fx-名前=お店の絵、fx-名前-p=動く小さな絵）
+ ['fx-kira','きらきらお星さま','A',120],['fx-heart','ふわふわハート','A',130],['fx-leaf','葉っぱのダンス','A',130],['fx-petal','花びらのまい','A',140],['fx-snow','ひらひら雪','A',140],['fx-note','音ぷのメロディー','A',150],['fx-bubble','シャボン玉','A',160],
+ ['fx-hotaru','ほたるのあかり','A',180],['fx-yarn','くるくる毛糸玉','A',200],['fx-fly','ちょうちょのおさんぽ','A',200],['fx-moon','月と星のわ','A',240],
  // 天井まわりと窓（第2弾）。T=天井 L=ライト h=天井からつるす M=まど K=カーテン。c:0 は、はじめから持っている
  ['ceil-wood','木の天井','T',0],['ceil-beam','太いはりの天井','T',160],['ceil-check','ギンガムの天井','T',150],['ceil-flower','花の天井','T',170],['ceil-white','白い組み天井','T',180],['ceil-tent','しましまテント','T',200],['ceil-cloud','雲の天井','T',200],['ceil-lace','レースの天井','T',210],['ceil-knit','編みこみの天井','T',220],['ceil-leaf','葉っぱの天井','T',240],['ceil-star','星空の天井','T',280],['ceil-glass','ステンドグラスの天井','T',360],
  ['light-wood','木のかさのライト','L',0],['light-lantern','ランタンのライト','L',110],['light-yarn','毛糸玉のライト','L',120],['light-paper','花のちょうちん','L',130],['light-mush','きのこのライト','L',150],['light-star','お星さまのライト','L',160],['light-lace','レースのかさのライト','L',170],['light-cloud','雲のライト','L',170],['light-bell','すずらんのライト','L',190],['light-moon','お月さまのライト','L',200],['light-chande','シャンデリア','L',450],
@@ -50,7 +53,7 @@ const ITEMS=[
  ['dango','お月見だんご','s','gift','autumn'],['kuri','くりのかご','s',60,'autumn'],['acornhat','どんぐりぼうし','H',100,'autumn'],['hang-momiji','もみじのかざり','h',120,'autumn'],['rug-momiji','もみじのラグ','r',160,'autumn'],
  ['kabocha','かぼちゃのランタン','s','gift','halloween'],['hang-obake','おばけのかざり','h',120,'halloween'],['kabohat','かぼちゃのぼうし','H',110,'halloween'],['bat','コウモリのはね','C',130,'halloween']
 ].map(([id,n,k,c,sea])=>({id,n,k,c,sea}));
-const WSLOT=[['H','あたま'],['E','めがね'],['N','くび'],['G','手'],['B','むね'],['C','せなか']],isWear=i=>'HENGBC'.includes(i.k),WHO_WEAR=['pocha','budou'];
+const WSLOT=[['H','あたま'],['E','めがね'],['N','くび'],['G','手'],['B','むね'],['C','せなか'],['A','エフェクト']],isWear=i=>'HENGBCA'.includes(i.k),WHO_WEAR=['pocha','budou'];
 /* トロフィー [ID, 名前, 種類, 数える物（stats() の名前）, 単位, [銅, 銀, 金], せつめい]。お店では売らない。絵は img/room/tp-ID-1〜3.webp */
 const TROPHY=[
  ['rows','だんのトロフィー','s','rows','だん',[100,500,2000],'編んだ段の合計'],['hours','時間のトロフィー','s','hours','時間',[5,30,100],'編んだ時間の合計'],
