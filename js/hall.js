@@ -24,7 +24,7 @@ function hallPage(){const st=stats(),H=$id('hall');checkBadges();if(!HALL.some(r
  // ほかの部屋へ、すぐうつれるように、ひらいている部屋の絵も先に読んでおく（1回だけ）
  if(!hPre&&!saver()){hPre=1;const bg=H.querySelector('.h-bg'),go=()=>HALL.forEach(q=>{if(q!==r&&hallOpen(q,st))new Image().src=`img/hall/${q.id}.webp?v=1`});if(bg)bg.complete?go():bg.addEventListener('load',go,{once:true})}}
 function hallPick(r,i,cur){const L=TROPHY.filter(t=>hallOk(r,t)&&tier(t.id)),now=hallSlots(r);
- sheet.firstElementChild.innerHTML=`<h2>かざるトロフィー</h2>${L.length?'':'<p>この部屋にかざれるトロフィーは、まだないよ。編んで集めよう。</p>'}${cur?OFF_NOTE:''}<div class="grid">${L.map(t=>`<button data-i="${t.id}" aria-pressed="${t.id===cur}">${itemPic(t)}<span>${t.n}</span></button>`).join('')}</div><div class="row"><button data-z>とじる</button></div>`;
+ sheet.firstElementChild.innerHTML=`<h2>かざるトロフィー</h2>${L.length?'':'<p>この部屋にかざれるトロフィーは、まだないよ。編んで集めよう。</p>'}${cur?OFF_NOTE:''}${L.some(t=>t.id!==cur&&now.includes(t.id))?MOVE_NOTE:''}<div class="grid">${L.map(t=>pickBtn(t,cur,t.id!==cur&&now.includes(t.id)?'この部屋<wbr>にあるよ':'')).join('')}</div><div class="row"><button data-z>とじる</button></div>`;
  sheet.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const v=b.dataset.i===cur?'':b.dataset.i,j=now.indexOf(v);now.forEach((x,q)=>{if(x)S.hall[r.id+'.'+q]=x});if(v&&j>=0&&j!==i)S.hall[r.id+'.'+j]=cur;S.hall[r.id+'.'+i]=v;save();sheet.close();hallPage()});
  sheet.querySelector('[data-z]').onclick=()=>sheet.close();sheet.showModal()}
 // この部屋の人のおしゃべり。かざってあるトロフィーのことも話す

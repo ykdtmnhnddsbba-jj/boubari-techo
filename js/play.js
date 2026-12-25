@@ -164,9 +164,12 @@ let said='';function talk(w='pocha',own){const p=room.querySelector('.po.'+w+' p
 const sheet=$id('sheet');sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});
 // もう一度おすと外せることの、ひとこと
 const OFF_NOTE='<p class="note off">いまの物をもう一度おすと、はずせるよ。</p>';
-function openSheet(t,items,on,cur,clear){sheet.firstElementChild.innerHTML=`<h2>${t}</h2>${items.length?'':'<p>まだ、ここに置ける小物がないよ。メリのお店で見つけよう。</p>'}${clear?OFF_NOTE:''}<div class="grid">${items.map(i=>`<button data-i="${i.id}" aria-pressed="${i.id===cur}">${itemPic(i)}<span>${i.n}</span></button>`).join('')}</div><div class="row"><button data-z>とじる</button></div>`;
+// ほかの場所にかざってある物は、絵をうすくして、下に場所を書く（at=場所の言葉。かざっていなければ ''）。えらぶと、ここへ移る
+const MOVE_NOTE='<p class="note off">うすい絵は、もうかざってある物。えらぶと、ここへ引っこすよ。</p>';
+const pickBtn=(i,cur,at)=>`<button data-i="${i.id}" ${at?'class="put"':''} aria-pressed="${i.id===cur}">${itemPic(i)}<span>${i.n}</span>${at?`<em>${at}</em>`:''}</button>`;
+function openSheet(t,items,on,cur,clear,at=()=>''){const A=items.map(i=>i.id===cur?'':at(i));sheet.firstElementChild.innerHTML=`<h2>${t}</h2>${items.length?'':'<p>まだ、ここに置ける小物がないよ。メリのお店で見つけよう。</p>'}${clear?OFF_NOTE:''}${A.some(Boolean)?MOVE_NOTE:''}<div class="grid">${items.map((i,n)=>pickBtn(i,cur,A[n])).join('')}</div><div class="row"><button data-z>とじる</button></div>`;
  sheet.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{on(clear&&b.dataset.i===cur?'':b.dataset.i);sheet.close();roomPage()});sheet.querySelector('[data-z]').onclick=()=>sheet.close();if(!sheet.open)sheet.showModal()}
-const pickItem=(r,s)=>{const k=ROOMS[r].sp[s][0],c=slotOf(r,s);openSheet({f:'ゆかに置く',w:'かべにかざる',s:'たなに置く',r:'ラグをしく',h:'天井からつるす'}[k],[...ITEMS,...TROPHY].filter(i=>i.k===k&&owned(i)),id=>put(r,s,id),c,!!c)};
+const pickItem=(r,s)=>{const k=ROOMS[r].sp[s][0],c=slotOf(r,s);openSheet({f:'ゆかに置く',w:'かべにかざる',s:'たなに置く',r:'ラグをしく',h:'天井からつるす'}[k],[...ITEMS,...TROPHY].filter(i=>i.k===k&&owned(i)),id=>put(r,s,id),c,!!c,i=>{const w=where(i.id);return w?(w[0]===r?'この部屋':ROOMS[w[0]].n.replace(/(.{4,})(部屋|テラス)$/,'$1<wbr>$2'))+'<wbr>にあるよ':''})};
 function pickDeco(k){const c=deco(k),off=CANOFF.includes(k);openSheet(DECO.find(d=>d[0]===k)[1],ITEMS.filter(i=>i.k===k&&owned(i)),id=>{setDeco(k,id||'none');save();toWindow(k)},c,off&&c);
  sheet.querySelector('h2').insertAdjacentHTML('afterend',`<div class="subs">${DECO.map(([q,n])=>`<button data-q="${q}" aria-pressed="${q===k}">${n}</button>`).join('')}</div>`);sheet.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>pickDeco(b.dataset.q));
  sheet.querySelector('[data-z]').insertAdjacentHTML('beforebegin','<button data-s>お店へ</button>');sheet.querySelector('[data-s]').onclick=()=>{sheet.close();cat=CAT.findIndex(([,f],n)=>n>1&&f({k}));subK=k;dSel='';pv=null;location.hash='shop'}}
