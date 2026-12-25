@@ -227,7 +227,7 @@ footer{color:#eaf5dd;font-size:14px;padding:22px 4px 0;text-shadow:0 1px 3px #0c
 .hw{margin:10px 0 0;padding:8px 14px;border-radius:16px;background:#fff6df;border:2px dashed #d8b57c}.hw summary{min-height:40px;display:flex;align-items:center;gap:8px;font-weight:900;cursor:pointer}.hw summary svg{width:24px;height:24px}.hw ol{margin:4px 0;padding-left:1.5em;font-weight:700}
 
 /* トロフィーをかざる部屋 */
-#hall{--ht:58px;position:relative;height:calc(100dvh - var(--menu));overflow:hidden;background:radial-gradient(110% 70% at 50% 40%,#ffffff2e,transparent),var(--hb,#4a2c1a)}
+#hall{--ht:58px;position:relative;height:calc(100dvh - var(--menu));overflow:hidden;touch-action:pan-y pinch-zoom}#hall,.h-pn{background:radial-gradient(110% 70% at 50% 40%,#ffffff2e,transparent),var(--hb,#4a2c1a)}.h-pn{position:absolute;z-index:1;inset:0;overflow:hidden}
 .h-top{position:absolute;z-index:130;left:0;right:0;top:0;height:var(--ht);display:flex;align-items:center;gap:6px;padding:0 6px;background:linear-gradient(#0d1f1a99,#0d1f1a55)}
 .h-x{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;font-size:30px;font-weight:900;line-height:1;color:#5b3a20;background:#fffaee;text-decoration:none}
 .h-t{display:flex;gap:6px;overflow:auto hidden;scrollbar-width:none;padding:4px}.h-t::-webkit-scrollbar{display:none}.h-t button[aria-pressed=true]{color:#fff;background:var(--berry);border-image:none;border-color:#ffe9cf;border-radius:14px}.h-t button{flex:none;min-height:46px;padding:4px 13px;font-size:15px;white-space:nowrap}
