@@ -28,31 +28,43 @@ function buddy(k,v={}){if(!bdEl)return;const w=bdEl.dataset.w,[mv,L]=BUD[k],P=[.
  d.className='';void d.offsetWidth;d.className='m-'+mv;if(mv!=='nod')requestAnimationFrame(()=>hop(d.firstElementChild))}
 addEventListener('hashchange',()=>{bdEl=null;clearTimeout(bdT)});
 
-/* 1つの作品が10だんのびるたびの、お祝い。play.js の logPage から fest(作品, 前の段, 今の段) で呼ぶ。
-   ・画面の上に重ねるだけで、さわれない（編みながら、つづけてボタンをおせる）。少しすると、ひとりでに消える（50の倍数の段は、セリフが長いので5.5秒、ほかは4秒）
-   ・+5や+10で10の倍数をとびこえた時も、1回だけ。へらしてから、また同じ段に来た時は、出ない（さいごにお祝いした段は、この端末の amizu.fest だけに置く。記録には入れない）
+/* 10だんごとのお祝い。2種類ある。play.js の logPage から fest(作品, 作品の前の段, 今の段, きょうの前の段, 今の段) で呼ぶ。
+   ・「ぜんぶで」＝その作品の、はじめからの段。「きょうだけで」＝きょう編んだ、ぜんぶの作品（編むモードもふくむ。「きろく」の上に出る数と同じ）。ほかの日の記録を直した時は、きょうの分は null で、出ない
+   ・1回おして両方が10の倍数をこえたら、1つの窓にまとめる
+   ・画面の上に重ねるだけで、さわれない（編みながら、つづけてボタンをおせる）。ひとりでに消える（ふつうは4秒。まとめた時と50の倍数は、読む物が多いので5.5秒）
+   ・+5や+10で10の倍数をとびこえた時も、1回だけ。へらしてから、また同じ段に来た時は、出ない（さいごにお祝いした段は、この端末の amizu.fest だけに置く。きょうの分は _d に [日にち, 段]。記録には入れない）
    ・実績やトロフィーの窓が出ている時は、とじてから出る */
-// ふつうのセリフは、作品ごとに始まりをずらして、順番に出す（2人の数をちがう数にしてあるので、組み合わせもかわる）。
-// FEST2 は特別な段。その数の物がなければ、100の倍数は c、50の倍数は l から順番に。{n}＝段、@＝語尾
-const FEST={p:['{n}だん、できた@！','やった@！ {n}だん@！','{n}だんも、編めた@！ すごい@！','ぼくの葉っぱも、ばんざい@！','{n}だんめ、とうちゃく@！','その手、かっこいい@！','ぐんぐん、そだってる@！','こつこつ、えらい@！','みんなで、はくしゅ@！','うれしくて、おどっちゃう@！','お茶で、かんぱい@！','ここまで、よく編んだ@！'],
- b:['おめでとう@！','うれしくて、ふわふわ@！','{n}だん、ぱちぱちぱち@！','もふっと、ハイタッチ@！','編み目が、きらきら@！','{n}だん、見せて見せて@！','ぼく、ずっと見てた@！','ころころ、ころがっちゃう@！','すてきな編み目@！','ぎゅーって、したい@！','わーい、{n}だん@！']},
-FEST2={50:{p:'50だん@！ 花がさいちゃいそう@！',b:'50だん@！ ふわふわが、2ばいになった@！'},
- 100:{p:'100だん@！ 森いちばんの、がんばりやさん@！',b:'100だん@！ うれしくて、なみだが出そう@！'},
- 200:{p:'200だん@！ ぼくの葉っぱの数より、多いかも@！',b:'200だん@！ お空に、とんでっちゃう@！'},
- 300:{p:'300だん@！ もう、編み物の名人@！',b:'300だん@！ 名人さん、あくしゅして@！'},
- 500:{p:'500だん@！ 森じゅうに、じまんしてくる@！',b:'500だん@！ 森のみんなで、おまつり@！'},
- 1000:{p:'1000だん@！ これは、森のでんせつ@！',b:'1000だん@！ ずーっと、ころがっちゃう@！'},
- l:{p:['{n}だん@！ また大きなふしめ@！','{n}だん@！ 元気が、もりもりわいてくる@！'],b:['{n}だん@！ とくべつに、もふもふしていい@！','{n}だん@！ ふわふわダンス、おどる@！']},
- c:{p:['{n}だん@！ 花火を、あげたい気分@！','{n}だん@！ 頭のもこもこが、はじけそう@！'],b:['{n}だん@！ まほうの手@！','{n}だん@！ ずっと、となりで見ていたい@！']}},
-FK='amizu.fest',
- festSay=(w,n,id)=>{const k=w[0],q=FEST2[n]||(n%100?n%50?null:FEST2.l:FEST2.c),L=[].concat((q||FEST)[k]);return L[(q?Math.floor(n/100):n/10+hue(id))%L.length].replace(/\{n\}/g,n).replace(/@/g,END[w])};
+// 1人が段の数（FHEAD。t＝ぜんぶで、d＝きょうだけで）、もう1人がおうえん（FEST）を言う。10だんごとに交代する。{n}＝段、@＝語尾
+const FHEAD={t:{p:['ぜんぶで{n}だん、できた@！','やった@！ ぜんぶで{n}だん@！','ぜんぶで{n}だんも、編めた@！','ぜんぶで{n}だんに、とうちゃく@！'],b:['ぜんぶで{n}だん、ぱちぱちぱち@！','ぜんぶで{n}だん、見せて見せて@！','わーい、ぜんぶで{n}だん@！','ぜんぶで{n}だんも、編んだ@！']},
+ d:{p:['きょうだけで{n}だん、編んだ@！','やった@！ きょうだけで{n}だん@！','きょう、もう{n}だんも編めた@！','きょうの{n}だんめに、とうちゃく@！'],b:['きょうだけで{n}だん、編んだ@！','わーい、きょうだけで{n}だん@！','きょうの{n}だん、ぱちぱちぱち@！','きょう、もう{n}だん@！ すごい@！']}},
+FEST={p:['ぼくの葉っぱも、ばんざい@！','その手、かっこいい@！','ぐんぐん、そだってる@！','こつこつ、えらい@！','みんなで、はくしゅ@！','うれしくて、おどっちゃう@！','お茶で、かんぱい@！','ここまで、よく編んだ@！'],
+ b:['おめでとう@！','うれしくて、ふわふわ@！','もふっと、ハイタッチ@！','編み目が、きらきら@！','ぼく、ずっと見てた@！','ころころ、ころがっちゃう@！','すてきな編み目@！','ぎゅーって、したい@！']},
+// 50の倍数のひとこと。t＝ぜんぶで（その数の物がなければ、100の倍数は c、ほかは l から順番に）、d＝きょうだけで
+FEST2={50:{p:'花がさいちゃいそう@！',b:'ふわふわが、2ばいになった@！'},
+ 100:{p:'森いちばんの、がんばりやさん@！',b:'うれしくて、なみだが出そう@！'},
+ 200:{p:'ぼくの葉っぱの数より、多いかも@！',b:'お空に、とんでっちゃう@！'},
+ 300:{p:'もう、編み物の名人@！',b:'名人さん、あくしゅして@！'},
+ 500:{p:'森じゅうに、じまんしてくる@！',b:'森のみんなで、おまつり@！'},
+ 1000:{p:'これは、森のでんせつ@！',b:'ずーっと、ころがっちゃう@！'},
+ l:{p:['また大きなふしめ@！','元気が、もりもりわいてくる@！'],b:['とくべつに、もふもふしていい@！','ふわふわダンス、おどる@！']},
+ c:{p:['花火を、あげたい気分@！','頭のもこもこが、はじけそう@！'],b:['まほうの手@！','ずっと、となりで見ていたい@！']},
+ d:{p:['手が、まほうみたい@！','お茶をいれて、ひとやすみ@！'],b:['手も、ぶらぶら休ませる@！','きょうは、おまつり@！']}},FK='amizu.fest',
+ festNo=(n,id)=>n/10+hue(id),
+ // k＝t か d。lead＝段の数を言う人か
+ festSay=(w,k,n,id,lead)=>{const c=w[0],at=(L,i)=>(L=[].concat(L))[i%L.length],sp=n%50===0,q=sp&&(k==='d'?FEST2.d:FEST2[n]||(n%100?FEST2.l:FEST2.c)),i=Math.floor(festNo(n,id)/2),x=q?at(q[c],Math.floor(n/(k==='d'?50:100))):at(FEST[c],i);
+  return(lead?q?(k==='d'?'きょうだけで':'ぜんぶで')+'{n}だん@！ '+x:at(FHEAD[k][c],i):x).replace(/\{n\}/g,n).replace(/@/g,END[w])};
 let fsEl=null,fsT=0;
 const festOff=()=>{clearTimeout(fsT);if(fsEl)fsEl.remove();fsEl=null};
-function fest(id,was,now){const n=Math.floor(now/10)*10;if(now<=was||n<=was||!n)return;
- let o={};try{o=JSON.parse(localStorage.getItem(FK))||{}}catch(e){}if(o[id]>=n)return;o[id]=n;try{localStorage.setItem(FK,JSON.stringify(o))}catch(e){}
+function fest(id,was,now,dw=null,dn=0){let o={};try{o=JSON.parse(localStorage.getItem(FK))||{}}catch(e){}
+ const D=ymd(),over=(a,b)=>{const n=Math.floor(b/10)*10;return b>a&&n>a?n:0},od=Array.isArray(o._d)&&o._d[0]===D?o._d[1]:0;
+ let t=over(was,now),d=dw===null?0:over(dw,dn);if(o[id]>=t)t=0;if(od>=d)d=0;if(!t&&!d)return;
+ if(t)o[id]=t;if(d)o._d=[D,d];try{localStorage.setItem(FK,JSON.stringify(o))}catch(e){}
  festOff();const go=()=>{if(page()!=='log'||!S.pj[id]||S.pj[id].del)return;if(pop.open||popQ.length||cloudDlg.open){fsT=setTimeout(go,300);return}
-  const sp=n%50===0,t=w=>`<div class="${w}"><p>${festSay(w,n,id).split(/(?<=[ 、])/).map(x=>`<span>${x}</span>`).join('')}</p>${chara(w,1)}</div>`;
-  fsEl=document.createElement('div');fsEl.className=sp?'fest fs-l':'fest';fsEl.innerHTML=`<div class="fs-p" aria-hidden="true">${rep(36,i=>`<u class="k${i%3}" style="left:${(i*37+5)%100}%;--d:${(i*7%12)/10}s;--r:${i%2?'':'-'}${220+i*13%200}deg;--c:${['#e88c91','#f0c05a','#8fc3a0','#8fb4dc','#b9a2dd'][i%5]}"></u>`).join('')}</div><div class="fs-b"><p class="fs-t" role="status"><b>${n}だん！</b><span>「${esc(S.pj[id].n)}」</span></p><div class="fs-c">${t('pocha')}${t('budou')}</div></div>`;
-  document.body.append(fsEl);const me=fsEl;[900,1900].forEach(ms=>setTimeout(()=>{if(fsEl===me)me.querySelectorAll('.chara').forEach(hop)},ms));fsT=setTimeout(festOff,sp?5500:4000)};
+  const long=t&&d||t%50===0&&t||d%50===0&&d,even=festNo(t||d,id)%2===0,
+   say=(w,first)=>`<div class="${w}"><p>${(t&&d?festSay(w,first?'d':'t',first?d:t,id,true):festSay(w,t?'t':'d',t||d,id,first)).split(/(?<=[ 、])/).map(x=>`<span>${x}</span>`).join('')}</p>${chara(w,1)}</div>`,
+   nm=`「${esc(S.pj[id].n)}」`,big=(k,n,s)=>`<small>${k}</small><b>${n}だん！</b>${s?`<span>${s}</span>`:''}`;
+  fsEl=document.createElement('div');fsEl.className='fest'+(long?' fs-l':'')+(t?'':' fs-d')+(t&&d?' fs-2':'');
+  fsEl.innerHTML=`<div class="fs-p" aria-hidden="true">${rep(36,i=>`<u class="k${i%3}" style="left:${(i*37+5)%100}%;--d:${(i*7%12)/10}s;--r:${i%2?'':'-'}${220+i*13%200}deg;--c:${['#e88c91','#f0c05a','#8fc3a0','#8fb4dc','#b9a2dd'][i%5]}"></u>`).join('')}</div><div class="fs-b"><div class="fs-t" role="status">${t&&d?`<p>${big('きょうだけで',d)}</p><p>${big('ぜんぶで',t,nm)}</p>`:t?big('ぜんぶで',t,nm):big('きょうだけで',d)}</div><div class="fs-c">${say('pocha',even)}${say('budou',!even)}</div></div>`;
+  document.body.append(fsEl);const me=fsEl;[900,1900].forEach(ms=>setTimeout(()=>{if(fsEl===me)me.querySelectorAll('.chara').forEach(hop)},ms));fsT=setTimeout(festOff,long?5500:4000)};
  fsT=setTimeout(go,60)}
 addEventListener('hashchange',festOff);
