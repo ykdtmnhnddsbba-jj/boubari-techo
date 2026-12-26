@@ -14,6 +14,7 @@ const GSHAPE={
  puku:{t:'ぬいぐるみのざぶとん',s:'ぽちゃまるが、すわってみたところ。コップの下にしいても、いいよ。'},
  nawa:{t:'なわのヘアバンド',s:'はしとはしをかがって、輪にしたところ。まん中の太いなわが、おでこの上に来るよ。'},
  shizuku:{t:'しずくのリストウォーマー 2つ',s:'輪に編んだから、とじ目はないよ。手首に、すぽっとはめてね。'},
+ pochi:{t:'ボタンのポーチ',s:'折り目で折って、横をとじて、ボタンでとめたところ。ボタンは、すきな色をえらんでね。'},
  xtree:{t:'小さなツリーのかざり',s:'上のまん中に、毛糸の輪をつけたところ。そのままなら、コースター。'}};
 const GNOTE='できあがりのイメージだよ。毛糸の色や太さで、見た目や大きさはかわるよ。';
 // ---- どこまで編んだか ----
@@ -99,6 +100,12 @@ const GDRAW={
  shizuku:[760,440,(x,f,ok)=>gWho('budou',im=>{const N=f.rows.length,w=196,h=330,rib=r=>.88+.12*Math.max(0,Math.min(1,(r-9)/3))*Math.max(0,Math.min(1,(26-r)/3)),t=tube(f,w,h,0,20,rib),b=w*.07,g=k=>`rgb(${f.col.map(c=>Math.min(255,c*k)|0)})`,one=newCv(w,t.height),y=one.getContext('2d');
    y.fillStyle=g(.7);y.beginPath();y.ellipse(w/2,b+3,w/2*.87,b,0,0,7);y.fill();y.fillStyle=g(.5);y.beginPath();y.ellipse(w/2,b+6,w/2*.78,b*.66,0,0,7);y.fill();y.drawImage(gBack(t,f.col,.6),0,0);
    x.drawImage(im,205,75,350,350);x.drawImage(one,18,60);x.drawImage(one,546,60);ok()})],
+ // ポーチ：1〜17だんめが前がわ、33〜44だんめがふた。どちらも、折ると上下がさかさまになるので、絵を半回転させて重ねる
+ pochi:[680,560,(x,f,ok)=>gWho('pocha',im=>{const nc=17,W=430,part=(a,b)=>{const y1=gAt(f,0,a)[1],y0=gAt(f,0,b)[1],x0=gAt(f,nc,0)[0],w=gAt(f,0,0)[0]-x0,m=8*f.q,s=W/(w+m*2),c=newCv(W,Math.round((y1-y0)*s)),y=c.getContext('2d');y.imageSmoothingQuality='high';y.translate(c.width,c.height);y.rotate(Math.PI);y.drawImage(f.cv,x0-m,y0,w+m*2,y1-y0,0,0,c.width,c.height);return gBack(c,f.col,.55)},fr=part(0,16.6),fl=part(32,44.4),lt=newCv(fl.width,fl.height),z=lt.getContext('2d'),X=125,Y=540-fr.height;
+   z.drawImage(fl,0,0);z.globalCompositeOperation='source-atop';z.fillStyle='#fff6d838';z.fillRect(0,0,lt.width,lt.height);      // ふたは、手前にあるので、少し明るく
+   x.drawImage(im,170,0,340,340);x.save();x.shadowColor='#4a342066';x.shadowBlur=14;x.shadowOffsetY=7;x.drawImage(fr,X,Y);x.shadowColor='#2a1c10b0';x.shadowBlur=12;x.shadowOffsetY=6;x.drawImage(lt,X,Y-6);x.restore();
+   const bx=X+W/2,by=Y-6+fl.height*(8.5/12.4);x.save();x.shadowColor='#4a342088';x.shadowBlur=6;x.shadowOffsetY=4;x.fillStyle='#b98450';x.strokeStyle='#6d4627';x.lineWidth=4;x.beginPath();x.arc(bx,by,30,0,7);x.fill();x.restore();x.lineWidth=4;x.strokeStyle='#6d4627';x.beginPath();x.arc(bx,by,30,0,7);x.stroke();x.lineWidth=2.5;x.strokeStyle='#e0b27c';x.beginPath();x.arc(bx,by,22,0,7);x.stroke();
+   gStrand(x,`M${bx-8} ${by}H${bx+8}`,7,'#f6ead0','#8a6234');ok()})],
  xtree:[480,650,(x,f,ok)=>{const w=390,h=w*f.cv.height/f.cv.width;gStrand(x,'M240 140C180 60 200 14 240 14S300 60 240 140',12,'#f6ead0','#a98a5b');x.drawImage(f.cv,45,116,w,h);gStrand(x,'M228 134V152M252 134V152',9,'#f6ead0','#a98a5b');ok()}]};
 // 模様の側に goal:{t:'できあがりの名前', s:'ひとこと', d:'hang'} と書いてもよい。d:'hang' は、上のまん中に輪をつけた形（小さなツリーと同じ）。書かなければ編み地の絵のまま
 for(const[k,{goal:g}]of Object.entries(PAT))if(g){GSHAPE[k]=g;if(g.d==='hang'){const q=PAT[k].rows,h=390*(q.length*34+70)/(q[0].length*44+40);GDRAW[k]=[480,Math.round(h)+130,GDRAW.xtree[2]]}}

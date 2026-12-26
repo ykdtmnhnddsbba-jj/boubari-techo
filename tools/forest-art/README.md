@@ -20,7 +20,7 @@
 | `season.py` | 季節の品（節分〜ハロウィン） |
 | `trophy.py` | 1つずつ形のちがうトロフィー `tp-名前-1`（`room.py` の道具を使う） |
 | `trophy5.py` | 5章のトロフィー2つ（`trophy.py` の道具を使い、`img/room/` まで書き出す） |
-| `trophy6.py` `trophy7.py` `trophy8.py` `trophy9.py` `trophy10.py` `trophy11.py` `trophy12.py` `trophy13.py` | 6章〜13章のトロフィー2つずつ（`trophy5.py` の書き出し方を使う） |
+| `trophy6.py` `trophy7.py` `trophy8.py` `trophy9.py` `trophy10.py` `trophy11.py` `trophy12.py` `trophy13.py` `trophy14.py` `trophy15.py` | 6章〜15章のトロフィー2つずつ（`trophy5.py` の書き出し方を使う） |
 | `xmas.py` | クリスマスのイベント。大きなツリー（灯りの前とあと）、箱、灯りのかざり、プレゼントの品3つ、模様のトロフィー。書き出しまで1つでする（`SIZE` の行は `js/xmas.js`） |
 | `ny.py` | お正月のイベント。鐘、かがみもち、ふろしきづつみ、お年玉、おみくじ、年賀状の絵、もらえる品3つ、模様のトロフィー（`xmas.py` と `more.py` の道具を使う。書き出しまで1つでする） |
 | `hall.py` | トロフィーを飾る部屋の絵 `hall-名前`。物を置く場所の数字も `hall-名前.json` に出る |
