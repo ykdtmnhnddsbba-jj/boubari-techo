@@ -11,6 +11,7 @@ const GSHAPE={
  warm:{t:'ハンドウォーマー 2枚',s:'横をとじて、親指の所だけ、穴をあけておくよ。'},
  fes:{t:'屋根のマフラー',s:'ぶどうくんが、まいたところ。長さは、きみの計算でかわるよ。'},
  mori:{t:'森のかべかざり',s:'上のはしを、木のぼうにつけて、かべにかざったところ。'},
+ puku:{t:'ぬいぐるみのざぶとん',s:'ぽちゃまるが、すわってみたところ。コップの下にしいても、いいよ。'},
  xtree:{t:'小さなツリーのかざり',s:'上のまん中に、毛糸の輪をつけたところ。そのままなら、コースター。'}};
 const GNOTE='できあがりのイメージだよ。毛糸の色や太さで、見た目や大きさはかわるよ。';
 // ---- どこまで編んだか ----
@@ -88,6 +89,8 @@ const GDRAW={
    const w=398,h=84,c=30,ring=bend(f.cv,w,h+c,(i,j)=>{const X=i/w*2-1,z=Math.sqrt(Math.max(0,1-X*X)),y=j-c*z,k=Math.min(1,.62+.6*Math.sqrt(z)*.7),e=(y/h-.5)/k+.5;if(e<0||e>1)return null;const m=4+i/rw%(N-8),q=Math.sin(Math.PI*e);return[...gAt(f,1+e*(nc-2)*.62,m),.58+.46*q*(1-.35*X*X)]});
    x.save();x.shadowColor='#3a2c5a66';x.shadowBlur=8;x.shadowOffsetY=3;x.drawImage(gBack(ring,f.col,.4),122,260);x.restore();ok()})],
  mori:[560,790,(x,f,ok)=>{const w=440,h=w*f.cv.height/f.cv.width;gStrand(x,'M40 96L280 14L520 96',9,'#f6ead0','#a98a5b');x.drawImage(f.cv,60,104,w,h);gStick(x,26,534,102);for(let i=0;i<9;i++)gStrand(x,`M${84+i*49} 90V130`,8,'#eceef4','#8f95a6');ok()}],
+ // ざぶとん：平らな編み地を、ななめ上から見た形に。上のはし（むこう）ほど、せまい
+ puku:[640,600,(x,f,ok)=>gWho('pocha',im=>{const w=600,h=300,t=bend(f.cv,w,h,(i,j)=>{const v=j/h,k=.76+.24*v,X=(i/w*2-1)/k;if(Math.abs(X)>=1)return null;return[(X+1)/2*f.cv.width,v*(1.24-.24*v)*f.cv.height,1.1+.14*v]}),b=gBack(t,f.col,.55);x.save();x.shadowColor='#4a342055';x.shadowBlur=14;x.shadowOffsetY=8;x.drawImage(b,20,282);x.restore();for(let i=16;i>0;i-=4)x.drawImage(b,20,266+i);x.drawImage(t,20,266);x.save();x.globalAlpha=.28;x.fillStyle='#3a2415';x.filter='blur(10px)';x.beginPath();x.ellipse(320,432,150,34,0,0,7);x.fill();x.restore();x.drawImage(im,120,40,400,400);ok()})],
  xtree:[480,650,(x,f,ok)=>{const w=390,h=w*f.cv.height/f.cv.width;gStrand(x,'M240 140C180 60 200 14 240 14S300 60 240 140',12,'#f6ead0','#a98a5b');x.drawImage(f.cv,45,116,w,h);gStrand(x,'M228 134V152M252 134V152',9,'#f6ead0','#a98a5b');ok()}]};
 // 模様の側に goal:{t:'できあがりの名前', s:'ひとこと', d:'hang'} と書いてもよい。d:'hang' は、上のまん中に輪をつけた形（小さなツリーと同じ）。書かなければ編み地の絵のまま
 for(const[k,{goal:g}]of Object.entries(PAT))if(g){GSHAPE[k]=g;if(g.d==='hang'){const q=PAT[k].rows,h=390*(q.length*34+70)/(q[0].length*44+40);GDRAW[k]=[480,Math.round(h)+130,GDRAW.xtree[2]]}}
