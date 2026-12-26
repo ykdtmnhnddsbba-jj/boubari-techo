@@ -62,7 +62,7 @@ function mTell(W,w,f,st,d){const o=[],s=(k,v)=>{const t=W.say(k,v);if(t)o.push(t
  if(op)s('open.'+w,{o:op.n});else if(v)s('total.'+w,{v});else if([3,5,7,10,14,20,30,50,100].includes(run))s('streak.'+w,{s:run});else if(y&&f.r>y&&o.length<4)s('up.'+w,{u:f.r-y});
  if(o.length)o[0]=mHead(o[0]);return o}
 // 近況のかわりに、ときどきする話。もう見た部屋、読みおわった章、いまの季節の品。しばらくしていない話から選ぶ
-const MTOP={r:{attic:4,terrace:5,garden:6},c:{ch7:7,ch8:8,ch9:9,ch10:10,ch11:11,ch12:12,ch13:13,ch14:14,ch15:15,ch16:16}};
+const MTOP={r:{attic:4,terrace:5,garden:6},c:{ch7:7,ch8:8,ch9:9,ch10:10,ch11:11,ch12:12,ch13:13,ch14:14,ch15:15,ch16:16,ch17:17}};
 function mTopic(W,w,T){const D=unymd(T),K=[],v={};
  for(const k in SEASONS)if(inSeason(k,D))K.push(`sit.${k}.${w}`);
  const own=ITEMS.filter(i=>i.sea&&inSeason(i.sea,D)&&owned(i));if(own.length){v.i=own[mHash(T+w)%own.length].n;K.push('sown.'+w)}

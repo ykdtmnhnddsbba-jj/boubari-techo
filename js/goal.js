@@ -16,6 +16,7 @@ const GSHAPE={
  shizuku:{t:'しずくのリストウォーマー 2つ',s:'輪に編んだから、とじ目はないよ。手首に、すぽっとはめてね。'},
  pochi:{t:'ボタンのポーチ',s:'折り目で折って、横をとじて、ボタンでとめたところ。ボタンは、すきな色をえらんでね。'},
  marui:{t:'時計のまるい敷物',s:'まん中をしぼって、はしとはしをつなぐと、まん丸になるよ。コップや、植木ばちの下に。'},
+ mitten:{t:'親指つきミトン 2つ',s:'親指が横にあるから、右手にも左手にも、はめられるよ。'},
  xtree:{t:'小さなツリーのかざり',s:'上のまん中に、毛糸の輪をつけたところ。そのままなら、コースター。'}};
 const GNOTE='できあがりのイメージだよ。毛糸の色や太さで、見た目や大きさはかわるよ。';
 // ---- どこまで編んだか ----
@@ -27,7 +28,7 @@ function gCount(p,at){const L=p.loop,k=L?Math.floor(at/1000):0,n=L?at%1000||1:at
 const cutRep=(a,s,e,n)=>[...a.slice(0,s),...rep(n,()=>a.slice(s,e+1)).flat(),...a.slice(e+1)];
 const gCols=key=>key==='warm'?{s:0,e:3,n:((warm?warmN(warm.g,warm.c).n:22)-2)/4,b:2}:key==='shizuku'?{s:0,e:3,n:10,b:2}:key==='fes'?{s:3,e:8,n:fesR().n,b:1}:null;   // b＝図の中に、もう入っている回数
 const gRows=(key,cols,reps)=>{const p=PAT[key],one=q=>{if(!cols)return q;const a=[...q],w=cols.e-cols.s+1;return cutRep([...a.slice(0,cols.e+1),...a.slice(cols.e+1+w*(cols.b-1))],cols.s,cols.e,cols.n).join('')};
- const r=p.rows.map(one);return p.loop&&reps?cutRep(r,p.loop[0]-1,p.loop[1]-1,reps):r};
+ const r=(p.face||p.rows).map(one);return p.loop&&reps?cutRep(r,p.loop[0]-1,p.loop[1]-1,reps):r};
 const GF=new Map(),GW=new Map();
 function gFlat(key,at,cb,cap){const p=PAT[key],c=gCols(key),reps=p.loop?gCount(p,at).reps:0;if(cap&&c)c.n=Math.min(c.n,cap[0]);const R=cap&&reps?Math.min(reps,cap[1]):reps;
  const rows=gRows(key,c,R),c3=c&&{...c,n:Math.min(3,c.n)},r3=Math.min(3,R),src=c||R?gRows(key,c3,r3):rows,id=key+'|'+rows.length+'|'+rows.join()+'|'+p.col,old=GF.get(id);if(old)return cb(old);
@@ -109,6 +110,12 @@ const GDRAW={
    gStrand(x,`M${bx-8} ${by}H${bx+8}`,7,'#f6ead0','#8a6234');ok()})],
  // 丸い敷物：1時間分の編み地を、12こ、まわりにならべる
  marui:[640,640,(x,f,ok)=>gWho('pocha',im=>{x.save();x.shadowColor='#4a342066';x.shadowBlur=14;x.shadowOffsetY=6;x.drawImage(gBack(pieArt(f,540),f.col,.62),16,14);x.restore();x.drawImage(im,400,400,236,236);ok()})],
+ // ミトン2つ。正面から見た編み地を、少しふくらんで見えるように、はしを暗くする。もう片方は、うら返した向き
+ mitten:[760,560,(x,f,ok)=>gWho('pocha',im=>{const N=f.rows.length,nc=f.rows[0].length,h=500,w=Math.round(h*f.cv.width/f.cv.height),t=bend(f.cv,w,h,(i,j)=>{const u0=i/w*f.cv.width,v=j/h*f.cv.height,c0=(f.cv.width-u0)/f.q/44-20/44,z=(f.cv.height-v)/f.qy/34-35/34,D=c0<6.5?[3,3,39.5,43]:[16,9,46,58.6];let c=c0,u=u0;
+   // 指先と親指の先は、しぼって丸くなるので、図のへり方（かど）を、丸い形に合わせる。[まん中の目, 半分のはば, 丸くなりはじめ, てっぺん]
+   if(z>D[2]){const e=(z-D[2])/(D[3]-D[2]);if(e>=1)return null;const y=D[1]*Math.sqrt(1-e*e);if(Math.abs(c0-D[0])>y)return null;const n=[...f.rows[Math.min(N-1,Math.floor(z))]].filter((s,k)=>s!==' '&&(c0<6.5?k<6:k>6)).length/2||1;c=D[0]+(c0-D[0])*Math.min(1,n/y);u=f.cv.width-(20+c*44)*f.q}
+   const r=Math.max(0,Math.min(N-1,Math.floor(z))),q=[...f.rows[r]],th=c<6.5,on=q.flatMap((s,k)=>s===' '||(th?k>6:k<7)?[]:[k]);if(!on.length)return[u,v,1];const m=(on[0]+on[on.length-1]+1)/2,k=Math.max(3,(on[on.length-1]+1-on[0])/2),X=Math.max(-1,Math.min(1,(c-m)/k));return[u,v,.66+.4*Math.sqrt(1-X*X*.92)]}),one=gBack(t,f.col,.5);
+   x.drawImage(im,215,150,330,330);x.save();x.shadowColor='#3a2c5a55';x.shadowBlur=10;x.shadowOffsetY=5;x.save();x.translate(150,290);x.rotate(-.07);x.drawImage(one,-w/2,-h/2);x.restore();x.translate(610,290);x.rotate(.07);x.scale(-1,1);x.drawImage(one,-w/2,-h/2);x.restore();ok()})],
  xtree:[480,650,(x,f,ok)=>{const w=390,h=w*f.cv.height/f.cv.width;gStrand(x,'M240 140C180 60 200 14 240 14S300 60 240 140',12,'#f6ead0','#a98a5b');x.drawImage(f.cv,45,116,w,h);gStrand(x,'M228 134V152M252 134V152',9,'#f6ead0','#a98a5b');ok()}]};
 // 模様の側に goal:{t:'できあがりの名前', s:'ひとこと', d:'hang'} と書いてもよい。d:'hang' は、上のまん中に輪をつけた形（小さなツリーと同じ）。書かなければ編み地の絵のまま
 for(const[k,{goal:g}]of Object.entries(PAT))if(g){GSHAPE[k]=g;if(g.d==='hang'){const q=PAT[k].rows,h=390*(q.length*34+70)/(q[0].length*44+40);GDRAW[k]=[480,Math.round(h)+130,GDRAW.xtree[2]]}}
@@ -133,7 +140,16 @@ function gDone(el,key){const p=PAT[key],D=GDRAW[key],nr=p.rows.length,nc=p.rows[
  gFlat(key,1,f=>{const old=GD.get(key);if(old&&old.f===f)return cv.getContext('2d').drawImage(old.cv,0,0);
   if(!D)return cv.getContext('2d').drawImage(f.cv,0,0,cv.width,cv.height);
   const o=newCv(w,h),x=o.getContext('2d');x.imageSmoothingQuality='high';D[2](x,f,()=>{GD.set(key,{f,cv:o});cv.getContext('2d').drawImage(o,0,0)})},p.loop?[2,p.pie?1:12]:[5,0])}
-function gNow(cv,key,at,d,big){if(PAT[key].pie)return pieFlat(f=>pieDraw(cv,f,d,big));const run=f=>gGrow(cv,f,d,big);gFlat(key,at,run)}
+// ミトンの、編んでいる途中。face（正面から見た編み地）を、手（1〜58だんめ）、親指（59〜72だんめ）の順に、はっきりさせる
+function gMit(cv,f,d,big){const x=cv.getContext('2d'),N=f.rows.length,nc=f.rows[0].length,s=Math.min(cv.width*.92/f.cv.width,cv.height*.97/f.cv.height),W=44*f.q*s,H=34*f.qy*s,ox=(cv.width-f.cv.width*s)/2,oy=(cv.height-f.cv.height*s)/2,bot=oy+f.cv.height*s-35*f.qy*s,right=ox+f.cv.width*s-20*f.q*s,h=Math.min(d,N),t=Math.max(0,d-N),ho=M17.hold-1,Y=r=>bot-(r-.36)*H,X=c=>right-c*W;
+ const im=(a,...q)=>{x.save();x.globalAlpha=a;x.beginPath();for(const r of q)x.rect(...r);x.clip();x.drawImage(f.cv,ox,oy,f.cv.width*s,f.cv.height*s);x.restore()};x.clearRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';
+ // はっきり見せる所：手は左、親指は右（すきまの 6.5目めで分ける）。まちは、手といっしょに編む
+ const mx=X(6.5),yh=Y(h),yt=Y(t?ho+t:Math.min(h,ho)),all=t>=M17.th-N;if(all)return im(1,[0,0,cv.width,cv.height]);
+ im(.22,[0,0,mx,yh],[mx,0,cv.width-mx,yt]);if(d<1)return;im(1,[0,yh,mx,cv.height],[mx,yt,cv.width-mx,cv.height]);
+ // 針。いま編んでいる所の、いちばん上に
+ const r=t?ho+t:h,row=f.rows[r-1],on=[...row].flatMap((c,i)=>c===' '||(t?i>6:r>ho&&i<7)?[]:[i]);if(!on.length)return;const a=X(on[on.length-1]+1),b=X(on[0]),k=Math.max(H*.42,cv.width*.022),e=Math.max(W*.9,cv.width*.05),ny=Y(r)-k*.55,L=Math.max(k,a-e),Q=Math.min(cv.width-k,b+e);
+ x.lineCap='round';for(const[w,c]of[[k,'#7a4f2b'],[k*.62,'#e8c48c']]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(L,ny);x.lineTo(Q,ny);x.stroke()}}
+function gNow(cv,key,at,d,big){if(PAT[key].pie)return pieFlat(f=>pieDraw(cv,f,d,big));const run=f=>(key==='mitten'?gMit:gGrow)(cv,f,d,big);gFlat(key,at,run)}
 // ---- 編むモードの部品 ----
 let gWait=(()=>{try{return JSON.parse(localStorage.getItem('amizu.goal'))||{}}catch(e){}return{}})(),gParty='';
 const gMark=(k,v)=>{if(!!gWait[k]===v)return;v?gWait[k]=1:delete gWait[k];try{localStorage.setItem('amizu.goal',JSON.stringify(gWait))}catch(e){}};

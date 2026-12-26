@@ -13,13 +13,15 @@ addEventListener('storage',e=>{if(e.key===KEY||e.key===TK)absorb()});document.ad
 // ドライブの記録と合わせたあとの描き直し。レッスンの途中では、画面を動かさない
 const refresh=()=>{quilt();if(!(cur&&page()==='lesson'))draw();checkBadges()};
 const V=document.getElementById('view'),$=s=>V.querySelector(s),on=(s,f)=>V.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
-const wb=t=>t.replace(/(.)編み$/,'$1<wbr>編み').replace('ドウォ','ド<wbr>ウォ').replace(/の(マフ|かべ|ヘア|ポーチ)/,'の<wbr>$1').replace(/な(ツリー|ひつじ)/,'な<wbr>$1').replace('時計のまるい','時計の<wbr>まるい<wbr>').replace('のリスト','の<wbr>リスト<wbr>').replace('りざぶ','り<wbr>ざぶ');
+const wb=t=>t.replace(/(.)編み$/,'$1<wbr>編み').replace('ドウォ','ド<wbr>ウォ').replace(/の(マフ|かべ|ヘア|ポーチ)/,'の<wbr>$1').replace(/な(ツリー|ひつじ)/,'な<wbr>$1').replace('時計のまるい','時計の<wbr>まるい<wbr>').replace('つきミトン','つき<wbr>ミトン').replace('のリスト','の<wbr>リスト<wbr>').replace('りざぶ','り<wbr>ざぶ');
 const PINK=[232,140,145];
 // 記号の形は JIS。長い線の目が、上にかさなる
 const SYM={k:'M10 2V18',p:'M2 10H18',o:'M10 3.5a6.5 6.5 0 1 0 .01 0Z',l:'M17 3 3 17M10 10l7 7',r:'M3 3 17 17M10 10l-7 7',c:'M10 2V18M10 8 3 17M10 8l7 9',R:'M4 3 76 13M4 7.5 76 17.5M4 13 31 9.2M4 17.5 31 13.7M49 6.8 76 3M49 11.3 76 7.5',v:'M3.5 3.5 10 16.5 16.5 3.5',t:'M4 17V9.5a6 6 0 0 1 12 0V17',W:'M17 5H8.5a5 5 0 0 0 0 10H16M12 11l4.5 4-4.5 4',L:'M76 3 4 13M76 7.5 4 17.5M76 13 49 9.2M76 17.5 49 13.7M31 6.8 4 3M31 11.3 4 7.5'};
 // 13章の交差。右はし・左はしの目の数だけ線をひく。上を通る線は切れない。下の目が裏目なら、下の線の上のはしに、短い横線
 for(const c of'abGHDE'){const[r,l,u,p]=CRX[c],w=20*(r+l),o=u?r:l,n=u?l:r,X=q=>+(u?q:w-q).toFixed(1),y=(m,i)=>m===1?[3,17]:m===3?[4+i*6,28-(2-i)*6]:[3+i*4.5,17.5-(m-1-i)*4.5],g=u&&r+l===2?.09:n===3?.11:.13,P=(a,b,t)=>+(a+(b-a)*t).toFixed(1);   // 3目の交差は、線が多いので、たてを広くとる
  SYM[c]=rep(o,i=>{const[a,b]=y(o,i);return`M${X(4)} ${a} ${X(w-4)} ${b}`}).join('')+rep(n,i=>{const[a,b]=y(n,n-1-i).map((v,j,q)=>q[1-j]);return[[0,.5-g],[.5+g,1]].map(([s,e])=>`M${X(P(4,w-4,s))} ${P(a,b,s)} ${X(P(4,w-4,e))} ${P(a,b,e)}`).join('')}).join('')+(p?`M${X(w-7.4)} 3H${X(w-.6)}`:'')}
+// 17章。m は JIS のねじり目と同じ形、w は、この森の図だけの印（★）
+SYM.m='M3.2 16.6C7.4 16.6 14.8 11.8 14.4 6.6 14 1.4 6 1.4 5.6 6.6 5.2 11.8 12.6 16.6 16.8 16.6';SYM.w='M10 2.6 12.2 7.6 17.6 8.1 13.5 11.7 14.7 17 10 14.2 5.3 17 6.5 11.7 2.4 8.1 7.8 7.6Z';
 const sym=c=>`<svg viewBox="0 0 ${20*wide(c)} ${wide(c)===6?32:20}" ${c in CRX?`class="x4 cx${wide(c)}"`:''} role="img" aria-label="${JP[c]}の記号"><path fill="none" stroke-linejoin="round" d="${SYM[c]}" stroke="#20332b" stroke-width="${c in CRX?2.3:3}" stroke-linecap="round"/></svg>`;
 // すべり目・引き上げ目は、下のだんの目から上へのびる。図の中では2マス分の高さ
 const TALL={v:'M3.5 5 10 35 16.5 5',t:'M4 35V13a6 6 0 0 1 12 0V35'},symT=c=>`<svg viewBox="0 0 20 40" class="tall" role="img" aria-label="${JP[c]}の記号"><path fill="none" stroke-linejoin="round" d="${TALL[c]}" stroke="#20332b" stroke-width="3" stroke-linecap="round"/></svg>`;
@@ -120,6 +122,9 @@ const pats=()=>Object.entries(PAT).filter(([k,v])=>(!v.on||v.on()||S.done[k])&&v
 let hint=false,tapT=0;
 // 「編めた」を二重に押しても、2つ進まないように。前に進んでから0.6秒の間は、うけつけない
 const twice=()=>{const t=Date.now();if(t-tapT<600&&t>=tapT)return true;tapT=t;return false};
+// secs のある模様（17章のミトン）は、図をいくつかに分けて、いま編む所だけを出す。ほかの図は、たたんでおく。a・b＝はじめとおわりのだん
+const secGrid=(p,n)=>{const g=s=>`<p class="big g-h">${s.t}</p><p class="note">${s.s}</p>`+grid(s.rows,{first:s.a,rep:s.rep,rowCls:i=>i+s.a===n?'now':i+s.a<n?'done':'dim'}),c=n>1&&p.secs.find(s=>n>=s.a&&n<=s.b);
+ return c?g(c)+`<details class="hw"><summary><span>ほかの所の図も見る</span></summary>${p.secs.filter(s=>s!==c).map(g).join('')}</details>`:p.secs.map(g).join('')};
 // loop=[はじめのだん, おわりのだん] の模様は、その間のだんを何回でもくり返す。S.row には「おわった回数×1000＋図のだん」を入れる
 function knit(){if(!pats().some(([k])=>k===S.pat))S.pat='mery';const p=PAT[S.pat];RND=!!p.rnd;const at=S.row[S.pat]||1,LP=p.loop,k=LP?Math.floor(at/1000):0,n=LP?at%1000||1:at,ws=isWS(n),end=n>p.rows.length,
   more=LP?(n>LP[1]?Math.max(0,k-1):k)*(LP[1]-LP[0]+1):0,N=p.rows.length+more,lpEnd=LP&&n===LP[1],full=lpEnd&&k+1>=p.loops(),pend=end&&gPend(S.pat),win=end&&!pend,
@@ -127,7 +132,7 @@ function knit(){if(!pats().some(([k])=>k===S.pat))S.pat='mery';const p=PAT[S.pat
   row=`<div class="row"><button id="prev" ${n===1?'disabled':''}>1だん<wbr>もどる</button>${pend&&p.two?'':end?`<button class="go" id="fin">${win?'もう一度編む':'編めた！'}</button>`:lpEnd?'':`<button class="go" id="nx" style="flex:2">${n===1?'作り目ができた':'このだん、編めた'}</button>`}</div>`;
  V.innerHTML=`<h2>編むモード</h2><div class="pick">${pats().map(([k,v])=>`<button data-p="${k}" aria-pressed="${k===S.pat}"><i></i><span>${wb(v.name)}</span></button>`).join('')}</div>`+
  (n===1||win?'':gMini(S.pat,gCount(p,at)))+(end?`<p class="big">${N}だん編めた！</p>${win?gWin(S.pat,p.two)+row:''}<p>${win?'<b>しあげのしかた：</b>':''}${p.fin||r('伏せ止め','ふせどめ')+'（目がほどけないように、とじるやり方）をして、糸を切ろう。'}</p>`:n===1?`<p class="big">1だんめ：作り目</p><p>毛糸の${r('帯','おび')}（まいてある紙）に「${p.needle||'棒針15号'}」が入っている毛糸をえらんで、${p.sts?p.sts():p.rows[0].length+'目'}作ろう。${p.rnd?'ふちがねじれていないか、たしかめてね。つぎの2だんめで、輪になるよ。':'つぎの2だんめは、裏のだんからはじまるよ。'}</p>${p.cast?`<p>${p.cast}</p>`:''}`:`<p class="big">${n}だんめ${p.rnd?'（輪に編む）':`：${ws?'裏':'表'}のだん`}</p>${more?`<p class="note">図の${n}だんめ。はじめから数えると、${n+more}だんめだよ。</p>`:''}<p>${p.hue?(ws?'左から右へ、ぜんぶ<b>裏目</b>':'右から左へ、ぜんぶ<b>表目</b>')+'で編む。色は、見えたとおり。':ws?'左から右へ。記号と<b>逆</b>に編む。':`${p.rnd?'いつも表を見て、':''}右から左へ。記号の<b>とおり</b>に編む。`}</p>`)+(n===1?gStart(S.pat)+row+'<p class="big g-h">編み図</p>':'')+
- (p.hue&&!end?hueNote(p,n):'')+(pend&&p.two?`<p class="big">いま編めたのは、どっち？</p><div class="row"><button id="again">1${p.rnd?'つ':'枚'}め。つぎは、2${p.rnd?'つ':'枚'}めを編む</button></div><div class="row"><button class="go" id="fin">2${p.rnd?'つめ。2つ':'枚め。2枚'}そろった！</button></div>`:'')+(p.mem&&!end&&n>1?`<p class="note">${p.mem(n,k)}</p>`:'')+(p.tips&&p.tips[n]?`<p class="out">${p.tips[n]}</p>`:'')+(end||n===1?'':arrow(ws)+(p.big?bigRow(p,n)+'<p class="big">図のぜんぶ</p>':''))+grid(p.rows,{cls:p.cls,hue:p.hue,rep:p.rep,rowCls:i=>i+1===n?'now':i+1<n?'done':'dim'})+
+ (p.hue&&!end?hueNote(p,n):'')+(pend&&p.two?`<p class="big">いま編めたのは、どっち？</p><div class="row"><button id="again">1${p.rnd?'つ':'枚'}め。つぎは、2${p.rnd?'つ':'枚'}めを編む</button></div><div class="row"><button class="go" id="fin">2${p.rnd?'つめ。2つ':'枚め。2枚'}そろった！</button></div>`:'')+(p.mem&&!end&&n>1?`<p class="note">${p.mem(n,k)}</p>`:'')+(p.tips&&p.tips[n]?`<p class="out">${p.tips[n]}</p>`:'')+(end||n===1?'':arrow(ws)+(p.big?bigRow(p,n)+'<p class="big">図のぜんぶ</p>':''))+(p.secs?secGrid(p,n):grid(p.rows,{cls:p.cls,hue:p.hue,rep:p.rep,rowCls:i=>i+1===n?'now':i+1<n?'done':'dim'}))+
  (end||n===1?'':hint?`<p class="out">${p.hint?p.hint(n):words(read(p.rows[n-1],n))}</p>`:'<div class="row"><button id="hint">文章のヒントを見る</button></div>')+
  (end||n===1?'':[...new Set(p.rows[n-1])].filter(c=>HOW[c]).map(c=>`<details class="hw"><summary>${sym(c)}<span>${RB[c]}の編み方</span></summary><ol>${HOW[c].map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join(''))+
  `${n===1||win?'':row}${lpEnd?`<div class="row"><button class="${full?'':'go'}" id="lp">編めた。${LP[0]}だんめにもどって、もう1回</button></div><div class="row"><button class="${full?'go':''}" id="nx">${LP[1]===p.rows.length?'編めた。しあげに進む':'編めた。さいごのふちに進む'}</button></div>`:''}<div class="btns t2">${timeBtns('_k',ymd())}</div>`;bindTime(ymd());gBind(S.pat,at);if(p.big)bigBind(n);
@@ -135,10 +140,10 @@ function knit(){if(!pats().some(([k])=>k===S.pat))S.pat='mery';const p=PAT[S.pat
  const go=v=>{const e=(LP?v%1000:v)>p.rows.length;if(!e||!end)gMark(S.pat,e);S.row[S.pat]=v;hint=false;if(p.big&&v===1)ginSet(1,0);save();draw();document.querySelectorAll('header .chara').forEach(hop);
   // 長い図でも、つぎに見る所（題と案内、または、いまの段）を画面に出す
   const w=V.querySelector('tr.now'),q=w&&w.getBoundingClientRect();if(!w||v===1||p.big||PAT[S.pat].tips?.[LP?v%1000:v])V.querySelector('.big').scrollIntoView();else if(q.top<60||q.bottom>innerHeight-140)w.scrollIntoView({block:'center'})};
- V.querySelectorAll('[data-p] i').forEach(e=>{const v=PAT[e.parentNode.dataset.p];e.append(thumb(v.rows,v.col))});
+ V.querySelectorAll('[data-p] i').forEach(e=>{const v=PAT[e.parentNode.dataset.p];e.append(thumb(v.face||v.rows,v.col))});
  on('[data-p]',b=>{S.pat=b.dataset.p;hint=false;save();draw();if(PAT[S.pat].big&&S.row[S.pat]>1)bigSee()});on('#hint',()=>{hint=true;draw()});on('#prev',()=>{addRows('_k',-1);go(k&&(n===LP[0]||n===LP[1]+1)?(k-1)*1000+LP[1]:at-1)});on('#nx,[data-nx]',()=>{if(twice())return;addRows('_k',1);go(lpEnd?(k+1)*1000+n+1:at+1);checkBadges()});on('#lp',()=>{if(twice())return;addRows('_k',1);go((k+1)*1000+LP[0]);checkBadges()});
  on('#again',()=>go(1));on('#fin',()=>{if(!pend)return go(1);gMark(S.pat,false);if(!S.done[S.pat])S.done[S.pat]=ymd();save();quilt();gParty=S.pat;go(at);gParty='';checkBadges()})}
-function quilt(){document.getElementById('quilt').replaceChildren(...pats().map(([k,v])=>{const l=document.createElement('li');l.innerHTML='<b>'+wb(v.name)+'</b>';l.prepend(S.done[k]?thumb(v.rows,v.col):document.createElement('span'));return l}))}
+function quilt(){document.getElementById('quilt').replaceChildren(...pats().map(([k,v])=>{const l=document.createElement('li');l.innerHTML='<b>'+wb(v.name)+'</b>';l.prepend(S.done[k]?thumb(v.face||v.rows,v.col):document.createElement('span'));return l}))}
 const page=()=>{const h=location.hash.slice(1);return['lesson','knit','log','memo','works','shop','badge','hall'].includes(h)?h:'room'};
 function draw(top){RND=false;const p=page(),B=document.body;if(p!=='shop'){pv=tryOn=null;dSel='';document.querySelector('.st-r').innerHTML=''}B.dataset.p=p;B.classList.toggle('in-les',p==='lesson'&&!!cur);
  for(const a of document.querySelectorAll('nav a')){const t=a.hash.slice(1);(t===p||a.closest('#menu')&&(t==='lesson'&&p==='knit'||t==='log'&&['memo','works','badge'].includes(p)||t==='room'&&p==='hall'))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
