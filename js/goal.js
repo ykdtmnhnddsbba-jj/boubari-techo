@@ -13,6 +13,7 @@ const GSHAPE={
  mori:{t:'森のかべかざり',s:'上のはしを、木のぼうにつけて、かべにかざったところ。'},
  puku:{t:'ぬいぐるみのざぶとん',s:'ぽちゃまるが、すわってみたところ。コップの下にしいても、いいよ。'},
  nawa:{t:'なわのヘアバンド',s:'はしとはしをかがって、輪にしたところ。まん中の太いなわが、おでこの上に来るよ。'},
+ shizuku:{t:'しずくのリストウォーマー 2つ',s:'輪に編んだから、とじ目はないよ。手首に、すぽっとはめてね。'},
  xtree:{t:'小さなツリーのかざり',s:'上のまん中に、毛糸の輪をつけたところ。そのままなら、コースター。'}};
 const GNOTE='できあがりのイメージだよ。毛糸の色や太さで、見た目や大きさはかわるよ。';
 // ---- どこまで編んだか ----
@@ -22,7 +23,7 @@ function gCount(p,at){const L=p.loop,k=L?Math.floor(at/1000):0,n=L?at%1000||1:at
 // ---- 平らな編み地。横やたてにくり返す模様は、図をくり返した大きさにする ----
 // くり返しは、3回分だけかいて、まん中の1回分をならべる（どの回も同じ絵なので、かき直したのと同じになる）
 const cutRep=(a,s,e,n)=>[...a.slice(0,s),...rep(n,()=>a.slice(s,e+1)).flat(),...a.slice(e+1)];
-const gCols=key=>key==='warm'?{s:0,e:3,n:((warm?warmN(warm.g,warm.c).n:22)-2)/4,b:2}:key==='fes'?{s:3,e:8,n:fesR().n,b:1}:null;   // b＝図の中に、もう入っている回数
+const gCols=key=>key==='warm'?{s:0,e:3,n:((warm?warmN(warm.g,warm.c).n:22)-2)/4,b:2}:key==='shizuku'?{s:0,e:3,n:10,b:2}:key==='fes'?{s:3,e:8,n:fesR().n,b:1}:null;   // b＝図の中に、もう入っている回数
 const gRows=(key,cols,reps)=>{const p=PAT[key],one=q=>{if(!cols)return q;const a=[...q],w=cols.e-cols.s+1;return cutRep([...a.slice(0,cols.e+1),...a.slice(cols.e+1+w*(cols.b-1))],cols.s,cols.e,cols.n).join('')};
  const r=p.rows.map(one);return p.loop&&reps?cutRep(r,p.loop[0]-1,p.loop[1]-1,reps):r};
 const GF=new Map(),GW=new Map();
@@ -45,7 +46,7 @@ function gGrow(cv,f,d,big){const N=f.rows.length,nc=f.rows[0].length,s=Math.min(
  if(d>=N)return im();
  x.globalAlpha=.22;x.save();x.beginPath();x.rect(0,0,cv.width,y);x.clip();im();x.restore();x.globalAlpha=1;if(d<1)return;x.save();x.beginPath();x.rect(0,y,cv.width,cv.height);x.clip();im();x.restore();
  // 棒針と、かかっている目。針の先は、つぎのだんを編みはじめる方（表のだんは右、裏のだんは左）
- const row=f.rows[d-1],on=[...row].flatMap((c,i)=>c===' '?[]:[i]),a=left+(nc-1-on[on.length-1])*W,b=left+(nc-on[0])*W,t=Math.max(H*.42,cv.width*.022),e=Math.max(W*.9,cv.width*.05),ny=y-t*.55,rt=(d+1)%2===1,line=(p,q,w,c)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke()};
+ const row=f.rows[d-1],on=[...row].flatMap((c,i)=>c===' '?[]:[i]),a=left+(nc-1-on[on.length-1])*W,b=left+(nc-on[0])*W,t=Math.max(H*.42,cv.width*.022),e=Math.max(W*.9,cv.width*.05),ny=y-t*.55,rt=RND||(d+1)%2===1,line=(p,q,w,c)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke()};
  x.lineCap='round';const L=Math.max(t,a-e),R=Math.min(cv.width-t,b+e);line([L,ny],[R,ny],t,'#7a4f2b');line([L,ny],[R,ny],t*.62,'#e8c48c');
  x.fillStyle='#c93a56';x.beginPath();x.arc(rt?L:R,ny,t*.85,0,7);x.fill();
  if(big||W>5)for(const i of on){const c=f.col.hue?f.col.pal[f.col.hue[d-1][i]]:f.col,m=left+(nc-i-.5)*W,g=k=>`rgb(${[0,1,2].map(j=>c[j]*k|0)})`;for(const[w,k]of[[W*.34,.62],[W*.24,.98]]){x.strokeStyle=g(k);x.lineWidth=w;x.beginPath();x.moveTo(m-W*.24,y+H*.25);x.bezierCurveTo(m-W*.3,ny-t*1.1,m+W*.3,ny-t*1.1,m+W*.24,y+H*.25);x.stroke()}}}
@@ -94,6 +95,10 @@ const GDRAW={
  puku:[640,600,(x,f,ok)=>gWho('pocha',im=>{const w=600,h=300,t=bend(f.cv,w,h,(i,j)=>{const v=j/h,k=.76+.24*v,X=(i/w*2-1)/k;if(Math.abs(X)>=1)return null;return[(X+1)/2*f.cv.width,v*(1.24-.24*v)*f.cv.height,1.1+.14*v]}),b=gBack(t,f.col,.55);x.save();x.shadowColor='#4a342055';x.shadowBlur=14;x.shadowOffsetY=8;x.drawImage(b,20,282);x.restore();for(let i=16;i>0;i-=4)x.drawImage(b,20,266+i);x.drawImage(t,20,266);x.save();x.globalAlpha=.28;x.fillStyle='#3a2415';x.filter='blur(10px)';x.beginPath();x.ellipse(320,432,150,34,0,0,7);x.fill();x.restore();x.drawImage(im,120,40,400,400);ok()})],
  // ヘアバンド：輪を、ななめ上から見た形。編み地のたて（だん）が、輪のまわりになる。むこうがわは、うちがわ（裏）が見えるので、暗く、模様は出さない
  nawa:[700,430,(x,f,ok)=>{const N=f.rows.length,nc=f.rows[0].length,w=600,h=172,d=74,ring=k=>bend(f.cv,w,h+d*2,(i,j)=>{const X=i/w*2-1,z=Math.sqrt(Math.max(0,1-X*X)),v=(j-d-k*d*z)/h;if(v<0||v>1)return null;const r=N*(.5+.5*Math.asin(X)*2/Math.PI)*.62+N*.19,e=Math.sin(Math.PI*v);return k>0?[...gAt(f,v*nc,r),.56+.3*z+.2*e]:[...gAt(f,.4,r),.5+.1*z]}),bk=gBack(ring(-1),f.col,.42),fr=gBack(ring(1),f.col,.42);x.save();x.globalAlpha=.25;x.fillStyle='#3a2415';x.filter='blur(12px)';x.beginPath();x.ellipse(350,352,290,58,0,0,7);x.fill();x.restore();x.drawImage(bk,50,40);x.drawImage(fr,50,40);ok()}],
+ // 輪に編んだつつを2つ。上の口から、中が見える
+ shizuku:[760,440,(x,f,ok)=>gWho('budou',im=>{const N=f.rows.length,w=196,h=330,rib=r=>.88+.12*Math.max(0,Math.min(1,(r-9)/3))*Math.max(0,Math.min(1,(26-r)/3)),t=tube(f,w,h,0,20,rib),b=w*.07,g=k=>`rgb(${f.col.map(c=>Math.min(255,c*k)|0)})`,one=newCv(w,t.height),y=one.getContext('2d');
+   y.fillStyle=g(.7);y.beginPath();y.ellipse(w/2,b+3,w/2*.87,b,0,0,7);y.fill();y.fillStyle=g(.5);y.beginPath();y.ellipse(w/2,b+6,w/2*.78,b*.66,0,0,7);y.fill();y.drawImage(gBack(t,f.col,.6),0,0);
+   x.drawImage(im,205,75,350,350);x.drawImage(one,18,60);x.drawImage(one,546,60);ok()})],
  xtree:[480,650,(x,f,ok)=>{const w=390,h=w*f.cv.height/f.cv.width;gStrand(x,'M240 140C180 60 200 14 240 14S300 60 240 140',12,'#f6ead0','#a98a5b');x.drawImage(f.cv,45,116,w,h);gStrand(x,'M228 134V152M252 134V152',9,'#f6ead0','#a98a5b');ok()}]};
 // 模様の側に goal:{t:'できあがりの名前', s:'ひとこと', d:'hang'} と書いてもよい。d:'hang' は、上のまん中に輪をつけた形（小さなツリーと同じ）。書かなければ編み地の絵のまま
 for(const[k,{goal:g}]of Object.entries(PAT))if(g){GSHAPE[k]=g;if(g.d==='hang'){const q=PAT[k].rows,h=390*(q.length*34+70)/(q[0].length*44+40);GDRAW[k]=[480,Math.round(h)+130,GDRAW.xtree[2]]}}
@@ -113,7 +118,7 @@ const gPend=k=>!S.done[k]||!!gWait[k];
 const gName=k=>GSHAPE[k]?GSHAPE[k].t:'できあがりの編み地';
 const gStart=k=>`<figure class="g-card"><figcaption>これを編むよ<b>${gName(k)}</b></figcaption><div data-gd></div><p>${GSHAPE[k]?GSHAPE[k].s+'<br>':''}${GNOTE}</p></figure>`;
 const gMini=(k,c)=>`<button class="g-mini" id="gm" aria-label="編めた所の絵を、大きく見る。あと${c.all-c.d}だん"><canvas width="192" height="192"></canvas><span>${c.d<c.all?`あと${c.all-c.d}だん`:'大きく見る'}</span></button>`;
-const gWin=(k,two)=>`<div class="g-win${gParty===k?' new':''}"><div class="g-pop" aria-hidden="true">${rep(16,i=>`<u style="left:${(i*41+7)%100}%;--d:${(i*7%10)/10}s;--c:${['#e88c91','#f0c05a','#8fc3a0','#8fb4dc','#b9a2dd'][i%5]}"></u>`).join('')}</div><figure class="g-card"><figcaption>${two?'2枚そろった！':'かんせい！'}<b>${gName(k)}</b></figcaption><div data-gd></div><p>${GNOTE}</p></figure>${tale([['p','やった@！<br>すごい@！'],['b','図が、ほんものになった@！'],['m','さいごまで、よくがんばったの@。おめでとうなの@！']])}</div>`;
+const gWin=(k,two)=>`<div class="g-win${gParty===k?' new':''}"><div class="g-pop" aria-hidden="true">${rep(16,i=>`<u style="left:${(i*41+7)%100}%;--d:${(i*7%10)/10}s;--c:${['#e88c91','#f0c05a','#8fc3a0','#8fb4dc','#b9a2dd'][i%5]}"></u>`).join('')}</div><figure class="g-card"><figcaption>${two?(RND?'2つそろった！':'2枚そろった！'):'かんせい！'}<b>${gName(k)}</b></figcaption><div data-gd></div><p>${GNOTE}</p></figure>${tale([['p','やった@！<br>すごい@！'],['b','図が、ほんものになった@！'],['m','さいごまで、よくがんばったの@。おめでとうなの@！']])}</div>`;
 function gBind(k,at){const e=$('[data-gd]');if(e)gDone(e,k);const b=$('#gm');if(!b)return;const c=gCount(PAT[k],at);gNow(b.firstChild,k,at,c.d);b.addEventListener('click',()=>gOpen(k,at,c))}
 const gDlg=document.createElement('dialog');gDlg.id='goal';gDlg.innerHTML='<div></div>';document.body.append(gDlg);gDlg.addEventListener('click',e=>{if(e.target===gDlg||e.target.closest('[data-x]'))gDlg.close()});addEventListener('hashchange',()=>{if(gDlg.open)gDlg.close()});
 function gOpen(k,at,c){const p=PAT[k],full=c.d>=c.all;gDlg.firstChild.innerHTML=`<h2>${full?'さいごのだんまで、編めた！':`${c.d}だん、編めたよ`}</h2><canvas class="g-cv g-grow" width="720" height="720" role="img" aria-label="編めた所までの絵"></canvas><p class="note">${full?'しあげをしたら、できあがり。':`はっきり見える所が、編めた所。うすい所は、これから編む所。${p.loop?p.sts?'きみの計算では、':'見本の長さまで、':''}あと<b>${c.all-c.d}だん</b>。`}</p>${GSHAPE[k]?`<h2>できあがると、こうなるよ</h2><div data-gd></div><p class="note">${GSHAPE[k].s}</p>`:''}<p class="note">${GNOTE}</p><div class="row"><button class="go" data-x>とじる</button></div>`;
