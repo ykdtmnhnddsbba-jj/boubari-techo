@@ -27,3 +27,19 @@ function buddy(k,v={}){if(!bdEl)return;const w=bdEl.dataset.w,[mv,L]=BUD[k],P=[.
  const p=bdEl.querySelector('p'),d=bdEl.querySelector('div');p.textContent=s.replace(/\{(\w)\}/g,(m,q)=>v[q]).replace(/@/g,END[w]);p.hidden=false;clearTimeout(bdT);bdT=setTimeout(()=>{p.hidden=true},k==='fin'||k==='stop'?5000:3200);
  d.className='';void d.offsetWidth;d.className='m-'+mv;if(mv!=='nod')requestAnimationFrame(()=>hop(d.firstElementChild))}
 addEventListener('hashchange',()=>{bdEl=null;clearTimeout(bdT)});
+
+/* 1つの作品が10だんのびるたびの、お祝い。play.js の logPage から fest(作品, 前の段, 今の段) で呼ぶ。
+   ・画面の上に重ねるだけで、さわれない（編みながら、つづけてボタンをおせる）。少しすると、ひとりでに消える
+   ・+5や+10で10の倍数をとびこえた時も、1回だけ。へらしてから、また同じ段に来た時は、出ない（さいごにお祝いした段は、この端末の amizu.fest だけに置く。記録には入れない）
+   ・実績やトロフィーの窓が出ている時は、とじてから出る */
+const FEST={p:['{n}だん、できた@！','やった@！ {n}だん@！','{n}だんも、編めた@！ すごい@！'],b:['おめでとう@！','うれしくて、ふわふわ@！','{n}だん、ぱちぱちぱち@！']},FK='amizu.fest';
+let fsEl=null,fsT=0;
+const festOff=()=>{clearTimeout(fsT);if(fsEl)fsEl.remove();fsEl=null};
+function fest(id,was,now){const n=Math.floor(now/10)*10;if(now<=was||n<=was||!n)return;
+ let o={};try{o=JSON.parse(localStorage.getItem(FK))||{}}catch(e){}if(o[id]>=n)return;o[id]=n;try{localStorage.setItem(FK,JSON.stringify(o))}catch(e){}
+ festOff();const go=()=>{if(page()!=='log'||!S.pj[id]||S.pj[id].del)return;if(pop.open||popQ.length||cloudDlg.open){fsT=setTimeout(go,300);return}
+  const t=(w,L)=>`<div class="${w}"><p>${L[n/10%L.length].replace(/\{n\}/g,n).replace(/@/g,END[w]).split(/(?<=[ 、])/).map(x=>`<span>${x}</span>`).join('')}</p>${chara(w,1)}</div>`;
+  fsEl=document.createElement('div');fsEl.className='fest';fsEl.innerHTML=`<div class="fs-p" aria-hidden="true">${rep(36,i=>`<u class="k${i%3}" style="left:${(i*37+5)%100}%;--d:${(i*7%12)/10}s;--r:${i%2?'':'-'}${220+i*13%200}deg;--c:${['#e88c91','#f0c05a','#8fc3a0','#8fb4dc','#b9a2dd'][i%5]}"></u>`).join('')}</div><div class="fs-b"><p class="fs-t" role="status"><b>${n}だん！</b><span>「${esc(S.pj[id].n)}」</span></p><div class="fs-c">${t('pocha',FEST.p)}${t('budou',FEST.b)}</div></div>`;
+  document.body.append(fsEl);const me=fsEl;[900,1900].forEach(ms=>setTimeout(()=>{if(fsEl===me)me.querySelectorAll('.chara').forEach(hop)},ms));fsT=setTimeout(festOff,4000)};
+ fsT=setTimeout(go,60)}
+addEventListener('hashchange',festOff);

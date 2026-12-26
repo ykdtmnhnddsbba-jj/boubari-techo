@@ -10,7 +10,7 @@ let cloudMsg=GA?GA.message():'',cState=conf().linked?'need':'off',syncing=false,
 
 /* ---- 記録の形と、合わせ方 ---- */
 // どちらかにあれば残す: les done（クリア） vis（来た日） own（交換した小物） seen（実績とトロフィー。値はとった日） find（日 → ひろった物） talk（おしゃべりを見た日） flag（ひみつの実績の目じるし） mail mopen（手紙と、開けた日。mail は「書いた時刻|中身」なので、早く書かれた方が残る。お返事も mail の中。mail-re.js）
-// 場所ごとに新しい方: at row（つづき） log time（日|作品|端末 → 段数・分） pj（作品） slot deco（部屋） wear（きせかえ。人.場所 → 小物）
+// 場所ごとに新しい方: at row（つづき） log time（日|作品|端末 → 段数・分） pj（作品。消した物は del:1 の印だけ残る） slot deco（部屋） wear（きせかえ。人.場所 → 小物）
 const ANY=['les','done','vis','own','seen','find','talk','flag','mail','mopen'],NEW=['at','row','log','time','pj','slot','deco','wear','hall'];
 const blank=()=>({v:2,les:{},at:{},pat:'mery',row:{},done:{},u:{},vis:{},own:{},seen:{},find:{},talk:{},flag:{},mail:{},mopen:{},log:{},time:{},pj:{},slot:{},deco:{},wear:{},hall:{}});
 const flat=s=>{const o={pat:s.pat};for(const k of NEW)for(const i in s[k])o[k+'.'+i]=s[k][i];return o};
@@ -37,6 +37,8 @@ function mergeS(L,R){
   if(!(k in b))v=a[k];else if(!(k in a))v=b[k];else if(tl!==tr)v=tl>tr?a[k]:b[k];else v=k==='pat'?a[k]:typeof a[k]==='number'&&typeof b[k]==='number'?Math.max(a[k],b[k]):JSON.stringify(a[k])>JSON.stringify(b[k])?a[k]:b[k];
   if(k==='pat')out.pat=v;else{const i=k.indexOf('.');out[k.slice(0,i)][k.slice(i+1)]=v}
   if(tl||tr)out.u[k]=Math.max(tl,tr)}
+ // 消した作品（del）は、もう片方があとから直していても、消したまま
+ for(const i in out.pj)if(!out.pj[i].del){const d=[L,R].map(s=>(s.pj||{})[i]).find(p=>p&&p.del);if(d)out.pj[i]=d}
  return out}
 
 /* ---- 同期 ---- */

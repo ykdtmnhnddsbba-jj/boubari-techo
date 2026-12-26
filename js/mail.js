@@ -14,7 +14,7 @@ const mailNew=()=>mAll().filter(m=>!S.mopen[m.id]);
 /* ---- その日にしたこと ---- */
 // 章を、ぜんぶ読んだか。T があれば、その日より前に読みおわったか
 const mPast=(v,T)=>!!v&&(typeof v!=='string'||v<T),mChap=(c,T='9')=>rep(c[3]-c[2],j=>mPast(S.les[c[2]+j],T)).every(Boolean);
-function mFacts(d,st){const les=Object.keys(S.les).filter(i=>S.les[i]===d||S.les[i]===true&&S.at[i]===0&&S.u['at.'+i]&&ymd(new Date(S.u['at.'+i]))===d).map(Number).filter(i=>LESSONS[i]).sort((a,b)=>a-b),P=Object.values(S.pj);
+function mFacts(d,st){const les=Object.keys(S.les).filter(i=>S.les[i]===d||S.les[i]===true&&S.at[i]===0&&S.u['at.'+i]&&ymd(new Date(S.u['at.'+i]))===d).map(Number).filter(i=>LESSONS[i]).sort((a,b)=>a-b),P=pjs().map(e=>e[1]);
  return{r:st.day[d]||0,m:st.min[d]||0,les,pat:Object.keys(S.done).filter(k=>S.done[k]===d&&PAT[k]),chap:CHAP.reduce((a,c,i)=>!c[4]&&les.some(l=>l>=c[2]&&l<c[3])&&mChap(c)?i:a,-1),draw:(m=>!!m&&ymd(new Date(m.t))===d)(okMine(S.mine)),fin:P.filter(p=>p.d===d).map(p=>p.n),neu:P.filter(p=>!p.x&&!p.d&&p.a&&ymd(new Date(p.a))===d).map(p=>p.n),tro:TROPHY.filter(t=>[1,2,3].some(r=>S.seen[t.id+'.'+r]===d)).map(t=>t.n)}}
 const mDid=f=>!!(f.r||f.m||f.les.length||f.pat.length||f.fin.length);
 const mAmt=(r,m)=>[r?r+'だん':'',m?hm(m):''].filter(Boolean).join('と、');
