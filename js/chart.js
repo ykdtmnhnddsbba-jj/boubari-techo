@@ -31,11 +31,13 @@ const isWS=n=>!RND&&n%2===0;                       // 偶数だん＝裏のだ�
 // すべり目 v と引き上げ目 t（12章）。文字は目をうつすだん（表のだん）に書く。図では、1つ下のマスから2マス分の高さでかく（下のマスは k）
 HOW.v=['糸を、編み地の<b>向こうがわ</b>に置いたままにする。','左の針の目に、右の針を、<b>裏目を編む時の向き</b>で入れる。','編まないで、そのまま右の針へ<b>うつす</b>。','つぎの目を、ふつうに編む。わたる糸は、<b>強く引かない</b>。','つぎの裏のだんでは、うつした目も、ふつうに裏目で編む。'];
 HOW.t=['糸を、2本の針の間から、<b>手前</b>に持ってくる。','左の針の目を、裏目を編む時の向きで、編まないで右の針へ<b>うつす</b>。','糸を、右の針の<b>上から向こうがわへ</b>かける。うつした目の上に、糸がのる。','つぎの目を、ふつうに表目で編む。','つぎの裏のだんで、うつした目と、かけた糸を、<b>2本いっしょに裏目</b>で編む。'];
+// 引き返し編み（16章）。W＝編まないで、糸を巻くだけの目（ここで引き返す）。z＝そのだんでは編まず、針で待っている目。目はなくなっていないので、マスはうすい灰色でかく。編み地の絵では、どちらもかかない
+HOW.W=['糸は、編み地の<b>向こうがわ</b>にある。つぎの目を、<b>裏目を編む時の向き</b>で、編まないで右の針へうつす。','糸を、2本の針の間から<b>手前</b>に持ってくる。','うつした目を、左の針に<b>もどす</b>。これで、目の根もとに糸が巻きついた。','編み地を<b>裏返す</b>。糸は、向こうがわに来ている。','はじめの目を、きゅっと編む。あとは、裏のだんをもどるよ。'];
 const flip=c=>c==='k'?'p':c==='p'?'k':c;     // 裏のだんの ○や2目一度は、この森の図では使わない
 const USE={o:0,l:2,r:2,c:3},use=c=>c in USE?USE[c]:1;       // その記号が、下のだんの目をいくつ使うか
 // そのだんを編む順に、実際に編む目をならべる
-const read=(row,n)=>isWS(n)?[...row.trim()].reverse().map(flip):[...row.trim()].filter(c=>c!=='~');
-const JP={k:'表目',p:'裏目',o:'かけ目',l:'左上2目一度',r:'右上2目一度',c:'中上3目一度',R:'右上2目交差',L:'左上2目交差',a:'右上1目交差',b:'左上1目交差',G:'右上3目交差',H:'左上3目交差',D:'右上2目と1目の交差',E:'左上2目と1目の交差',v:'すべり目',t:'引き上げ目'},WN=x=>JP[x[0]]+(x[0]==='k'||x[0]==='p'?x[1]:x[1]>1?'を'+x[1]+'回':''),RB={v:'すべり<ruby>目<rt>め</rt></ruby>',t:'<ruby>引<rt>ひ</rt></ruby>き<ruby>上<rt>あ</rt></ruby>げ<ruby>目<rt>め</rt></ruby>',R:'<ruby>右上<rt>みぎうえ</rt></ruby>2目<ruby>交差<rt>こうさ</rt></ruby>',L:'<ruby>左上<rt>ひだりうえ</rt></ruby>2目<ruby>交差<rt>こうさ</rt></ruby>',l:'<ruby>左上<rt>ひだりうえ</rt></ruby>2目<ruby>一度<rt>いちど</rt></ruby>',r:'<ruby>右上<rt>みぎうえ</rt></ruby>2目<ruby>一度<rt>いちど</rt></ruby>',c:'<ruby>中上<rt>なかうえ</rt></ruby>3目<ruby>一度<rt>いちど</rt></ruby>',o:'かけ目',k:'<ruby>表目<rt>おもてめ</rt></ruby>',p:'<ruby>裏目<rt>うらめ</rt></ruby>'};
+const read=(row,n)=>isWS(n)?[...row.trim()].filter(c=>c!=='z').reverse().map(flip):[...row.trim()].filter(c=>c!=='~'&&c!=='z');
+const JP={k:'表目',p:'裏目',o:'かけ目',l:'左上2目一度',r:'右上2目一度',c:'中上3目一度',R:'右上2目交差',L:'左上2目交差',a:'右上1目交差',b:'左上1目交差',G:'右上3目交差',H:'左上3目交差',D:'右上2目と1目の交差',E:'左上2目と1目の交差',v:'すべり目',t:'引き上げ目',W:'糸を巻いて引き返す'},WN=x=>JP[x[0]]+(x[0]==='k'||x[0]==='p'?x[1]:x[1]>1?'を'+x[1]+'回':''),RB={W:'<ruby>糸<rt>いと</rt></ruby>を<ruby>巻<rt>ま</rt></ruby>いて<ruby>引<rt>ひ</rt></ruby>き<ruby>返<rt>かえ</rt></ruby>す',v:'すべり<ruby>目<rt>め</rt></ruby>',t:'<ruby>引<rt>ひ</rt></ruby>き<ruby>上<rt>あ</rt></ruby>げ<ruby>目<rt>め</rt></ruby>',R:'<ruby>右上<rt>みぎうえ</rt></ruby>2目<ruby>交差<rt>こうさ</rt></ruby>',L:'<ruby>左上<rt>ひだりうえ</rt></ruby>2目<ruby>交差<rt>こうさ</rt></ruby>',l:'<ruby>左上<rt>ひだりうえ</rt></ruby>2目<ruby>一度<rt>いちど</rt></ruby>',r:'<ruby>右上<rt>みぎうえ</rt></ruby>2目<ruby>一度<rt>いちど</rt></ruby>',c:'<ruby>中上<rt>なかうえ</rt></ruby>3目<ruby>一度<rt>いちど</rt></ruby>',o:'かけ目',k:'<ruby>表目<rt>おもてめ</rt></ruby>',p:'<ruby>裏目<rt>うらめ</rt></ruby>'};
 for(const[c,u,n]of[['a',1,'1目'],['b',0,'1目'],['G',1,'3目'],['H',0,'3目'],['D',1,'2目と1目の'],['E',0,'2目と1目の']])RB[c]=(u?'<ruby>右上<rt>みぎうえ</rt></ruby>':'<ruby>左上<rt>ひだりうえ</rt></ruby>')+n+'<ruby>交差<rt>こうさ</rt></ruby>';
 function words(seq){const g=[];for(const c of seq){const l=g[g.length-1];l&&l[0]===c?l[1]++:g.push([c,1])}
  for(const u of[1,2])if(g.length>2*u&&g.length%u===0&&g.every((x,i)=>x[0]===g[i%u][0]&&x[1]===g[i%u][1]))
@@ -44,7 +46,7 @@ function words(seq){const g=[];for(const c of seq){const l=g[g.length-1];l&&l[0]
 // ---- 編み地の絵 ----
 const newCv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 function fabric(rows,col,back,tint){            // tint=裏目の所だけ、ちがう色にする
- if(back)rows=rows.map(r=>[...r].reverse().map(flip).join(''));
+ rows=rows.map(r=>r.replace(/[Wz]/g,' '));if(back)rows=rows.map(r=>[...r].reverse().map(flip).join(''));
  const W=44,H=34,R=8.5,nr=rows.length,nc=rows[0].length,w=nc*W+40,h=nr*H+70,cv=newCv(w,h);
  const cx=cv.getContext('2d'),im=cx.createImageData(w,h),d=im.data,z=new Float32Array(w*h).fill(-1e9),b=[],m1=nc*150;
  for(let y=-9;y<10;y++)for(let x=-9;x<10;x++){const q=x*x+y*y;if(q<=R*R){const e=Math.sqrt(R*R-q);b.push([x,y,e,Math.max(0,Math.min(1,.45+.55*(-.35*x-.5*y+.78*e)/R))])}}
@@ -78,7 +80,7 @@ function fabric(rows,col,back,tint){            // tint=裏目の所だけ、ち
 const TH=new Map(),THQ=[];
 // 見えていない編み地（へやを開いた時の、ブランケットなど）は、近くまで来てからかく。開くのがおそくならないように
 const THO=new IntersectionObserver(L=>{for(const e of L)if(e.isIntersecting){THO.unobserve(e.target);THQ.push(e.target.job);if(THQ.length===1)setTimeout(thumbs)}},{rootMargin:'300px'});
-function thumb(rows,col){const key=rows.join()+'|'+col,cv=document.createElement('canvas');cv.width=280;cv.height=Math.round(280*(rows.length*34+70)/(rows[0].length*44+40));
+function thumb(rows,col){if(rows.pie)return pieThumb(rows,col);const key=rows.join()+'|'+col,cv=document.createElement('canvas');cv.width=280;cv.height=Math.round(280*(rows.length*34+70)/(rows[0].length*44+40));
  const put=src=>cv.getContext('2d').drawImage(src,0,0),old=TH.get(key);if(old){put(old);return cv}
  cv.job=[key,rows,col,cv,put];THO.observe(cv);return cv}
 // かくのは、画面とは別の所（Worker）。かいている間も、画面は止まらない。Worker が使えない端末では、これまでどおり画面の側でかく

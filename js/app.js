@@ -13,10 +13,10 @@ addEventListener('storage',e=>{if(e.key===KEY||e.key===TK)absorb()});document.ad
 // ドライブの記録と合わせたあとの描き直し。レッスンの途中では、画面を動かさない
 const refresh=()=>{quilt();if(!(cur&&page()==='lesson'))draw();checkBadges()};
 const V=document.getElementById('view'),$=s=>V.querySelector(s),on=(s,f)=>V.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
-const wb=t=>t.replace(/(.)編み$/,'$1<wbr>編み').replace('ドウォ','ド<wbr>ウォ').replace(/の(マフ|かべ|ヘア|ポーチ)/,'の<wbr>$1').replace(/な(ツリー|ひつじ)/,'な<wbr>$1').replace('のリスト','の<wbr>リスト<wbr>').replace('りざぶ','り<wbr>ざぶ');
+const wb=t=>t.replace(/(.)編み$/,'$1<wbr>編み').replace('ドウォ','ド<wbr>ウォ').replace(/の(マフ|かべ|ヘア|ポーチ)/,'の<wbr>$1').replace(/な(ツリー|ひつじ)/,'な<wbr>$1').replace('時計のまるい','時計の<wbr>まるい<wbr>').replace('のリスト','の<wbr>リスト<wbr>').replace('りざぶ','り<wbr>ざぶ');
 const PINK=[232,140,145];
 // 記号の形は JIS。長い線の目が、上にかさなる
-const SYM={k:'M10 2V18',p:'M2 10H18',o:'M10 3.5a6.5 6.5 0 1 0 .01 0Z',l:'M17 3 3 17M10 10l7 7',r:'M3 3 17 17M10 10l-7 7',c:'M10 2V18M10 8 3 17M10 8l7 9',R:'M4 3 76 13M4 7.5 76 17.5M4 13 31 9.2M4 17.5 31 13.7M49 6.8 76 3M49 11.3 76 7.5',v:'M3.5 3.5 10 16.5 16.5 3.5',t:'M4 17V9.5a6 6 0 0 1 12 0V17',L:'M76 3 4 13M76 7.5 4 17.5M76 13 49 9.2M76 17.5 49 13.7M31 6.8 4 3M31 11.3 4 7.5'};
+const SYM={k:'M10 2V18',p:'M2 10H18',o:'M10 3.5a6.5 6.5 0 1 0 .01 0Z',l:'M17 3 3 17M10 10l7 7',r:'M3 3 17 17M10 10l-7 7',c:'M10 2V18M10 8 3 17M10 8l7 9',R:'M4 3 76 13M4 7.5 76 17.5M4 13 31 9.2M4 17.5 31 13.7M49 6.8 76 3M49 11.3 76 7.5',v:'M3.5 3.5 10 16.5 16.5 3.5',t:'M4 17V9.5a6 6 0 0 1 12 0V17',W:'M17 5H8.5a5 5 0 0 0 0 10H16M12 11l4.5 4-4.5 4',L:'M76 3 4 13M76 7.5 4 17.5M76 13 49 9.2M76 17.5 49 13.7M31 6.8 4 3M31 11.3 4 7.5'};
 // 13章の交差。右はし・左はしの目の数だけ線をひく。上を通る線は切れない。下の目が裏目なら、下の線の上のはしに、短い横線
 for(const c of'abGHDE'){const[r,l,u,p]=CRX[c],w=20*(r+l),o=u?r:l,n=u?l:r,X=q=>+(u?q:w-q).toFixed(1),y=(m,i)=>m===1?[3,17]:m===3?[4+i*6,28-(2-i)*6]:[3+i*4.5,17.5-(m-1-i)*4.5],g=u&&r+l===2?.09:n===3?.11:.13,P=(a,b,t)=>+(a+(b-a)*t).toFixed(1);   // 3目の交差は、線が多いので、たてを広くとる
  SYM[c]=rep(o,i=>{const[a,b]=y(o,i);return`M${X(4)} ${a} ${X(w-4)} ${b}`}).join('')+rep(n,i=>{const[a,b]=y(n,n-1-i).map((v,j,q)=>q[1-j]);return[[0,.5-g],[.5+g,1]].map(([s,e])=>`M${X(P(4,w-4,s))} ${P(a,b,s)} ${X(P(4,w-4,e))} ${P(a,b,e)}`).join('')}).join('')+(p?`M${X(w-7.4)} 3H${X(w-.6)}`:'')}
@@ -29,7 +29,7 @@ const tail=(t,w)=>t.replace(/([^<>\s]?)@([！？。、…ー]*)/g,(_,a,b)=>`<spa
 const say=(who,t,joy)=>t?`<div class="say ${who}">${chara(who,joy)}<div><small>${NAME[who]}</small><span>${tail(t,who)}</span></div></div>`:'';
 // 編み図。c は右はしが0。cls(row,c) でマスの見た目、btn でタップできる
 function grid(rows,{cls=()=>'',btn=false,nums=true,rowCls=()=>'',first=1,cols=false,blank='',rep:rp,nos,hue}={}){const nc=rows[0].length,no=i=>nos?nos[i]:i+first,up=(i,c)=>i>0&&c in TALL,dn=(i,c)=>rows[i+1]&&rows[i+1][c]in TALL,ic=(x,i,c)=>dn(i,c)||x===blank?'':up(i,x)?symT(x):sym(x);
- return`<table class="ch${nc>18?' wide':''}">${rp?`<tr class="rp"><th></th>${nc-1-rp[1]?`<td colspan="${nc-1-rp[1]}"></td>`:''}<td class="on" colspan="${rp[1]-rp[0]+1}">${rp[2]}</td>${rp[0]?`<td colspan="${rp[0]}"></td>`:''}<th></th></tr>`:''}${rows.map((row,i)=>`<tr class="${rowCls(i)}">${nums?`<th>${isWS(no(i))?no(i):''}</th>`:''}${[...row].map((x,c)=>x==='~'?'':x===' '?'<td class="no"></td>':`<td ${x in CRX?`colspan="${wide(x)}"`:''} class="${hue?'h'+hue[i][c]+' ':''}${up(i,x)?'up ':dn(i,c)?'dn ':''}${cls(i,c)}${rp&&c===rp[0]?' rr':''}${rp&&c===rp[1]?' rl':''}" data-r="${i}" data-c="${c}">${btn?`<button aria-label="${no(i)}だんめ、右から${c+1}番目、${hue?HUE[hue[i][c]][0]+'のマス':dn(i,c)?JP[rows[i+1][c]]+'の記号の、下の半分':JP[x]+'の記号'}">${hue?'':ic(x,i,c)}</button>`:hue?'':ic(x,i,c)}</td>`).reverse().join('')}${nums?`<th>${isWS(no(i))?'':no(i)}</th>`:''}</tr>`).reverse().join('')}${cols?`<tr class="cn"><th></th>${rep(nc,i=>`<th>${nc-i}</th>`).join('')}<th></th></tr>`:''}</table>${blank?`<p class="leg"><i></i>＝${sym(blank)}<small>${JP[blank]}</small></p>`:''}${hue?hueLeg():''}`}
+ return`<table class="ch${nc>18?' wide':''}">${rp?`<tr class="rp"><th></th>${nc-1-rp[1]?`<td colspan="${nc-1-rp[1]}"></td>`:''}<td class="on" colspan="${rp[1]-rp[0]+1}">${rp[2]}</td>${rp[0]?`<td colspan="${rp[0]}"></td>`:''}<th></th></tr>`:''}${rows.map((row,i)=>`<tr class="${rowCls(i)}">${nums?`<th>${isWS(no(i))?no(i):''}</th>`:''}${[...row].map((x,c)=>x==='~'?'':x===' '?'<td class="no"></td>':x==='z'?'<td class="wz"></td>':`<td ${x in CRX?`colspan="${wide(x)}"`:''} class="${hue?'h'+hue[i][c]+' ':''}${up(i,x)?'up ':dn(i,c)?'dn ':''}${x==='W'?'wt ':''}${cls(i,c)}${rp&&c===rp[0]?' rr':''}${rp&&c===rp[1]?' rl':''}" data-r="${i}" data-c="${c}">${btn?`<button aria-label="${no(i)}だんめ、右から${c+1}番目、${hue?HUE[hue[i][c]][0]+'のマス':dn(i,c)?JP[rows[i+1][c]]+'の記号の、下の半分':JP[x]+'の記号'}">${hue?'':ic(x,i,c)}</button>`:hue?'':ic(x,i,c)}</td>`).reverse().join('')}${nums?`<th>${isWS(no(i))?'':no(i)}</th>`:''}</tr>`).reverse().join('')}${cols?`<tr class="cn"><th></th>${rep(nc,i=>`<th>${nc-i}</th>`).join('')}<th></th></tr>`:''}</table>${blank?`<p class="leg"><i></i>＝${sym(blank)}<small>${JP[blank]}</small></p>`:''}${hue?hueLeg():''}`}
 const cellAt=(row,c)=>$(`td[data-r="${row}"][data-c="${c}"]`);
 // 同じ編み地をもう一度出す時（答えをおした時、もどった時）は、前にかいた絵を使う
 const FB=new Map();
@@ -69,7 +69,7 @@ function lesson(){if(cur.quiz)return quizPage();const L=LESSONS[cur.l],N=L.pages
  if(P.pair)mid=`<div class="pair"><figure><div id="f"></div><figcaption>編み地</figcaption></figure><figure>${grid(P.pair,{hue:P.hue,btn:!!P.touch,rowCls:i=>i===P.band?'now':''})}<figcaption>編み図</figcaption></figure></div><p class="note">${P.note}</p>`;
  else if(P.one)mid=`<div class="pair"><figure><div id="f"></div><figcaption>編み地</figcaption></figure><figure><div class="bigsym">${sym(P.one)}</div><figcaption>${RB[P.one]}の記号</figcaption></figure></div>${P.how?`<ol class="how">${P.how.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}${P.note?`<p class="note">${P.note}</p>`:''}`;
  else if(P.html)mid=P.html+(P.note?`<p class="note">${P.note}</p>`:'');
- else if(P.box)mid='<div id="f"></div>'+(P.note?`<p class="note">${P.note}</p>`:'');
+ else if(P.box||P.pie)mid='<div id="f"></div>'+(P.note?`<p class="note">${P.note}</p>`:'');
  else if(P.grid1)mid=grid(P.grid1.rows,P.grid1)+(P.note?`<p class="note">${P.note}</p>`:'');
  else if(P.fab)mid='<div id="f"></div>'+(P.note?`<p class="note">${P.note}</p>`:'');
  else if(P.tbl)mid=`<table class="sw tb">${P.tbl.map((q,i)=>`<tr>${q.map(x=>i?`<td>${x}</td>`:`<th>${x}</th>`).join('')}</tr>`).join('')}</table>`;
@@ -88,6 +88,7 @@ function lesson(){if(cur.quiz)return quizPage();const L=LESSONS[cur.l],N=L.pages
  if(P.pair){const w=putFabric($('#f'),P.pair,false,P.col);if('band'in P)glow(w,P.pair,P.band,0,P.pair[0].length);
   if(P.touch)on('.ch button',b=>{const d=b.parentNode.dataset;V.querySelectorAll('td.cur').forEach(x=>x.classList.remove('cur'));b.parentNode.classList.add('cur');glow(w,P.pair,+d.r,+d.c);V.querySelectorAll('.chara').forEach(hop)})}
  if(P.box)gaugeBox(putFabric($('#f'),P.rows),P.rows,P.box);
+ if(P.pie)piePut($('#f'),P.pie);
  if(P.fab)putFabric($('#f'),P.fab,false,P.col?P.col:P.tint?[190,150,110]:PINK,P.tint);
  if(P.one){const w=putFabric($('#f'),P.rows||rep(4,()=>P.one.repeat(4)));if(P.at)glow(w,P.rows,...P.at)}
  if(P.flip){const show=()=>{const w=putFabric($('#f'),P.rows||MIX,st.back);$('#t').innerHTML=P.ft?P.ft[st.back?1:0]:st.back?'裏がわ：<b>左</b>の3列が、ぽこぽこの裏目に見える。':'表がわ：<b>右</b>の3列が、Vの形の表目に見える。';w.classList.add('turn')};show();on('#fl',()=>{st.back=!st.back;st.ok=true;$('#next').disabled=false;show()})}
@@ -102,7 +103,7 @@ function askPage(P,st,top,foot,bind){
  const judge=(ok,hit)=>{if(ok){st.ok=true;st.hit=hit}else{st.miss++;st.msg='おしい@！ '+P.why+' もう一回やってみて@。'}draw()};
  on('[data-o]',b=>judge(+b.dataset.o===P.ans));on('.ch button',b=>{const d=b.parentNode.dataset;let c=+d.c;if(b.offsetWidth<20&&!P.tap(+d.r,c))c=[c-1,c+1].find(q=>P.tap(+d.r,q))??c;judge(P.tap(+d.r,c),[+d.r,c])})}      // マスが指より細い図は、となりをおしても当たりにする
 // ボタンは名前の文字だけ（記号をつけると、見くらべるだけで答えられる）。新しい記号の練習でまちがえたら、記号の見分け方（quiz.js の QSYM）を言う
-function readPage(P,st,top,foot,bind){const[n,row]=P.read,ws=isWS(n),seq=read(row,n),len=seq.length,ord=c=>ws?len-1-c:[...row].slice(0,c).filter(x=>x!=='~').length,fin=st.i>=len;
+function readPage(P,st,top,foot,bind){const[n,row]=P.read,ws=isWS(n),seq=read(row,n),len=seq.length,ord=c=>ws?len-1-c:[...row].slice(0,c).filter(x=>x!=='~'&&x!=='z').length,fin=st.i>=len;
  V.innerHTML=top+`<h2>${n}だんめ${P.part?'の、'+P.part:''}を読もう</h2>`+say(fin?P.bu?'budou':'pocha':!st.msg&&P.bu?'budou':'meri',st.msg||P.bu||'どっちのはしから編む@？ 編みはじめのマスをタップして@。',fin)+
  grid([row],{first:n,btn:st.i<0,nums:false,cls:(_,c)=>ord(c)===st.i?'cur':ord(c)<st.i?'ok':''}).replace('class="ch"','class="ch big"')+
  `<p class="out">${fin?'文章にすると：'+words(seq):st.i>0?seq.slice(0,st.i).map(c=>JP[c]).join('・'):'編んだ目が、ここにならぶよ'}</p>`+
@@ -129,7 +130,7 @@ function knit(){if(!pats().some(([k])=>k===S.pat))S.pat='mery';const p=PAT[S.pat
  (p.hue&&!end?hueNote(p,n):'')+(pend&&p.two?`<p class="big">いま編めたのは、どっち？</p><div class="row"><button id="again">1${p.rnd?'つ':'枚'}め。つぎは、2${p.rnd?'つ':'枚'}めを編む</button></div><div class="row"><button class="go" id="fin">2${p.rnd?'つめ。2つ':'枚め。2枚'}そろった！</button></div>`:'')+(p.mem&&!end&&n>1?`<p class="note">${p.mem(n,k)}</p>`:'')+(p.tips&&p.tips[n]?`<p class="out">${p.tips[n]}</p>`:'')+(end||n===1?'':arrow(ws)+(p.big?bigRow(p,n)+'<p class="big">図のぜんぶ</p>':''))+grid(p.rows,{cls:p.cls,hue:p.hue,rep:p.rep,rowCls:i=>i+1===n?'now':i+1<n?'done':'dim'})+
  (end||n===1?'':hint?`<p class="out">${p.hint?p.hint(n):words(read(p.rows[n-1],n))}</p>`:'<div class="row"><button id="hint">文章のヒントを見る</button></div>')+
  (end||n===1?'':[...new Set(p.rows[n-1])].filter(c=>HOW[c]).map(c=>`<details class="hw"><summary>${sym(c)}<span>${RB[c]}の編み方</span></summary><ol>${HOW[c].map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join(''))+
- `${n===1||win?'':row}${lpEnd?`<div class="row"><button class="${full?'':'go'}" id="lp">編めた。${LP[0]}だんめにもどって、もう1回</button></div><div class="row"><button class="${full?'go':''}" id="nx">編めた。さいごのふちに進む</button></div>`:''}<div class="btns t2">${timeBtns('_k',ymd())}</div>`;bindTime(ymd());gBind(S.pat,at);if(p.big)bigBind(n);
+ `${n===1||win?'':row}${lpEnd?`<div class="row"><button class="${full?'':'go'}" id="lp">編めた。${LP[0]}だんめにもどって、もう1回</button></div><div class="row"><button class="${full?'go':''}" id="nx">${LP[1]===p.rows.length?'編めた。しあげに進む':'編めた。さいごのふちに進む'}</button></div>`:''}<div class="btns t2">${timeBtns('_k',ymd())}</div>`;bindTime(ymd());gBind(S.pat,at);if(p.big)bigBind(n);
  // はじめから編む時は、10目ずつの目じるしも、はじめに戻す（前に編んだ時の場所を残さない）
  const go=v=>{const e=(LP?v%1000:v)>p.rows.length;if(!e||!end)gMark(S.pat,e);S.row[S.pat]=v;hint=false;if(p.big&&v===1)ginSet(1,0);save();draw();document.querySelectorAll('header .chara').forEach(hop);
   // 長い図でも、つぎに見る所（題と案内、または、いまの段）を画面に出す

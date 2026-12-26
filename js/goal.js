@@ -15,6 +15,7 @@ const GSHAPE={
  nawa:{t:'なわのヘアバンド',s:'はしとはしをかがって、輪にしたところ。まん中の太いなわが、おでこの上に来るよ。'},
  shizuku:{t:'しずくのリストウォーマー 2つ',s:'輪に編んだから、とじ目はないよ。手首に、すぽっとはめてね。'},
  pochi:{t:'ボタンのポーチ',s:'折り目で折って、横をとじて、ボタンでとめたところ。ボタンは、すきな色をえらんでね。'},
+ marui:{t:'時計のまるい敷物',s:'まん中をしぼって、はしとはしをつなぐと、まん丸になるよ。コップや、植木ばちの下に。'},
  xtree:{t:'小さなツリーのかざり',s:'上のまん中に、毛糸の輪をつけたところ。そのままなら、コースター。'}};
 const GNOTE='できあがりのイメージだよ。毛糸の色や太さで、見た目や大きさはかわるよ。';
 // ---- どこまで編んだか ----
@@ -106,17 +107,33 @@ const GDRAW={
    x.drawImage(im,170,0,340,340);x.save();x.shadowColor='#4a342066';x.shadowBlur=14;x.shadowOffsetY=7;x.drawImage(fr,X,Y);x.shadowColor='#2a1c10b0';x.shadowBlur=12;x.shadowOffsetY=6;x.drawImage(lt,X,Y-6);x.restore();
    const bx=X+W/2,by=Y-6+fl.height*(8.5/12.4);x.save();x.shadowColor='#4a342088';x.shadowBlur=6;x.shadowOffsetY=4;x.fillStyle='#b98450';x.strokeStyle='#6d4627';x.lineWidth=4;x.beginPath();x.arc(bx,by,30,0,7);x.fill();x.restore();x.lineWidth=4;x.strokeStyle='#6d4627';x.beginPath();x.arc(bx,by,30,0,7);x.stroke();x.lineWidth=2.5;x.strokeStyle='#e0b27c';x.beginPath();x.arc(bx,by,22,0,7);x.stroke();
    gStrand(x,`M${bx-8} ${by}H${bx+8}`,7,'#f6ead0','#8a6234');ok()})],
+ // 丸い敷物：1時間分の編み地を、12こ、まわりにならべる
+ marui:[640,640,(x,f,ok)=>gWho('pocha',im=>{x.save();x.shadowColor='#4a342066';x.shadowBlur=14;x.shadowOffsetY=6;x.drawImage(gBack(pieArt(f,540),f.col,.62),16,14);x.restore();x.drawImage(im,400,400,236,236);ok()})],
  xtree:[480,650,(x,f,ok)=>{const w=390,h=w*f.cv.height/f.cv.width;gStrand(x,'M240 140C180 60 200 14 240 14S300 60 240 140',12,'#f6ead0','#a98a5b');x.drawImage(f.cv,45,116,w,h);gStrand(x,'M228 134V152M252 134V152',9,'#f6ead0','#a98a5b');ok()}]};
 // 模様の側に goal:{t:'できあがりの名前', s:'ひとこと', d:'hang'} と書いてもよい。d:'hang' は、上のまん中に輪をつけた形（小さなツリーと同じ）。書かなければ編み地の絵のまま
 for(const[k,{goal:g}]of Object.entries(PAT))if(g){GSHAPE[k]=g;if(g.d==='hang'){const q=PAT[k].rows,h=390*(q.length*34+70)/(q[0].length*44+40);GDRAW[k]=[480,Math.round(h)+130,GDRAW.xtree[2]]}}
+// ---- 引き返し編みの丸（16章）。模様に pie:1、rows に pie の印。図の3〜10だんめ（1時間分）の編み地を、12こ、まわりにならべる ----
+// 灰色のマスは編まないので、その分だけ、外がわより中心のだんが少ない。2だん1組の山は、待っている目の手前で細くなって消える
+// 裏がわから見た向き（時計回り）でかく。ガーター編みは、表も裏も同じ見た目。d＝編めただん数（作り目から）。その先は、うすく
+function pieArt(f,size,d=98,rest=false){const N=8,R=size/2,sc=(R-2)/(N+.5),W=f.rows,len=[0,1,2,3].map(i=>[...W[2+i*2]].filter(c=>c==='k').length);
+ return bend(f.cv,size,size,(i,j)=>{const x=i-R,y=j-R,s=N+.5-Math.hypot(x,y)/sc;if(s<0||s>N)return null;const t=((Math.atan2(x,-y)/(2*Math.PI)+1)%1)*12,h=Math.floor(t),w=len.map(n=>n===N?1:Math.max(0,Math.min(1,n+.5-s))),all=w[0]+w[1]+w[2]+w[3];let g=(t-h)*all,k=0;while(k<3&&g>=w[k])g-=w[k++];
+  const q=Math.min(.999,g/w[k]),r=2+k*2+q*2,[a,b]=gAt(f,Math.min(s,len[k]-.05),r);return[a,b,1.18,(2+h*8+r-2<d)===!rest?1:0]})}
+const pieFlat=cb=>gFlat('marui',1,cb,[2,1]);
+// size＝大きさ、d＝編めただん数。針もかく
+function pieDraw(cv,f,d,big){const x=cv.getContext('2d'),w=cv.width,s=Math.round(w*.88),o=w/2;x.clearRect(0,0,w,cv.height);const at=[(w-s)/2,(cv.height-s)/2];x.drawImage(gBack(pieArt(f,s,d),f.col,.62),...at);if(d>=98)return;x.globalAlpha=.25;x.drawImage(pieArt(f,s,d,true),...at);x.globalAlpha=1;if(d<1)return;
+ const a=Math.max(0,d-2)/8*Math.PI/6-Math.PI/2,L=[s*.03,s*.54].map(r=>[o+r*Math.cos(a),cv.height/2+r*Math.sin(a)]),t=w*(big?.022:.04);x.lineCap='round';for(const[k,c]of[[1,'#7a4f2b'],[.6,'#e8c48c']]){x.strokeStyle=c;x.lineWidth=t*k;x.beginPath();x.moveTo(...L[0]);x.lineTo(...L[1]);x.stroke()}x.fillStyle='#c93a56';x.beginPath();x.arc(...L[1],t*.85,0,7);x.fill()}
+// レッスンの絵。n＝何時間分
+function piePut(el,n){const cv=newCv(560,560);cv.className='fab pie';cv.setAttribute('role','img');cv.setAttribute('aria-label',n===12?'12こならんで、丸くなった編み地':`丸の12分の${n}まで編んだところ`);el.replaceChildren(cv);pieFlat(f=>pieDraw(cv,f,n===12?98:2+n*8,true))}
+let PTH=null;
+function pieThumb(rows,col){const cv=newCv(280,280);const put=()=>cv.getContext('2d').drawImage(PTH,0,0);if(PTH)put();else pieFlat(f=>{if(!PTH){PTH=newCv(280,280);PTH.getContext('2d').drawImage(gBack(pieArt(f,264),f.col,.62),8,8)}put()});return cv}
 const GD=new Map();
 // できあがりの絵を el に出す。場所の大きさは、先に決めておく（絵がとどいた時に、画面が動かないように）
 function gDone(el,key){const p=PAT[key],D=GDRAW[key],nr=p.rows.length,nc=p.rows[0].length,[w,h]=D||[nc*44+40,nr*34+70],cv=newCv(Math.min(w,800),Math.round(h*Math.min(1,800/w)));cv.className='g-cv';cv.setAttribute('role','img');cv.setAttribute('aria-label',`「${p.name}」のできあがりの絵`);cv.style.setProperty('--r',w/h);el.replaceChildren(cv);
  // きみの目の数や回数が多い時も、できあがりの絵は、模様が見える大きさまで（見本の数）にする
  gFlat(key,1,f=>{const old=GD.get(key);if(old&&old.f===f)return cv.getContext('2d').drawImage(old.cv,0,0);
   if(!D)return cv.getContext('2d').drawImage(f.cv,0,0,cv.width,cv.height);
-  const o=newCv(w,h),x=o.getContext('2d');x.imageSmoothingQuality='high';D[2](x,f,()=>{GD.set(key,{f,cv:o});cv.getContext('2d').drawImage(o,0,0)})},p.loop?[2,12]:[5,0])}
-function gNow(cv,key,at,d,big){const run=f=>gGrow(cv,f,d,big);gFlat(key,at,run)}
+  const o=newCv(w,h),x=o.getContext('2d');x.imageSmoothingQuality='high';D[2](x,f,()=>{GD.set(key,{f,cv:o});cv.getContext('2d').drawImage(o,0,0)})},p.loop?[2,p.pie?1:12]:[5,0])}
+function gNow(cv,key,at,d,big){if(PAT[key].pie)return pieFlat(f=>pieDraw(cv,f,d,big));const run=f=>gGrow(cv,f,d,big);gFlat(key,at,run)}
 // ---- 編むモードの部品 ----
 let gWait=(()=>{try{return JSON.parse(localStorage.getItem('amizu.goal'))||{}}catch(e){}return{}})(),gParty='';
 const gMark=(k,v)=>{if(!!gWait[k]===v)return;v?gWait[k]=1:delete gWait[k];try{localStorage.setItem('amizu.goal',JSON.stringify(gWait))}catch(e){}};
