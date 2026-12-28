@@ -6,7 +6,7 @@
      端末ごとに分かれていて、ふえるだけなので、合わせる時は大きい方（cloud.js の newPlay）。はじめて数えるまで項目はない
    app.js が stayIn()（S に入れる）と stayStart() を、play.js の logPage が stayCard() と stayBind() を呼ぶ */
 const STAY_K='amizu.play',STAY=[['レッスン',5],['編むモード',15],['へや',3],['おみせ',3],['きろく',3]];      // 名前と、さわらなくても数える分。順番は変えない（足すのは後ろに）
-const STAY_TICK=20000,stayCat=()=>({lesson:0,knit:1,shop:3,log:4,memo:4,works:4,badge:4})[page()]??2;
+const STAY_TICK=20000,stayCat=()=>({lesson:0,book:0,knit:1,shop:3,log:4,memo:4,works:4,badge:4})[page()]??2;
 let sOn=false,sMark=0,sTouch=0,sCat=2,sMem=null;
 function stayRead(){try{const o=JSON.parse(localStorage.getItem(STAY_K));if(o&&o.d&&typeof o.d==='object')return sMem=o}catch(e){}return sMem||{t:0,d:{}}}
 // a から b までを足す。日をまたいだら、0時で分ける
