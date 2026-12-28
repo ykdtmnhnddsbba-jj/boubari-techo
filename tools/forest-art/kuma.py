@@ -10,12 +10,27 @@ from kimono import *
 import kimono as K
 CX = 320
 CHIN = 361 - 16 * (np.abs(XX - CX) / 100) ** 1.7      # あごの線。ふくは、これより下
+# うで（左がわ）にそった向き。a=かたから手の先へ（手の先は 92 くらい）、b=うでのはば（上がわが −）。q=-1 が左、1 が右
+def ude(q, X=None, Y=None):
+    X, Y = (XX, YY) if X is None else (X, Y); u, v = (X - CX) * q - 98, Y - 362; return u * .70 + v * .714, -u * .714 + v * .70
+ude_p = lambda q, a, b: (CX + q * (98 + a * .70 - b * .714), 362 + a * .714 + b * .70)
 flip = lambda P: [(('c', 2 * CX - p[1], p[2]) if p[0] == 'c' else (2 * CX - p[0], p[1])) for p in P]
 
 def draw(names):
     import bpy
     import lib as B
     from lib import ball, tube, lathe, mesh, obj
+    shade = [None]      # 布にかく影（そでのまわりの、胴）
+    def under(ms):      # そでが、胴に落とす影。これで、胴とそでが、べつの物に見える
+        a = np.maximum(*ms); shade[0] = 1 - .42 * np.clip(blur(a, 7) * 1.5, 0, 1) * np.clip(1 - (YY - 440) / 60, 0, 1)
+    def sode(tex, relief=0., cuff=None, long=True, h0=20):
+        """うでにそった、筒の形のそで。そで口は、手首でとまる（その先に、手や手ぶくろが見える）"""
+        e = 56 if long else 45
+        for q in (-1, 1):
+            a, b = ude(q); w = 30 + 3 * np.sin(np.clip(a / e, 0, 1) * math.pi); m = (np.abs(b + 1) < w) & (a > -34) & (a < e) & (YY > CHIN - 14); R = 17 * np.sqrt(np.clip(1 - ((b + 1) / 36) ** 2, 0, 1))
+            piece(m, tex(q, a, b), h0, R + (relief(a, b) if callable(relief) else relief) + 1.6 * np.sin(b * .16 + a * .30) * np.clip((a - e + 26) / 20, 0, 1), 8, 4, ink=.62)
+            if cuff: piece((np.abs(b + 1) < 28) & (a > e - 5) & (a < e + (9 if long else 6)), plain(cuff), h0 - 2, R + rib(b, 7, 2.2), 6, 3, ink=.55)
+    sode_m = lambda long=True: [(np.abs(ude(q)[1] + 1) < 31) & (ude(q)[0] > -34) & (ude(q)[0] < (62 if long else 50)) for q in (-1, 1)]
     P3 = lambda x, y, f=0.: ((x - 320) / 100, -f / 100, (320 - y) / 100)
     mt = {}
     def begin():
@@ -32,6 +47,7 @@ def draw(names):
         m = bpy.data.materials.new('g'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = B.lin(c); b.inputs['Emission Color'].default_value = B.lin(c); b.inputs['Emission Strength'].default_value = emit; b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal; mt[k] = m; return m
     def piece(m, col, h0=0., h=0., roll=6., r=3., rough=.62, ink=.42):
         """布1まい。m=形, col=もよう, h0=どのくらい手前か, h=ふくらみ・ひだ（px）, roll=ふちの丸み, ink=ふちの線のこさ"""
+        if shade[0] is not None: col = col * shade[0][..., None]
         col = col * (1 - ink * (1 - puff(m, 1.5)) ** 1.5)[..., None]; z = h0 + h + roll * puff(m, r); f = m[:-1, :-1] & m[1:, :-1] & m[:-1, 1:] & m[1:, 1:]; used = np.zeros_like(m); used[:-1, :-1] |= f; used[1:, :-1] |= f; used[:-1, 1:] |= f; used[1:, 1:] |= f
         idx = np.full(m.shape, -1); idx[used] = np.arange(used.sum()); j, i = np.nonzero(f); F = np.stack([idx[j, i], idx[j + 1, i], idx[j + 1, i + 1], idx[j, i + 1]], 1)
         z = np.broadcast_to(z, m.shape)[used]; V = np.stack([(XX[used] - 320) / 100, -z / 100, (320 - YY[used]) / 100], 1); d = bpy.data.meshes.new('k'); d.vertices.add(len(V)); d.vertices.foreach_set('co', V.astype('f4').ravel()); d.loops.add(F.size); d.loops.foreach_set('vertex_index', F.astype('i4').ravel()); d.polygons.add(len(F)); d.polygons.foreach_set('loop_start', np.arange(0, F.size, 4, dtype='i4')); d.update(calc_edges=True); d.polygons.foreach_set('use_smooth', np.ones(len(F), bool)); d.materials.append(clothm(rough))
@@ -47,15 +63,13 @@ def draw(names):
     def cloudlet(x, y, f, w, c='#ffffff', flat=.5): [ball(gloss(c, .85, .25), P3(x + dx * w, y - dy * w, f), (r * w / 100, r * w * flat / 100, r * w / 100)) for dx, dy, r in ((-.52, 0, .30), (-.16, .20, .36), (.26, .16, .32), (.58, -.02, .25), (.04, -.06, .34), (-.26, -.06, .28), (.34, -.08, .26))]
     BR = 134
     TOR = [('c', 206, 330), ('c', 434, 330), (438, 372), (443, 410), (449, 440), (451, 470), ('c', 448, 500), ('c', 192, 500), (189, 470), (191, 440), (197, 410), (202, 372)]
-    SLV = [('c', 236, 336), (204, 342), (182, 357), ('c', 159, 372), (172, 402), ('c', 196, 434), (209, 404), ('c', 232, 372)]
     # ======== そらの冒険: つなぎ3着 ========
     def fuku(n, shirt, sline, main, seam, cuff, btn, badge):
-        begin(); c = Cloth(shirt); [c.line([(100, y), (560, y)], sline, 6) for y in range(334, 520, 17)]; t = c.arr(); body = mask(TOR) & (YY > CHIN + 1); piece(body, t, 0, dome(CX, BR, 16), 6, 4)
-        for q, S in ((-1, SLV), (1, flip(SLV))):      # そで。しまは、うでの向きに
-            c = Cloth(shirt); [c.line([(CX + q * (60 + k * 17), 300 - 30), (CX + q * (60 + k * 17 - 0) + q * 60, 480)], sline, 6) for k in range(-2, 12)]; m = mask(S) & (YY > CHIN - 1); piece(m, c.arr(), 14, 12 * np.sqrt(np.clip(1 - (((XX - CX) * q - 122) / 60) ** 2, 0, 1)), 8, 4); piece(mask(band([(CX + q * 163, 370), (CX + q * 148, 402), (CX + q * 125, 435)], (12, 12)), raw=True), plain(cuff), 24, 5 * np.sin(YY * .1), 7, 3)
+        begin(); under(sode_m(False)); c = Cloth(shirt); [c.line([(100, y), (560, y)], sline, 6) for y in range(334, 520, 17)]; t = c.arr(); body = mask(TOR) & (YY > CHIN + 1); piece(body, t, 0, dome(CX, BR, 16), 6, 4)
         for q in (-1, 1): piece(mask(band([(CX + q * 84, 340), (CX + q * 72, 372), (CX + q * 55, 408)], (25, 23)), raw=True) & (YY > CHIN + 1), main, 26, dome(CX, BR, 16), 6, 3)      # かたひも
         U = [('c', 187, 446), (228, 446), ('c', 257, 430), (261, 410), ('c', 264, 392), (320, 396), ('c', 376, 392), (379, 410), ('c', 383, 430), (412, 446), ('c', 453, 446), (452, 480), (444, 512), (434, 540), ('c', 427, 571), (384, 577), ('c', 338, 572), (338, 562), (320, 553), (302, 562), ('c', 302, 572), (256, 577), ('c', 213, 571), (206, 540), (196, 512), (188, 480)]
         m = mask(U); legs = 5 * np.clip((YY - 535) / 30, 0, 1) * np.sqrt(np.clip(1 - ((np.abs(XX - CX) - 62) / 52) ** 2, 0, 1)); D = dome(CX, 136, 24); piece(m, main, 20, D + legs, 8, 4)
+        shade[0] = None; k = np.array([rgb(shirt), rgb(sline)]); sode(lambda q, a, b: k[0] * (1 - soft(.36 - np.abs((a / 17) % 1 - .5) * 2)[..., None]) + k[1] * soft(.36 - np.abs((a / 17) % 1 - .5) * 2)[..., None], 0, cuff, False, 24)      # そで。しまは、うでをまく向き
         cr = lambda P, f=0: [(x, y, 32 + f + 24 * math.sqrt(max(.02, 1 - ((x - CX) / 136) ** 2))) for x, y in P]      # ぬい目
         def stitch(P):
             p = np.array(P, float); L = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))]); f = lambda l: (np.interp(l, L, p[:, 0]), np.interp(l, L, p[:, 1])); [cord(cr([f(l), f(l + 5)]), 1.25, seam) for l in np.arange(2, L[-1] - 5, 9)]
@@ -87,25 +101,18 @@ def draw(names):
         fuku('va-tsu2', '#fff6e4', '#d9b48c', c.arr(), '#f7ddb4', '#f3dcc0', '#f2c1ca', b_heart)
     # ======== ふだん着: うわぎ7まい（ut-…）と、ズボン6本（pt-…）。べつべつに着られる ========
     # えりは、あごの下までかく（顔は、js/chara.js の chin が、上からもう一度かく）。すそは、ズボンの上に出る
-    TOP = [('c', 206, 322), ('c', 434, 322), (440, 372), (446, 410), (452, 440), (456, 472), ('c', 455, 506), (390, 513), (320, 515), (250, 513), ('c', 185, 506), (184, 472), (188, 440), (194, 410), (200, 372)]
-    LONG = [('c', 238, 326), (206, 336), (178, 349), (154, 366), ('c', 134, 392), (156, 422), ('c', 188, 448), (206, 420), (220, 396), ('c', 236, 366)]
-    SHORT = [('c', 238, 326), (206, 336), (178, 349), ('c', 158, 366), (172, 398), ('c', 201, 428), (212, 404), ('c', 236, 366)]
+    TOP = [('c', 206, 322), ('c', 434, 322), (440, 372), (444, 410), (449, 440), (456, 472), ('c', 455, 506), (390, 513), (320, 515), (250, 513), ('c', 185, 506), (184, 472), (191, 440), (196, 410), (200, 372)]
     WEAVE = np.random.default_rng(5).normal(size=(G, G)).astype('f4'); mix = lambda a, b, t: np.asarray(a, 'f4') * (1 - t[..., None]) + np.asarray(b, 'f4') * t[..., None]
     soft = lambda v, w=.12: np.clip(v / w + .5, 0, 1)      # もようのふちを、なめらかに
     rib = lambda u, k=8., h=2.4: h * np.sqrt(np.abs(np.sin(math.pi * u / k)))
     def ami(u, v, k=9., h=2.2): f = np.abs(u / k % 1 - .5) * 2; return h * np.sqrt(np.abs(np.sin(math.pi * (v / (k * .72) + f * .9)))) * np.sqrt(np.clip(1.05 - f, 0, 1))      # メリヤス編みの目
-    def arm(q): a = .80; u, v = (XX - CX) * q - 118, YY - 372; return u * math.cos(a) + v * math.sin(a), -u * math.sin(a) + v * math.cos(a)      # そでの向き（うでにそって u、はばの向きに v）
     def top(n, tex, relief=None, long=True, neck=None, cuff=None, hem=None, front=None, neckw=11, tail=None):
         """tex(u, v) … 布の色。relief(u, v) … 編み目などの、でこぼこ。neck cuff hem … えり・そで口・すその色（リブ編み）"""
-        begin(); R = relief or (lambda u, v: 0); yy = lambda y: y + 9 * np.sqrt(np.clip(1 - ((XX - CX) / BR) ** 2, 0, 1)); m = mask(TOP); u, v = XX - CX, YY - 330
+        begin(); under(sode_m(long)); R = relief or (lambda u, v: 0); yy = lambda y: y + 9 * np.sqrt(np.clip(1 - ((XX - CX) / BR) ** 2, 0, 1)); m = mask(TOP); u, v = XX - CX, YY - 330
         if front: front(m)
         else: piece(m & ((YY < yy(494)) if hem else True), tex(u, v), 0, dome(CX, BR, 16) + R(u, v), 6, 4)
         if hem: piece(m & (YY > yy(491)), plain(hem), 5, dome(CX, BR, 15) + rib(u), 5, 3)
-        for q in (-1, 1):
-            a, b = arm(q); S = LONG if long else SHORT; S = S if q < 0 else flip(S); L = 78 if long else 52; w = 28; k = 24 if long else 0
-            piece(mask(S), tex(a, b + 300), 14, 14 * np.sqrt(np.clip(1 - ((b - 4) / 46) ** 2, 0, 1)) + R(a, b), 8, 4)
-            e = [((CX + q * 187), 390), ((CX + q * 164), 421), ((CX + q * 131), 449)] if long else [(CX + q * 163, 364), (CX + q * 148, 398), (CX + q * 118, 429)]
-            if cuff: piece(mask(band(e, (15, 15) if long else (10, 10)), raw=True), plain(cuff), 22, 9 * np.sqrt(np.clip(1 - ((b - 4) / 46) ** 2, 0, 1)) + rib(b), 6, 3)
+        shade[0] = None; sode(lambda q, a, b: tex(a, b + 300), R if relief else 0, cuff, long)
         if neck: piece((YY > CHIN - 12) & (YY < CHIN + neckw) & (np.abs(XX - CX) < 116), plain(neck), 16, dome(CX, BR, 18) + rib(XX), 5, 3)
         tail and tail(); end(n)
     def bshima():
@@ -177,6 +184,76 @@ def draw(names):
         pants('pt-check', f, None, True, '#2f5448', None, None, 582)
     def sweat(): pants('pt-sweat', lambda u, v: mix(rgb('#b9bdc6') + WEAVE[..., None] * 6, rgb('#5f86b4'), soft(np.abs(np.abs(u) - 116) * -1 + 4, 1.)), None, True, '#a9aeb9', '#a9aeb9', lambda st, cr: [cord([(CX + q * 4, 476, 48), (CX + q * 13, 492, 46), (CX + q * 10, 512, 46)], 2.4, '#fffaf0') for q in (-1, 1)])
     def mint(): pants('pt-shima', lambda u, v: mix(rgb('#f6fbf4'), rgb('#7fc1ab'), soft(np.sin(u * math.pi / 8), .3)), None, False, '#69ad97', '#fffaf0', lambda st, cr: disc(320, 473, 44, 6.5, '#fffdf6', 4))
+    # ======== 手ぶくろ（mitt-…-k）。ぷーの手の形。js/chara.js の FIT が、手の上、そでの下にかくので、そで口の中から出て見える ========
+    def mitt(n, tex, cuff, thumb=True, deco=None):
+        begin()
+        for q in (-1, 1):
+            a, b = ude(q); w = 38 * np.sqrt(np.clip(1 - np.clip((a - 72) / 37, 0, 1) ** 2, 0, 1)) + 3 * np.clip((a - 46) / 20, 0, 1) - 3; m = (np.abs(b) < w) & (a > 42) & (a < 110); D = 20 * np.sqrt(np.clip(1 - (b / 43) ** 2, 0, 1)) * np.sqrt(np.clip(1 - np.clip((a - 72) / 40, 0, 1) ** 2, .05, 1))
+            piece((np.abs(b) < 32) & (a > 22) & (a < 47), plain(cuff), 2, 17 * np.sqrt(np.clip(1 - (b / 36) ** 2, 0, 1)) + rib(b, 7, 2.6), 6, 3, ink=.55); piece(m, tex(a, b), 0, D + ami(b, a, 7, 1.7), 8, 4, ink=.6)
+            if thumb:      # 親指。体の前がわに
+                x, y = a - 68, b - 20; t = .5; u, v = x * math.cos(t) + y * math.sin(t), -x * math.sin(t) + y * math.cos(t); piece((u / 19) ** 2 + (v / 10.5) ** 2 < 1, tex(a * 0 + 200, b * 0 + 200) * .97, 27, ami(v, u, 6, 1.4), 9, 4.5, ink=.6)
+            deco and deco(q)
+        end(n)
+    hrt = lambda x, y, r: ((x / r) ** 2 + (y / r) ** 2 * 1.0 - .55) ** 3 - (x / r) ** 2 * (y / r) ** 3 < 0
+    def t_red(a, b): return mix(rgb('#d95765'), rgb('#fff3dc'), 1. * hrt(b + 5, 86 - a, 13))
+    def yoko(c, w, ch):      # 白い線2本と、あいだの四角
+        def f(a, b): on = (np.abs(a - 71) < 2.4) | (np.abs(a - 95) < 2.4) | (np.abs(a - 83) < 6.5) & (np.floor((b + 100) / 6.5) % 2 == 0); return mix(rgb(c), rgb(w), 1. * on)
+        return f
+    def t_yuki(a, b):
+        x, y = b + 5, a - 85; r = np.hypot(x, y); t = np.arctan2(y, x); k = np.abs((t / (math.pi / 3) + .5) % 1 - .5) * (math.pi / 3) * r; return mix(rgb('#b8424c'), rgb('#fffaf0'), 1. * ((r < 16) & (k < 2.1) | (np.abs(a - 63) < 1.8) | (r > 9) & (r < 13) & (k > 2) & (k < 4.6)))
+    def t_ichi(a, b): return rgb('#dd5a6c') * np.ones((G, G, 1), 'f4')
+    def d_ichi(q): [ball(gloss('#ffe39a', .5, .2), P3(*ude_p(q, a, b), 33 - abs(b) * .22), (.022, .03, .036)) for a, b in ((66, -14), (66, 3), (77, -5), (77, -23), (88, -14), (90, 3), (100, -7))]
+    def d_neko(q):
+        c = gloss('#e79a9c', .75, .15); x, y = ude_p(q, 76, 0); ball(c, P3(x, y, 28), (.13, .07, .11)); [ball(c, P3(*ude_p(q, a, b), 25 - abs(b) * .1), (.055, .06, .06)) for a, b in ((90, -20), (98, -7), (98, 7), (90, 20))]
+    # ======== くつ（kt-…）。ズボンの上にはく（着物の時は、すその下）。左の足をかいて、右は、ひっくり返す ========
+    def shoe(q, tex, top=None, sole=None, toe=(53, 25), relief=0., shaft=47, h=14, rough=.62):
+        """top=つつの上の高さ（なければ、足の甲だけ）。tex(x, y) は、足のまん中を 0 にした場所"""
+        x = XX - (CX + q * 61); X = x * q; ty = 577; rf = relief(X, YY) if callable(relief) else relief
+        if top: piece((np.abs(x + q * -1) < shaft + 2.5 * np.clip((YY - top) / 30, 0, 1)) & (YY > top - 5 * np.clip(1 - (x / shaft) ** 2, 0, 1) * 0) & (YY < 582), tex(X, YY), 10, 24 * np.sqrt(np.clip(1 - (x / (shaft + 6)) ** 2, 0, 1)) + rf, 7, 3.5, rough, .6)
+        n = ((np.abs(x - q * 2) / toe[0]) ** 2.5 + (np.abs(YY - ty) / toe[1]) ** 2.5); m = (n < 1) & (YY < 597)
+        if sole: piece((((np.abs(x - q * 2) / (toe[0] + 3)) ** 3 + (np.abs(YY - ty - 5) / (toe[1] + 1)) ** 3) < 1) & (YY > 584) & (YY < 602), plain(sole), 30, 12 * np.sqrt(np.clip(1 - (x / 60) ** 2, 0, 1)), 5, 2.5, .5, .55)
+        piece(m, tex(X, YY), 34, h * 2 * np.sqrt(np.clip(1 - n, 0, 1)) + rf, 7, 3.5, rough, .6)
+    def fluff(q, y, r, c, n=15, half=48, f=34, bend=4):
+        g = np.random.default_rng(3 + (q > 0)); k = gloss(c, .95, .2)
+        for t in np.linspace(-1, 1, n): [ball(k, P3(CX + q * 61 + half * t + g.normal() * 1.5, y + bend * (1 - t * t) + g.normal() * 2.2, f * math.sqrt(max(.05, 1 - t * t * .8)) + g.normal() * 2), g.uniform(.8, 1.15) * r / 100) for _ in range(3)]
+    flat = lambda c: (lambda x, y: np.broadcast_to(rgb(c) + WEAVE[..., None] * 3, (G, G, 3)))
+    both = lambda n, f: (begin(), [f(q) for q in (-1, 1)], end(n))
+    def k_nawa():      # 毛糸のブーツ。なわ編みと、ポンポン
+        def rel(x, y):
+            h = ami(x, y, 7, 1.5); t = y * TAU / 30; b = np.clip((13 - np.abs(x)) * .6, 0, 1) * (y < 562); z = np.zeros_like(x)
+            for o in (0, math.pi): z = np.maximum(z, 7 * np.sqrt(np.clip(1 - ((x - 6 * np.sin(t + o)) / 5.5) ** 2, 0, 1)) * (.75 + .25 * np.cos(t + o)))
+            return h * (1 - b) + z * b
+        def f(q):
+            shoe(q, flat('#d07f90'), 532, '#8a5a48', relief=rel); x = CX + q * 61; piece((np.abs(XX - x) < 51) & (YY > 524) & (YY < 539), plain('#fff3e2'), 22, 24 * np.sqrt(np.clip(1 - ((XX - x) / 56) ** 2, 0, 1)) + rib(XX - x, 7, 2.6), 6, 3, ink=.55)
+            g = np.random.default_rng(8)
+            for dx, y in ((-14, 556), (15, 559)): cord([(x + dx * .2, 541, 50), (x + dx * .8, 548, 54), (x + dx, y - 4, 54)], 1.8, '#fff3e2'); [ball(gloss('#fff3e2', .95, .2), P3(x + dx + v[0] * 5, y + v[1] * 5, 56 + v[2] * 4), .045) for v in g.normal(size=(34, 3)) / 1.3]
+        both('kt-nawa', f)
+    def k_moko():      # もこもこブーツ
+        def f(q): shoe(q, flat('#a87a55'), 534, '#e8d6b4'); fluff(q, 531, 8, '#fff6e6'); cr = CX + q * 61; [cord([(cr + d, y, 38 + 20 * (1 - (d / 52) ** 2)) for d in np.linspace(-46, 46, 14)], 1.1, '#c99c74') for y in (553,)]; ball(gloss('#7a5236', .4, .1), P3(cr + q * 22, 553, 56), (.055, .04, .055))
+        both('kt-moko', f)
+    def k_usagi():      # うさぎの、もこもこルームシューズ
+        def f(q):
+            x = CX + q * 61; shoe(q, flat('#fbeee6'), None, '#e9b7ba', (54, 27), rough=.9, h=16); fluff(q, 560, 7, '#fffaf4', 15, 46, 40, -3)
+            for e in (-1, 1): ball(gloss('#fffaf4', .9, .2), P3(x + e * 16, 546, 58), (.10, .06, .22), (0, e * .28, 0)); ball(gloss('#f2b3b8', .8, .2), P3(x + e * 16, 547, 64), (.05, .03, .15), (0, e * .28, 0)); disc(x + e * 14, 576, 73, 3.8, '#4a3226', 2.4); disc(x + e * 25, 583, 68, 4.6, '#f6b7ba', 1.5, .8)
+            disc(x, 581, 76, 3, '#e58d95', 2)
+        both('kt-usagi', f)
+    def k_yuki():      # 雪の日のブーツ
+        def f(q):
+            x = CX + q * 61; shoe(q, flat('#7fa9d6'), 532, '#fdf8ee', relief=lambda u, y: 3.4 * np.abs(np.sin((y - 532) * math.pi / 15)) * (y < 562)); fluff(q, 529, 7.5, '#ffffff')
+            for i in range(3): t = i * math.pi / 3 + math.pi / 2; cord([(x - 11 * math.cos(t), 577 - 11 * math.sin(t), 71), (x + 11 * math.cos(t), 577 + 11 * math.sin(t), 71)], 1.7, '#ffffff', 0, .5)
+        both('kt-yuki', f)
+    def k_kaeru():      # カエルの長ぐつ
+        def f(q):
+            x = CX + q * 61; shoe(q, flat('#7fb35c'), 534, '#4f8445', rough=.25); piece((np.abs(XX - x) < 50) & (YY > 528) & (YY < 538), plain('#4f8445'), 22, 24 * np.sqrt(np.clip(1 - ((XX - x) / 56) ** 2, 0, 1)), 5, 3, .3)
+            for e in (-1, 1): ball(gloss('#8fc268', .3, .15), P3(x + e * 20, 558, 56), (.125, .10, .125)); ball(gloss('#ffffff', .25, .3), P3(x + e * 20, 558, 64), (.082, .06, .082)); ball(gloss('#33241c', .2, .02), P3(x + e * 19, 559, 69), (.042, .03, .046)); disc(x + e * 29, 579, 66, 5, '#f2a9a0', 1.6, .8)
+            cord([(x + 13 * math.sin(t), 577 + 7 * math.cos(t), 72) for t in np.linspace(-1.3, 1.3, 12)], 1.7, '#3f6a37')
+        both('kt-kaeru', f)
+    def k_suni():      # そら色のスニーカー
+        def f(q):
+            x = CX + q * 61; shoe(q, flat('#6fb3c4'), 548, '#fffaf0'); piece((((XX - x - q * 2) / 38) ** 2 + ((YY - 588) / 14) ** 2 < 1) & (YY < 597), plain('#fffaf0'), 50, 12 * np.sqrt(np.clip(1 - ((XX - x) / 38) ** 2, 0, 1)), 5, 3)
+            for y in (556, 564, 571): cord([(x - 13, y, 62), (x, y + 1.5, 66), (x + 13, y, 62)], 2.2, '#fffaf0')
+            for e in (-1, 1): ringo(x + e * 9, 549, 62, 7, 2.1, '#fffaf0', ry=5); cord([(x, 551, 64), (x + e * 6, 558, 66)], 2, '#fffaf0')
+        both('kt-suni', f)
     # ======== ほかの2人もつけられる小物（まん中に大きく描く） ========
     def hat():      # 飛行ぼうし。茶色の革に、ふわふわのふちと、ゴーグル
         begin(); br = Cloth('#b07a4c', '#96623a', 180, 330).arr(); m = mask([('c', 176, 330), (172, 280), (196, 214), (252, 170), (320, 156), (388, 170), (444, 214), (468, 280), ('c', 464, 330), (392, 316), (320, 312), (248, 316)]); piece(m, br, 0, dome(CX, 152, 46), 10, 5)
@@ -205,7 +282,7 @@ def draw(names):
     def hoho(): begin(); cloudlet(CX, 324, 0, 120, '#ffffff', .3); cloudlet(CX, 336, -22, 128, '#b9d9ef', .2); [ball(gloss('#5c84a8', .5, .1), P3(CX + q * 24, 322, 42), (.07, .03, .08)) for q in (-1, 1)]; cord([(CX + 13 * math.sin(t), 334 + 7 * math.cos(t), 44) for t in np.linspace(-1.3, 1.3, 12)], 2.4, '#5c84a8'); end('so-hoho')
     def pera():      # プロペラのリュック。体のうしろから、プロペラのついた、つばさが見える
         begin(); w = Cloth('#fff6e2', '#f3e2c0', 250, 420); [w.line([(-60, y), (700, y)], '#6fa9d8', 9) for y in (322, 352)]; t = w.arr()
-        for q in (-1, 1): P = [('c', CX + q * 60, 300), (CX + q * 160, 276), (CX + q * 270, 274), (CX + q * 318, 296), (CX + q * 316, 336), (CX + q * 262, 372), (CX + q * 150, 380), ('c', CX + q * 60, 372)]; piece(mask(P), t, 0, 10 * np.sin(np.clip((YY - 270) / 110, 0, 1) * math.pi), 10, 6); [(ball(gloss('#7fb9e2', .4, .15), P3(CX + q * 236 + e * 9, 322 - e * 44, 30), (.14, .06, .44), (0, e * .18, 0)), ball(gloss('#fffdf6', .4, .2), P3(CX + q * 236 + e * 15, 322 - e * 74, 33), (.10, .06, .12))) for e in (-1, 1)]; ball(gloss('#f6cd5a', .3, .2), P3(CX + q * 236, 322, 40), .17)
+        for q in (-1, 1): P = [('c', CX + q * 61, 300), (CX + q * 160, 276), (CX + q * 270, 274), (CX + q * 318, 296), (CX + q * 316, 336), (CX + q * 262, 372), (CX + q * 150, 380), ('c', CX + q * 61, 372)]; piece(mask(P), t, 0, 10 * np.sin(np.clip((YY - 270) / 110, 0, 1) * math.pi), 10, 6); [(ball(gloss('#7fb9e2', .4, .15), P3(CX + q * 236 + e * 9, 322 - e * 44, 30), (.14, .06, .44), (0, e * .18, 0)), ball(gloss('#fffdf6', .4, .2), P3(CX + q * 236 + e * 15, 322 - e * 74, 33), (.10, .06, .12))) for e in (-1, 1)]; ball(gloss('#f6cd5a', .3, .2), P3(CX + q * 236, 322, 40), .17)
         box = mask([('c', 232, 250), (320, 236), ('c', 408, 250), (416, 340), ('c', 408, 430), (320, 440), ('c', 232, 430), (224, 340)]); piece(box, Cloth('#b07a4c', '#96623a', 240, 440).arr(), 20, dome(CX, 100, 24), 10, 5); end('so-pera')
     def tiny(k):      # エフェクト「空のさんぽ」（fx-sora）の、小さな絵。fx.py post で書き出す
         begin()
@@ -244,12 +321,13 @@ def draw(names):
             c.line([(x, 320), (x, 600)], '#8fb767', 7); c.line([(x - 1.6, 320), (x - 1.6, 600)], '#b9d592', 1.6); [c.line([(x - 5, y), (x + 5, y)], '#e9f2d6', 2.2) for y in range(336 + x % 3 * 13, 600, 44)]
             for y in range(350 + x % 5 * 9, 600, 58): [c.poly([(x + 3, y), (x + 3 + 18 * math.cos(a) - 3 * math.sin(a), y + 18 * math.sin(a) * .5 - 3), (x + 3 + 26 * math.cos(a), y + 26 * math.sin(a)), (x + 3 + 14 * math.cos(a) + 3 * math.sin(a), y + 14 * math.sin(a) + 4)], '#5c9450') for a in (.5, 1.0)]
         h = Cloth('#7d5a3e', '#906a48', 456, 585); h.stripe(11, '#a98560', 2.6, 2); hakama('ky-take', c.arr(), Cloth('#4f8450').arr(), h.arr(), Cloth('#5c9450').arr(), Cloth('#a9c97e').arr(), '#f3e2a0', '#f3e2a0')
-    D = {'ut-shima': bshima, 'ut-parka': parka, 'ut-nawa': nawa, 'ut-yuki': yuki, 'ut-check': check, 'ut-cardi': cardi, 'ut-hoshi': hoshi, 'pt-denim': denim, 'pt-han': hanzu, 'pt-cord': cordu, 'pt-check': tartan, 'pt-sweat': sweat, 'pt-shima': mint, 'so-fuku': sora, 'so-fuku2': wakakusa, 'so-fuku3': yuyake, 'so-hat': hat, 'so-neck': neck, 'so-cuff': cuff, 'so-kaza': kaza, 'so-hoho': hoho, 'so-pera': pera, 'ky-nami': nami, 'ky-hinode': hinode, 'ky-take': take, 'va-tsu': ichigo, 'va-tsu2': miruku, **{f'tiny{k}': (lambda k=k: tiny(k)) for k in range(3)}}
+    D = {'mitt-red-k': lambda: mitt('mitt-red-k', t_red, '#fff3dc'), 'mitt-sky-k': lambda: mitt('mitt-sky-k', yoko('#5b83a8', '#fff3dc', 0), '#fff3dc'), 'mitt-berry-k': lambda: mitt('mitt-berry-k', t_ichi, '#86ab58', deco=d_ichi), 'mitt-nordic-k': lambda: mitt('mitt-nordic-k', t_yuki, '#fff3dc'), 'mitt-cat-k': lambda: mitt('mitt-cat-k', lambda a, b: np.broadcast_to(rgb('#f6e8cb'), (G, G, 3)), '#c08a58', False, d_neko),
+         'kt-nawa': k_nawa, 'kt-moko': k_moko, 'kt-usagi': k_usagi, 'kt-yuki': k_yuki, 'kt-kaeru': k_kaeru, 'kt-suni': k_suni, 'ut-shima': bshima, 'ut-parka': parka, 'ut-nawa': nawa, 'ut-yuki': yuki, 'ut-check': check, 'ut-cardi': cardi, 'ut-hoshi': hoshi, 'pt-denim': denim, 'pt-han': hanzu, 'pt-cord': cordu, 'pt-check': tartan, 'pt-sweat': sweat, 'pt-shima': mint, 'so-fuku': sora, 'so-fuku2': wakakusa, 'so-fuku3': yuyake, 'so-hat': hat, 'so-neck': neck, 'so-cuff': cuff, 'so-kaza': kaza, 'so-hoho': hoho, 'so-pera': pera, 'ky-nami': nami, 'ky-hinode': hinode, 'ky-take': take, 'va-tsu': ichigo, 'va-tsu2': miruku, **{f'tiny{k}': (lambda k=k: tiny(k)) for k in range(3)}}
     for n in D:
         if 'all' in names or n in names: D[n]()
 
 DAT = (.5, .5)      # js/chara.js の SPOT.kuma.D
-K.FIN = {**{n: (DAT, (.30, .27, .27)) for n in ('ut-shima', 'ut-parka', 'ut-nawa', 'ut-yuki', 'ut-check', 'ut-cardi', 'ut-hoshi', 'pt-denim', 'pt-han', 'pt-cord', 'pt-check', 'pt-sweat', 'pt-shima')}, 'so-fuku': (DAT, (.24, .33, .47)), 'so-fuku2': (DAT, (.30, .36, .17)), 'so-fuku3': (DAT, (.29, .25, .44)), 'ky-nami': (DAT, (.17, .26, .42)), 'ky-hinode': (DAT, (.22, .22, .40)), 'ky-take': (DAT, (.27, .24, .15)), 'va-tsu': (DAT, (.46, .20, .24)), 'va-tsu2': (DAT, (.30, .17, .10)),
+K.FIN = {**{n: (DAT, (.30, .27, .27)) for n in ('mitt-red-k', 'mitt-sky-k', 'mitt-berry-k', 'mitt-nordic-k', 'mitt-cat-k', 'kt-nawa', 'kt-moko', 'kt-usagi', 'kt-yuki', 'kt-kaeru', 'kt-suni', 'ut-shima', 'ut-parka', 'ut-nawa', 'ut-yuki', 'ut-check', 'ut-cardi', 'ut-hoshi', 'pt-denim', 'pt-han', 'pt-cord', 'pt-check', 'pt-sweat', 'pt-shima')}, 'so-fuku': (DAT, (.24, .33, .47)), 'so-fuku2': (DAT, (.30, .36, .17)), 'so-fuku3': (DAT, (.29, .25, .44)), 'ky-nami': (DAT, (.17, .26, .42)), 'ky-hinode': (DAT, (.22, .22, .40)), 'ky-take': (DAT, (.27, .24, .15)), 'va-tsu': (DAT, (.46, .20, .24)), 'va-tsu2': (DAT, (.30, .17, .10)),
  **{n: (DAT, (.40, .27, .17)) for n in ('so-hat', 'so-neck', 'so-cuff', 'so-kaza', 'so-hoho', 'so-pera')}}
 if __name__ == '__main__':
     if sys.argv[1:2] == ['post']: K.post(sys.argv[2:])
