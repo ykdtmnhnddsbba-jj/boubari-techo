@@ -45,6 +45,9 @@ const ITEMS=[
  // 「わかばの森」のひとそろい（葉っぱの衣装）。ふく（D）は、ぶどうくんだけ（FUKU）。絵は tools/forest-art/wakaba.py。エフェクトは、上の fx-kaze
  ['mr-fuku','わか葉のふく','D',260],['mr-fuku2','ふかい森のふく','D',260],['mr-fuku3','クローバーのふく','D',260],['mr-hat','葉っぱのとんがりぼうし','H',180],['mr-neck','朝つゆの首かざり','N',80],['mr-cuff','つたのうでわ','G',70],['mr-kasa','ふきの葉のかさ','I',130],['mr-hoho','ふたばのシール','O',50],['mr-wing','シダのつばさ','C',230],
  // 「そらの冒険」のひとそろい。ふく（D）は、ぷー（kuma）だけ（FUKU）。絵は tools/forest-art/kuma.py。エフェクトは、上の fx-sora
+ // ふだん着。うわぎ（U）とズボン（Z）は、ぷーだけ（WSLOT）。べつべつにえらべる。つなぎや着物（D）とは、いっしょに着られない（play.js の setWear、js/chara.js の worn）。赤いみじかいシャツは作らない
+ ['ut-shima','ボーダーのシャツ','U',140],['ut-parka','みどりのパーカー','U',140],['ut-nawa','なわ編みのセーター','U',140],['ut-yuki','雪もようのセーター','U',140],['ut-check','チェックのシャツ','U',140],['ut-cardi','ふじ色のカーディガン','U',140],['ut-hoshi','星空のTシャツ','U',140],
+ ['pt-denim','ジーンズ','Z',120],['pt-han','ベージュの半ズボン','Z',120],['pt-cord','コーデュロイのズボン','Z',120],['pt-check','みどりのチェックのズボン','Z',120],['pt-sweat','グレーのスウェット','Z',120],['pt-shima','ミントの半ズボン','Z',120],
  ['so-fuku','青空のつなぎ','D',260],['so-fuku2','草原のつなぎ','D',260],['so-fuku3','夕やけのつなぎ','D',260],['so-hat','ひこうぼうし','H',180],['so-neck','そらいろのスカーフ','N',80],['so-cuff','くものうでわ','G',70],['so-kaza','かざぐるま','I',130],['so-hoho','にこにこ雲のシール','O',50],['so-pera','プロペラのつばさ','C',230],
  // お正月の着物とはかま。お店にならぶのは、お正月（SEASONS の newyear）だけ。ふく（D）なので、着られる人は FUKU。絵は tools/forest-art/kimono.py
  ['ky-ume','梅のふりそで','D',260,'newyear'],['ky-yuki','あわ雪のふりそで','D',260,'newyear'],['ky-yagasuri','矢羽根のはかま','D',260,'newyear'],['ky-mon','黒いもんつき','D',260,'newyear'],['ky-matsu','松のはかま','D',260,'newyear'],['ky-ichi','いちまつの着物','D',260,'newyear'],['ky-nami','青い波の着物','D',260,'newyear'],['ky-hinode','初日の出のはかま','D',260,'newyear'],['ky-take','竹のはかま','D',260,'newyear'],
@@ -68,7 +71,7 @@ const ITEMS=[
  ['kabocha','かぼちゃのランタン','s','gift','halloween'],['hang-obake','おばけのかざり','h',120,'halloween'],['kabohat','かぼちゃのぼうし','H',110,'halloween'],['bat','コウモリのはね','C',130,'halloween']
 ].map(([id,n,k,c,sea])=>({id,n,k,c,sea}));
 // 着る場所 [種類, 名前, つけられる人（書かなければ、3人とも）]
-const WSLOT=[['H','あたま'],['P','お友だち'],['D','ふく'],['E','めがね'],['O','ほっぺ'],['N','くび'],['G','手ぶくろ'],['I','持ち物'],['B','むね'],['C','せなか'],['A','エフェクト']],isWear=i=>WSLOT.some(([k])=>k===i.k),WHO_WEAR=['pocha','budou','kuma'],canWear=(w,k)=>WSLOT.some(s=>s[0]===k&&(!s[2]||s[2].includes(w))),slotsOf=w=>WSLOT.filter(([k])=>canWear(w,k)),
+const WSLOT=[['H','あたま'],['P','お友だち'],['U','うわぎ',['kuma']],['Z','ズボン',['kuma']],['D','ふく'],['E','めがね'],['O','ほっぺ'],['N','くび'],['G','手ぶくろ'],['I','持ち物'],['B','むね'],['C','せなか'],['A','エフェクト']],isWear=i=>WSLOT.some(([k])=>k===i.k),WHO_WEAR=['pocha','budou','kuma'],canWear=(w,k)=>WSLOT.some(s=>s[0]===k&&(!s[2]||s[2].includes(w))),slotsOf=w=>WSLOT.filter(([k])=>canWear(w,k)).map(([k,n])=>[k,k==='D'&&w==='kuma'?'つなぎ・着物':n]),
  FUKU={pocha:['sz-dress','sz-dress2','sz-dress3','ky-ume','ky-yuki','ky-yagasuri'],budou:['mr-fuku','mr-fuku2','mr-fuku3','ky-mon','ky-matsu','ky-ichi'],kuma:['so-fuku','so-fuku2','so-fuku3','ky-nami','ky-hinode','ky-take']},      // ふくは、体の形に合わせてあるので、着られる人がきまっている
  fits=(w,i)=>canWear(w,i.k)&&(i.k!=='D'||FUKU[w].includes(i.id)),wearer=(w,i)=>fits(w,i)?w:WHO_WEAR.find(x=>fits(x,i));
 /* トロフィー [ID, 名前, 種類, 数える物（stats() の名前）, 単位, [銅, 銀, 金], せつめい]。お店では売らない。絵は img/room/tp-ID-1〜3.webp */

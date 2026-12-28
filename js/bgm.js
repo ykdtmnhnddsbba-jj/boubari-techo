@@ -25,7 +25,7 @@ function bgPlay(){if(!bgWant())return;clearTimeout(bgGapT);
   bgA.addEventListener('pause',()=>{if(bgWant()&&!bgA.ended){bgHeld=true;bgDraw()}});
   bgA.addEventListener('play',()=>{if(bgHeld){bgHeld=false;bgDraw()}})}
  if(!bgA.hasAttribute('src')){bgLast=bgNext();bgA.src=`bgm/${bgLast}.mp3?v=${BGM_V}`;
-  if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:BGM_N[bgLast],artist:'あみ図の森',artwork:[{src:'img/icon-192.png',sizes:'192x192',type:'image/png'}]})}
+  if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:BGM_N[bgLast],artist:'あみ図の森',artwork:[{src:'img/icon-192.png?v=3',sizes:'192x192',type:'image/png'}]})}
  if(bgA.paused)bgA.volume=0;
  bgA.play().then(()=>{if(bgWant())bgFade(bgVol(),900);else bgA.pause()},e=>{
   if(e.name==='NotAllowedError')return bgWait();                       // まださわっていない。つぎにさわった時に

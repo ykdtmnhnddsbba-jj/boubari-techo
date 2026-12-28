@@ -85,6 +85,98 @@ def draw(names):
         for x in range(168, 480, 26): c.line([(x, 370), (x, 600)], '#5f3722', 2.4); c.line([(x + 2.4, 370), (x + 2.4, 600)], '#a87350', 1.4)
         for y in range(372, 600, 26): c.line([(160, y), (480, y)], '#5f3722', 2.4); c.line([(160, y + 2.4), (480, y + 2.4)], '#a87350', 1.4)
         fuku('va-tsu2', '#fff6e4', '#d9b48c', c.arr(), '#f7ddb4', '#f3dcc0', '#f2c1ca', b_heart)
+    # ======== ふだん着: うわぎ7まい（ut-…）と、ズボン6本（pt-…）。べつべつに着られる ========
+    # えりは、あごの下までかく（顔は、js/chara.js の chin が、上からもう一度かく）。すそは、ズボンの上に出る
+    TOP = [('c', 206, 322), ('c', 434, 322), (440, 372), (446, 410), (452, 440), (456, 472), ('c', 455, 506), (390, 513), (320, 515), (250, 513), ('c', 185, 506), (184, 472), (188, 440), (194, 410), (200, 372)]
+    LONG = [('c', 238, 326), (206, 336), (178, 349), (154, 366), ('c', 134, 392), (156, 422), ('c', 188, 448), (206, 420), (220, 396), ('c', 236, 366)]
+    SHORT = [('c', 238, 326), (206, 336), (178, 349), ('c', 158, 366), (172, 398), ('c', 201, 428), (212, 404), ('c', 236, 366)]
+    WEAVE = np.random.default_rng(5).normal(size=(G, G)).astype('f4'); mix = lambda a, b, t: np.asarray(a, 'f4') * (1 - t[..., None]) + np.asarray(b, 'f4') * t[..., None]
+    soft = lambda v, w=.12: np.clip(v / w + .5, 0, 1)      # もようのふちを、なめらかに
+    rib = lambda u, k=8., h=2.4: h * np.sqrt(np.abs(np.sin(math.pi * u / k)))
+    def ami(u, v, k=9., h=2.2): f = np.abs(u / k % 1 - .5) * 2; return h * np.sqrt(np.abs(np.sin(math.pi * (v / (k * .72) + f * .9)))) * np.sqrt(np.clip(1.05 - f, 0, 1))      # メリヤス編みの目
+    def arm(q): a = .80; u, v = (XX - CX) * q - 118, YY - 372; return u * math.cos(a) + v * math.sin(a), -u * math.sin(a) + v * math.cos(a)      # そでの向き（うでにそって u、はばの向きに v）
+    def top(n, tex, relief=None, long=True, neck=None, cuff=None, hem=None, front=None, neckw=11, tail=None):
+        """tex(u, v) … 布の色。relief(u, v) … 編み目などの、でこぼこ。neck cuff hem … えり・そで口・すその色（リブ編み）"""
+        begin(); R = relief or (lambda u, v: 0); yy = lambda y: y + 9 * np.sqrt(np.clip(1 - ((XX - CX) / BR) ** 2, 0, 1)); m = mask(TOP); u, v = XX - CX, YY - 330
+        if front: front(m)
+        else: piece(m & ((YY < yy(494)) if hem else True), tex(u, v), 0, dome(CX, BR, 16) + R(u, v), 6, 4)
+        if hem: piece(m & (YY > yy(491)), plain(hem), 5, dome(CX, BR, 15) + rib(u), 5, 3)
+        for q in (-1, 1):
+            a, b = arm(q); S = LONG if long else SHORT; S = S if q < 0 else flip(S); L = 78 if long else 52; w = 28; k = 24 if long else 0
+            piece(mask(S), tex(a, b + 300), 14, 14 * np.sqrt(np.clip(1 - ((b - 4) / 46) ** 2, 0, 1)) + R(a, b), 8, 4)
+            e = [((CX + q * 187), 390), ((CX + q * 164), 421), ((CX + q * 131), 449)] if long else [(CX + q * 163, 364), (CX + q * 148, 398), (CX + q * 118, 429)]
+            if cuff: piece(mask(band(e, (15, 15) if long else (10, 10)), raw=True), plain(cuff), 22, 9 * np.sqrt(np.clip(1 - ((b - 4) / 46) ** 2, 0, 1)) + rib(b), 6, 3)
+        if neck: piece((YY > CHIN - 12) & (YY < CHIN + neckw) & (np.abs(XX - CX) < 116), plain(neck), 16, dome(CX, BR, 18) + rib(XX), 5, 3)
+        tail and tail(); end(n)
+    def bshima():
+        f = lambda u, v: mix(rgb('#fffaf0'), rgb('#3f6794'), soft(.42 - np.abs((v / 21) % 1 - .5) * 2 + .0)); top('ut-shima', f, None, True, '#fffaf0', '#fffaf0')
+    def parka():
+        T = lambda u, v: np.broadcast_to(rgb('#6fae9f') + WEAVE[..., None] * 5, (G, G, 3))
+        def tail():
+            for q in (-1, 1): piece(mask([('c', CX + q * 30, 366), (CX + q * 70, 350), ('c', CX + q * 122, 320), (CX + q * 136, 346), (CX + q * 116, 372), (CX + q * 74, 392), ('c', CX + q * 22, 392)]), T(0, 0) * 1.05, 26, dome(CX, BR, 16), 12, 7)      # おろしたフード
+            for q in (-1, 1): ringo(CX + q * 30, 382, 66, 4, 1.6, '#f3ead2'); cord([(CX + q * 30, 382, 66), (CX + q * 33, 402, 62), (CX + q * 31, 426, 58)], 2.6, '#fff6e2'); ball(gloss('#fff6e2', .7, .15), P3(CX + q * 31, 429, 58), (.045, .04, .06))
+            piece(mask([('c', 268, 446), ('c', 372, 446), ('c', 402, 486), ('c', 396, 500), ('c', 244, 500), ('c', 238, 486)]), T(0, 0) * .97, 12, dome(CX, BR, 18), 7, 3)
+        top('ut-parka', T, None, True, None, '#5b9a8b', '#5b9a8b', tail=tail)
+    def nawa():      # なわ編みのセーター。なわは、2本のたばが、かわるがわる上になる
+        def rel(u, v):
+            h = ami(u, v, 8, 1.6)
+            for c in (-74, 0, 74):
+                t = v * TAU / 46; b = np.clip((20 - np.abs(u - c)) * .5, 0, 1); z = np.zeros_like(u)
+                for o in (0, math.pi): z = np.maximum(z, 8.5 * np.sqrt(np.clip(1 - ((u - c - 9 * np.sin(t + o)) / 7.5) ** 2, 0, 1)) * (.75 + .25 * np.cos(t + o)))
+                h = h * (1 - b) + z * b
+            return h
+        top('ut-nawa', lambda u, v: np.broadcast_to(rgb('#f6ead2'), (G, G, 3)), rel, True, '#f3e4c8', '#f3e4c8', '#f3e4c8', neckw=15)
+    def yuki():      # 雪もようのセーター
+        D = ['..x..x..', '...xx...', 'x.xxxx.x', '.xx..xx.', '.xx..xx.', 'x.xxxx.x', '...xx...', '..x..x..']; P = np.array([[c == 'x' for c in r] for r in D], 'f4')
+        def f(u, v):
+            i, j = np.floor(u / 7.5).astype(int), np.floor(v / 7.5).astype(int); a = np.where((j >= 8) & (j < 16), P[np.clip(j - 8, 0, 7), i % 8], 0); a = np.where((j == 6) | (j == 17), (i % 2 == 0) * 1., a); a = np.where((j == 5) | (j == 18), 1., a); a = np.where((j > 38) & (j < 47), P[np.clip(j - 39, 0, 7), i % 8], a); return mix(rgb('#5f7fb0'), rgb('#fffaf0'), a.astype('f4'))
+        top('ut-yuki', f, lambda u, v: ami(u, v, 7.5, 1.7), True, '#fffaf0', '#fffaf0', '#fffaf0', neckw=14)
+    def ging(a, b, k): return lambda u, v: mix(rgb(a), rgb(b), (soft(np.sin(u * math.pi / k), .3) + soft(np.sin(v * math.pi / k), .3)) / 2)
+    def check():      # えりつきの、チェックのシャツ
+        t = ging('#f4f9fb', '#5b8fc0', 13)
+        def tail():
+            piece(mask([('c', 311, 362), ('c', 329, 362), ('c', 329, 514), ('c', 311, 514)]), t(XX, YY - 330) * .97, 10, dome(CX, BR, 16), 3, 2); [disc(CX, y, 32 + 16, 5.2, '#fffdf6', 3) for y in (398, 432, 466, 498)]
+            for q in (-1, 1): piece(mask([('c', CX + q * 2, 366), (CX + q * 50, 352), ('c', CX + q * 112, 326), ('c', CX + q * 112, 346), ('c', CX + q * 66, 396)]), plain('#fbfdfd'), 30, dome(CX, BR, 14), 6, 3)
+            piece(mask([('c', 356, 416), ('c', 398, 416), ('c', 398, 448), ('c', 377, 460), ('c', 356, 448)]), t(XX + 6, YY - 324), 10, dome(CX, BR, 16), 5, 3)
+        top('ut-check', t, None, False, None, '#fbfdfd', tail=tail)
+    def cardi():      # ふじ色のカーディガン。中は白いシャツ
+        col, r = '#b9a3da', '#a68dcc'
+        def front(m):
+            piece(m & (np.abs(XX - CX) < 84), plain('#fffaf2'), 0, dome(CX, BR, 14), 4, 3); piece((YY > CHIN - 12) & (YY < CHIN + 10) & (np.abs(XX - CX) < 80), plain('#fffdf8'), 8, dome(CX, BR, 16), 4, 3)
+            E = lambda y: np.interp(y, [330, 372, 420, 452, 520], [94, 66, 20, 3, 3])
+            for q in (-1, 1):
+                d = (XX - CX) * q; piece(m & (d > E(YY)), np.broadcast_to(rgb(col), (G, G, 3)), 8 + (q > 0) * 3, dome(CX, BR, 16) + ami(XX - CX, YY, 8, 1.8), 6, 4); piece(m & (d > E(YY) - (0 if q < 0 else 12)) & (d < E(YY) + 11), plain(r), 14 + (q > 0) * 5, dome(CX, BR, 16) + rib(YY, 7, 1.6), 5, 3)
+        top('ut-cardi', lambda u, v: np.broadcast_to(rgb(col), (G, G, 3)), lambda u, v: ami(u, v, 8, 1.8), True, None, r, r, front, tail=lambda: [disc(CX + 1, y, 60, 6.4, '#fff3c8', 4) for y in (460, 482, 504)])
+    def hoshi():
+        P = scatter(9, 60, (180, 330, 460, 520), 20)
+        def f(u, v):
+            c = Cloth('#39457c', '#5a5f9c', 340, 515); [c.dot(x, y, r, '#fdeebb') for (x, y), r in zip(P, [1.7, 2.4, 1.2] * 20) if math.hypot(x - 320, y - 440) > 46]; return c.arr()
+        T = f(0, 0); top('ut-hoshi', lambda u, v: T, None, False, '#2f3a6b', '#2f3a6b', tail=lambda: obj(mesh([P3(320, 440, 50)] + [P3(320 + r * math.sin(a), 440 - r * math.cos(a), 43) for a, r in ((i * TAU / 10, 34 if i % 2 == 0 else 16) for i in range(10))], [(0, 1 + i, 1 + (i + 1) % 10) for i in range(10)], gloss('#ffd968', .55, .25))))
+    LEG = [(454, 486), (447, 512), (438, 540)]
+    def pants(n, tex, relief=None, long=True, waist=None, cuff=None, deco=None, h=580):
+        begin(); R = relief(XX - CX, YY - 460) if relief else 0; b = h if long else 565; lo = [('c', 432 if long else 440, b - 7), (386, b), ('c', 336, b - 6), (334, 563), (320, 553), (306, 563), ('c', 304, b - 6), (254, b), ('c', 208 if long else 200, b - 7)]
+        m = mask([('c', 188, 462), (320, 470), ('c', 452, 462)] + LEG + lo + [(640 - x, y) for x, y in LEG[::-1]]); legs = 6 * np.clip((YY - 530) / 30, 0, 1) * np.sqrt(np.clip(1 - ((np.abs(XX - CX) - 62) / 54) ** 2, 0, 1)); D = dome(CX, 136, 20); piece(m, tex(XX - CX, YY - 460), 0, D + legs + R, 8, 4)
+        yy = lambda y: y + 8 * np.sqrt(np.clip(1 - ((XX - CX) / 134) ** 2, 0, 1)); piece((np.abs(XX - CX) < 132) & (YY > yy(456)) & (YY < yy(474)), plain(waist), 10, dome(CX, 136, 20) + (rib(XX) if not deco else 0), 5, 3)
+        for q in (-1, 1):
+            if cuff: piece(mask(band([(CX + q * 15, b - 8), (CX + q * 62, b - 3), (CX + q * (112 if long else 121), b - 10)], (17, 17)), raw=True), cuff if isinstance(cuff, np.ndarray) else plain(cuff), 14, dome(CX + q * 62, 58, 14), 7, 3.5)
+        cr = lambda P, f=0: [(x, y, 13 + f + 20 * math.sqrt(max(.02, 1 - ((x - CX) / 136) ** 2))) for x, y in P]
+        def stitch(P, c, r=1.2):
+            p = np.array(P, float); L = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))]); f = lambda l: (np.interp(l, L, p[:, 0]), np.interp(l, L, p[:, 1])); [cord(cr([f(l), f(l + 5)]), r, c) for l in np.arange(2, L[-1] - 5, 9)]
+        deco and deco(stitch, cr); end(n)
+    def pocke(st, c): [st([(CX + q * 118, 484), (CX + q * 100, 506), (CX + q * 84, 512)], c) for q in (-1, 1)]; st([(320, 480), (320, 546)], c)
+    def denim():
+        g = np.random.default_rng(1); c = Cloth('#54789f', '#44688f', 460, 585); [c.line([(x, y), (x + 6, y - 6)], k, .8) for x, y, k in zip(g.uniform(170, 470, 1300), g.uniform(440, 595, 1300), ['#6288b0', '#4a6d95'] * 650)]; t = c.arr()
+        pants('pt-denim', lambda u, v: t, None, True, '#44678e', '#a9c4dc', lambda st, cr: (pocke(st, '#f0c878'), disc(320, 473, 44, 7, '#e2b35c', 4, .3, .6)))
+    def hanzu(): pants('pt-han', lambda u, v: np.broadcast_to(rgb('#d9bd92') + WEAVE[..., None] * 3, (G, G, 3)), None, False, '#8a6242', '#cfae80', lambda st, cr: (pocke(st, '#a98658'), ringo(320, 473, 46, 11, 2.6, '#e2b850', .3, .7, 8)))
+    def cordu(): pants('pt-cord', lambda u, v: np.broadcast_to(rgb('#7a5a48'), (G, G, 3)), lambda u, v: rib(u, 7, 3.4), True, '#6a4c3c', None, lambda st, cr: disc(320, 473, 44, 6.5, '#c9a27a', 4), 582)
+    def tartan():
+        def f(u, v):
+            t = np.broadcast_to(rgb('#4d7a5c'), (G, G, 3))
+            for w, c, k, o in ((38, '#2f5448', .30, 0), (38, '#f3e6b8', .07, .5), (38, '#c96a5c', .06, .2)): t = mix(t, rgb(c), .62 * soft(k - np.abs((u / w + o) % 1 - .5) * 2 + 0, .06)); t = mix(t, rgb(c), .62 * soft(k - np.abs((v / w + o) % 1 - .5) * 2, .06))
+            return t
+        pants('pt-check', f, None, True, '#2f5448', None, None, 582)
+    def sweat(): pants('pt-sweat', lambda u, v: mix(rgb('#b9bdc6') + WEAVE[..., None] * 6, rgb('#5f86b4'), soft(np.abs(np.abs(u) - 116) * -1 + 4, 1.)), None, True, '#a9aeb9', '#a9aeb9', lambda st, cr: [cord([(CX + q * 4, 476, 48), (CX + q * 13, 492, 46), (CX + q * 10, 512, 46)], 2.4, '#fffaf0') for q in (-1, 1)])
+    def mint(): pants('pt-shima', lambda u, v: mix(rgb('#f6fbf4'), rgb('#7fc1ab'), soft(np.sin(u * math.pi / 8), .3)), None, False, '#69ad97', '#fffaf0', lambda st, cr: disc(320, 473, 44, 6.5, '#fffdf6', 4))
     # ======== ほかの2人もつけられる小物（まん中に大きく描く） ========
     def hat():      # 飛行ぼうし。茶色の革に、ふわふわのふちと、ゴーグル
         begin(); br = Cloth('#b07a4c', '#96623a', 180, 330).arr(); m = mask([('c', 176, 330), (172, 280), (196, 214), (252, 170), (320, 156), (388, 170), (444, 214), (468, 280), ('c', 464, 330), (392, 316), (320, 312), (248, 316)]); piece(m, br, 0, dome(CX, 152, 46), 10, 5)
@@ -152,12 +244,12 @@ def draw(names):
             c.line([(x, 320), (x, 600)], '#8fb767', 7); c.line([(x - 1.6, 320), (x - 1.6, 600)], '#b9d592', 1.6); [c.line([(x - 5, y), (x + 5, y)], '#e9f2d6', 2.2) for y in range(336 + x % 3 * 13, 600, 44)]
             for y in range(350 + x % 5 * 9, 600, 58): [c.poly([(x + 3, y), (x + 3 + 18 * math.cos(a) - 3 * math.sin(a), y + 18 * math.sin(a) * .5 - 3), (x + 3 + 26 * math.cos(a), y + 26 * math.sin(a)), (x + 3 + 14 * math.cos(a) + 3 * math.sin(a), y + 14 * math.sin(a) + 4)], '#5c9450') for a in (.5, 1.0)]
         h = Cloth('#7d5a3e', '#906a48', 456, 585); h.stripe(11, '#a98560', 2.6, 2); hakama('ky-take', c.arr(), Cloth('#4f8450').arr(), h.arr(), Cloth('#5c9450').arr(), Cloth('#a9c97e').arr(), '#f3e2a0', '#f3e2a0')
-    D = {'so-fuku': sora, 'so-fuku2': wakakusa, 'so-fuku3': yuyake, 'so-hat': hat, 'so-neck': neck, 'so-cuff': cuff, 'so-kaza': kaza, 'so-hoho': hoho, 'so-pera': pera, 'ky-nami': nami, 'ky-hinode': hinode, 'ky-take': take, 'va-tsu': ichigo, 'va-tsu2': miruku, **{f'tiny{k}': (lambda k=k: tiny(k)) for k in range(3)}}
+    D = {'ut-shima': bshima, 'ut-parka': parka, 'ut-nawa': nawa, 'ut-yuki': yuki, 'ut-check': check, 'ut-cardi': cardi, 'ut-hoshi': hoshi, 'pt-denim': denim, 'pt-han': hanzu, 'pt-cord': cordu, 'pt-check': tartan, 'pt-sweat': sweat, 'pt-shima': mint, 'so-fuku': sora, 'so-fuku2': wakakusa, 'so-fuku3': yuyake, 'so-hat': hat, 'so-neck': neck, 'so-cuff': cuff, 'so-kaza': kaza, 'so-hoho': hoho, 'so-pera': pera, 'ky-nami': nami, 'ky-hinode': hinode, 'ky-take': take, 'va-tsu': ichigo, 'va-tsu2': miruku, **{f'tiny{k}': (lambda k=k: tiny(k)) for k in range(3)}}
     for n in D:
         if 'all' in names or n in names: D[n]()
 
 DAT = (.5, .5)      # js/chara.js の SPOT.kuma.D
-K.FIN = {'so-fuku': (DAT, (.24, .33, .47)), 'so-fuku2': (DAT, (.30, .36, .17)), 'so-fuku3': (DAT, (.29, .25, .44)), 'ky-nami': (DAT, (.17, .26, .42)), 'ky-hinode': (DAT, (.22, .22, .40)), 'ky-take': (DAT, (.27, .24, .15)), 'va-tsu': (DAT, (.46, .20, .24)), 'va-tsu2': (DAT, (.30, .17, .10)),
+K.FIN = {**{n: (DAT, (.30, .27, .27)) for n in ('ut-shima', 'ut-parka', 'ut-nawa', 'ut-yuki', 'ut-check', 'ut-cardi', 'ut-hoshi', 'pt-denim', 'pt-han', 'pt-cord', 'pt-check', 'pt-sweat', 'pt-shima')}, 'so-fuku': (DAT, (.24, .33, .47)), 'so-fuku2': (DAT, (.30, .36, .17)), 'so-fuku3': (DAT, (.29, .25, .44)), 'ky-nami': (DAT, (.17, .26, .42)), 'ky-hinode': (DAT, (.22, .22, .40)), 'ky-take': (DAT, (.27, .24, .15)), 'va-tsu': (DAT, (.46, .20, .24)), 'va-tsu2': (DAT, (.30, .17, .10)),
  **{n: (DAT, (.40, .27, .17)) for n in ('so-hat', 'so-neck', 'so-cuff', 'so-kaza', 'so-hoho', 'so-pera')}}
 if __name__ == '__main__':
     if sys.argv[1:2] == ['post']: K.post(sys.argv[2:])
