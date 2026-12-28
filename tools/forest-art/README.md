@@ -26,6 +26,7 @@
 | `trophy6.py` `trophy7.py` `trophy8.py` `trophy9.py` `trophy10.py` `trophy11.py` `trophy12.py` `trophy13.py` `trophy14.py` `trophy15.py` `trophy16.py` `trophy17.py` `trophy18.py` | 6章〜18章のトロフィー2つずつ（`trophy5.py` の書き出し方を使う） |
 | `xmas.py` | クリスマスのイベント。大きなツリー（灯りの前とあと）、箱、灯りのかざり、プレゼントの品3つ、模様のトロフィー。書き出しまで1つでする（`SIZE` の行は `js/xmas.js`） |
 | `ny.py` | お正月のイベント。鐘、かがみもち、ふろしきづつみ、お年玉、おみくじ、年賀状の絵、もらえる品3つ、模様のトロフィー（`xmas.py` と `more.py` の道具を使う。書き出しまで1つでする） |
+| `doll18.py` | 18章の人形のできあがり `img/doll18.webp`。図と同じ30目・45だんを1目ずつならべる。`ART_S=48 python3 doll18.py ../../img/doll18.webp 1000`。トロフィー（`trophy18.py p-doll`）も、この人形を使う |
 | `va.py` | バレンタインのイベント。チョコの台、ハートの箱、チョコ18種類、おかえしのふくろ、手紙の絵、部屋の小物とかべ紙、身につける物、ぽちゃまるのドレス2着、ぶどうくんの職人の服2着、模様のトロフィー。書き出しまで1つでする（`SIZE` と `PLACE` の数字は `js/va.js`）。ドレスと服は `ART_SCALE=1`、ほかは `1.6`。エフェクトは `va.py fx` のあと `fx.py post fx-choco`、かべ紙のあとは `thumb.py` |
 | `hall.py` | トロフィーを飾る部屋の絵 `hall-名前`。物を置く場所の数字も `hall-名前.json` に出る |
 | `icon.py` | ホーム画面のアイコン（4人。2人ずつ2だん）。人物の絵を変えたら作り直して、`index.html`・`manifest.webmanifest`・`js/cloud.js`・`js/bgm.js` の、`icon-*.png?v=` を上げる |

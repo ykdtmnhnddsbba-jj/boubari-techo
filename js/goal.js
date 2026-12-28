@@ -17,7 +17,7 @@ const GSHAPE={
  pochi:{t:'ボタンのポーチ',s:'折り目で折って、横をとじて、ボタンでとめたところ。ボタンは、すきな色をえらんでね。'},
  marui:{t:'時計のまるい敷物',s:'まん中をしぼって、はしとはしをつなぐと、まん丸になるよ。コップや、植木ばちの下に。'},
  mitten:{t:'親指つきミトン 2つ',s:'親指が横にあるから、右手にも左手にも、はめられるよ。'},
- doll:{t:'スウェーデンドール',s:'1本のつつに綿をつめて、首と、うでと、足をしぼったところ。色をかえると、ちがう子になるよ。'},
+ doll:{t:'スウェーデンドール',s:'1本のつつに綿をつめて、首と、うでと、足をしぼったところ。ボタンの目と、三つ編みと、ポンポンは、106話で作るよ。色をかえると、ちがう子になるよ。'},
  xtree:{t:'小さなツリーのかざり',s:'上のまん中に、毛糸の輪をつけたところ。そのままなら、コースター。'}};
 const GNOTE='できあがりのイメージだよ。毛糸の色や太さで、見た目や大きさはかわるよ。';
 // ---- どこまで編んだか ----
@@ -117,18 +117,8 @@ const GDRAW={
    if(z>D[2]){const e=(z-D[2])/(D[3]-D[2]);if(e>=1)return null;const y=D[1]*Math.sqrt(1-e*e);if(Math.abs(c0-D[0])>y)return null;const n=[...f.rows[Math.min(N-1,Math.floor(z))]].filter((s,k)=>s!==' '&&(c0<6.5?k<6:k>6)).length/2||1;c=D[0]+(c0-D[0])*Math.min(1,n/y);u=f.cv.width-(20+c*44)*f.q}
    const r=Math.max(0,Math.min(N-1,Math.floor(z))),q=[...f.rows[r]],th=c<6.5,on=q.flatMap((s,k)=>s===' '||(th?k>6:k<7)?[]:[k]);if(!on.length)return[u,v,1];const m=(on[0]+on[on.length-1]+1)/2,k=Math.max(3,(on[on.length-1]+1-on[0])/2),X=Math.max(-1,Math.min(1,(c-m)/k));return[u,v,.66+.4*Math.sqrt(1-X*X*.92)]}),one=gBack(t,f.col,.5);
    x.drawImage(im,215,150,330,330);x.save();x.shadowColor='#3a2c5a55';x.shadowBlur=10;x.shadowOffsetY=5;x.save();x.translate(150,290);x.rotate(-.07);x.drawImage(one,-w/2,-h/2);x.restore();x.translate(610,290);x.rotate(.07);x.scale(-1,1);x.drawImage(one,-w/2,-h/2);x.restore();ok()})],
- // 人形：正面から見た編み地を、綿をつめて、しぼった形に曲げる。うで・足・首のさかいめは、暗くへこませる。かおは、あとからぬう糸なので、上にかく
- doll:[640,760,(x,f,ok)=>gWho('pocha',im=>{const w=330,h=690,cx=w/2,sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
-   // 足の下からの高さ → だん。頭は丸くふくらむので、少し広く見せる
-   const K=[[0,0],[56,4],[196,14],[352,26],[492,34],[545,38.5],[690,45]],row=y=>{let i=1;while(i<K.length-1&&y>K[i][0])i++;const[a,p]=K[i-1],[b,q]=K[i];return p+(q-p)*(y-a)/(b-a)};
-   const W=[[0,.72],[14,.86],[60,.8],[150,.86],[196,.88],[250,1],[310,.95],[340,.72],[352,.5],[366,.72],[400,.94],[440,1],[492,.95],[515,.98],[548,.9],[600,.56],[650,.27],[680,.12],[690,.03]].map(([y,k])=>[y,k*cx*.96]),half=y=>{let i=1;while(i<W.length-1&&y>W[i][0])i++;const[a,p]=W[i-1],[b,q]=W[i];return p+(q-p)*sm(a,b,y)};
-   const t=bend(f.cv,w,h,(i,j)=>{const y=h-j,r=row(y),H=half(y),X=(i-cx)/H;if(Math.abs(X)>=1)return null;let s=Math.sqrt(1-X*X),n=1;
-    if(y<172){const g=172-y,p=Math.abs(X),gap=y<150?.035+.05*(1-y/150):0;if(p<gap)return null;const l=Math.min(1,Math.abs((p-gap)/(1-gap)*2-1)),q=Math.sqrt(1-l*l),k=sm(0,30,g);if(y<26&&1-(y/26)**2>0&&l>Math.sqrt(1-(1-y/26)**2)+.02)return null;s=s*(1-k)+q*k}
-    if(y>232&&y<326){const d=Math.abs(Math.abs(X)-.62)*H;n=1-.5*Math.exp(-d*d/28)*sm(232,244,y)*(1-sm(314,326,y))}
-    n*=1-.42*Math.exp(-((y-352)**2)/70);
-    const R=[...f.rows[Math.max(0,Math.min(44,Math.floor(r)))]].filter(c=>c!==' ').length/2,u=.62*X+.38*Math.asin(X)/(Math.PI/2),[a,b]=gAt(f,7.5-u*(R-.12),Math.min(r,44.6));return[a,b,(.58+.46*s)*n]}),b=gBack(t,f.col.pal.a,.5);
-   x.drawImage(im,330,400,310,310);x.save();x.shadowColor='#3a2c5a66';x.shadowBlur=14;x.shadowOffsetY=6;x.drawImage(b,40,40);x.restore();
-   const X0=40+cx,Y=v=>40+h-v;for(const k of[-1,1]){x.fillStyle='#ef9d94aa';x.beginPath();x.ellipse(X0+k*82,Y(404),19,11,0,0,7);x.fill();gStrand(x,`M${X0+k*42} ${Y(452)}V${Y(424)}`,14,'#4d3a30','#2c1f19')}gStrand(x,`M${X0-20} ${Y(402)}Q${X0} ${Y(386)} ${X0+20} ${Y(402)}`,8,'#a8434d','#7c2c36');ok()})],
+ // 人形：図と同じ30目・45だんを1目ずつならべて、立体で作った絵（tools/forest-art/doll18.py）
+ doll:[640,760,(x,f,ok)=>gWho('pocha',im=>{const d=new Image();d.onload=()=>{x.drawImage(im,372,440,260,260);const h=716,w=h*d.width/d.height;x.save();x.shadowColor='#3a2c5a55';x.shadowBlur=14;x.shadowOffsetY=6;x.drawImage(d,44,18,w,h);x.restore();ok()};d.src='img/doll18.webp?v=1'})],
  xtree:[480,650,(x,f,ok)=>{const w=390,h=w*f.cv.height/f.cv.width;gStrand(x,'M240 140C180 60 200 14 240 14S300 60 240 140',12,'#f6ead0','#a98a5b');x.drawImage(f.cv,45,116,w,h);gStrand(x,'M228 134V152M252 134V152',9,'#f6ead0','#a98a5b');ok()}]};
 // 模様の側に goal:{t:'できあがりの名前', s:'ひとこと', d:'hang'} と書いてもよい。d:'hang' は、上のまん中に輪をつけた形（小さなツリーと同じ）。書かなければ編み地の絵のまま
 for(const[k,{goal:g}]of Object.entries(PAT))if(g){GSHAPE[k]=g;if(g.d==='hang'){const q=PAT[k].rows,h=390*(q.length*34+70)/(q[0].length*44+40);GDRAW[k]=[480,Math.round(h)+130,GDRAW.xtree[2]]}}
