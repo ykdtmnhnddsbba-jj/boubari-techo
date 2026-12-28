@@ -53,4 +53,4 @@ function kumaCame(){say2(`<p class="pop-s">森に、新しいなかまが来た�
 function skitNext(){const D=Object.keys(S.talk),n=D.length,k=S.seen.kuma;if(!k)return SKIT[n%SKIT.length];
  const n0=D.filter(d=>d<k).length,m=n-n0;return m%3?SKIT[(n0+m-Math.ceil(m/3))%SKIT.length]:KSKIT[m/3%KSKIT.length]}
 // レッスンで、ぷーが言うひとこと（app.js）
-const KLES=['ぼくも、読めた@！ 空に、マスがうかんで見える@！','ばんざい@！ お祝いに、1曲うたう@♪','1回まちがえたけど、わらって、もう1回やった@！','ここまで来たら、いいながめ@！','おぼえたことを、木の上でも言ってみる@！','いっしょだと、むずかしい話も、楽しい@！'];
+const KLES=['1マスが、1目@。いちばん下の列が、1だんめ@！','スタートは、右下のマス@！ そこから、行ったり来たり@♪','表のだんは、右から左へ、記号のとおり@！ 1、3、5…の、奇数のだん@。','裏のだんは、左から右へ、記号と逆@！ ｜なら裏目、－なら表目@。'];
