@@ -44,6 +44,8 @@ function glow(w,rows,row,c,wide=1){const nc=rows[0].length,W=nc*44+40,H=rows.len
 // ---- 地図（レッスンの一覧） ----
 let chap=-1;                                    // 見ている章。-1 は「つぎのレッスンがある章」
 const WHO={m:'meri',p:'pocha',b:'budou',k:'kuma'},tale=L=>`<div class="tale">${L.map(([w,t],i)=>say(WHO[w],t,i===L.length-1)).join('')}</div>`;
+// レッスンのページで話す人と、その言葉。ku＝ぷー、bu＝ぶどうくん、po＝ぽちゃまる。asks＝問題を、メリでなく、なかまが聞く時。glad＝正解した時に、よろこぶ人
+const pal=P=>P.ku?'kuma':P.bu?'budou':'pocha',palT=P=>P.ku||P.bu||P.po,asks=P=>P.ku||P.bu||'',glad=P=>asks(P)?pal(P):['pocha','kuma','budou'][cur.p%3];
 let cur=null;                                  // {l:レッスン, p:ページ, st:ページの中の状態}
 function home(){const next=LESSONS.findIndex((_,i)=>!S.les[i]),end=LESSONS.length;let q=chap;if(q<0)q=next<0?CHAP.length-1:CHAP.findIndex(c=>next<c[3]);const[cn,cs,a,b0]=CHAP[q],z=Math.min(b0,end);
  const go=next<0?'':`<div class="row"><button class="go" data-l="${next}">${S.at[next]?'つづきを読む':next?'つぎの話へ':'1話めをはじめる'}</button></div>`;      // 地図まで下がらなくても、読みはじめられるように
@@ -66,7 +68,7 @@ function lesson(){if(cur.quiz)return quizPage();const L=LESSONS[cur.l],N=L.pages
  if(P.cread)return colorPage(P,st,top,foot,bind);
  if(P.read)return readPage(P,st,top,foot,bind);
  if(P.ask)return askPage(P,st,top,foot,bind);
- const yf='q'in P?P.q:P.flip||cur.l===0&&cur.p===0,yo=()=>P.bu?say('budou',P.bu):say('pocha',P.po),talk=yf?yo()+say('meri',P.me):say('meri',P.me)+yo();
+ const yf='q'in P?P.q:P.flip||cur.l===0&&cur.p===0,yo=()=>say(pal(P),palT(P)),talk=yf?yo()+say('meri',P.me):say('meri',P.me)+yo();
  let mid='';
  if(P.pair)mid=`<div class="pair"><figure><div id="f"></div><figcaption>編み地</figcaption></figure><figure>${grid(P.pair,{hue:P.hue,btn:!!P.touch,rowCls:i=>i===P.band?'now':''})}<figcaption>編み図</figcaption></figure></div><p class="note">${P.note}</p>`;
  else if(P.one)mid=`<div class="pair"><figure><div id="f"></div><figcaption>編み地</figcaption></figure><figure><div class="bigsym">${sym(P.one)}</div><figcaption>${RB[P.one]}の記号</figcaption></figure></div>${P.how?`<ol class="how">${P.how.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}${P.note?`<p class="note">${P.note}</p>`:''}`;
@@ -101,19 +103,19 @@ function lesson(){if(cur.quiz)return quizPage();const L=LESSONS[cur.l],N=L.pages
    $('#wt').textContent=(k%5===0&&k?'くるっと返して、':'')+`${row+1}だんめは${ws?'左から右へ':'右から左へ'}`;const turn=k%5===4;k++;setTimeout(go,turn?900:380)};go()})}
 function askPage(P,st,top,foot,bind){
  const g=P.html?P.html:P.box?'<div id="f"></div>':P.charts||!P.cell&&!P.grid?'':P.cell?`<div class="bigsym">${sym(P.cell)}</div>`:grid(P.grid,{first:P.first||1,nums:P.nums!==false,cols:P.cols,blank:P.blank,rep:P.rep,nos:P.nos,hue:P.hue,btn:!!P.tap&&!st.ok,cls:(a,c)=>P.mark&&P.mark[0]===a&&P.mark[1]===c?'cur':st.ok&&P.tap&&st.hit&&st.hit[0]===a&&st.hit[1]===c?'ok':''});
- V.innerHTML=top+`<h2>${P.ask}</h2>`+say(st.ok?P.bu?'budou':cur.p%2?'kuma':'pocha':!st.msg&&P.bu?'budou':'meri',st.ok?(P.bu?'そうだったんだ@！ ':'せいかい@！ ')+P.why:st.msg||P.bu||'まちがえても、だいじょうぶ@。ゆっくり考えて@。',st.ok)+g+(P.charts?`<div class="charts">${P.charts.map((c,i)=>`<button data-o="${i}" aria-label="${i+1}つめの編み図" ${st.ok?'disabled':''} class="${st.ok&&i===P.ans?'hit':''}">${grid(c)}</button>`).join('')}</div>`:'')+(P.opts?`<div class="opts">${P.opts.map((o,i)=>`<button data-o="${i}" ${st.ok?'disabled':''} class="${st.ok&&i===P.ans?'hit':''}">${o}</button>`).join('')}</div>`:'')+foot(st.ok);bind();if(P.box)gaugeBox(putFabric($('#f'),P.rows),P.rows,P.box);
+ V.innerHTML=top+`<h2>${P.ask}</h2>`+say(st.ok?glad(P):!st.msg&&asks(P)?pal(P):'meri',st.ok?(asks(P)?'そうだったんだ@！ ':'せいかい@！ ')+P.why:st.msg||asks(P)||'まちがえても、だいじょうぶ@。ゆっくり考えて@。',st.ok)+g+(P.charts?`<div class="charts">${P.charts.map((c,i)=>`<button data-o="${i}" aria-label="${i+1}つめの編み図" ${st.ok?'disabled':''} class="${st.ok&&i===P.ans?'hit':''}">${grid(c)}</button>`).join('')}</div>`:'')+(P.opts?`<div class="opts">${P.opts.map((o,i)=>`<button data-o="${i}" ${st.ok?'disabled':''} class="${st.ok&&i===P.ans?'hit':''}">${o}</button>`).join('')}</div>`:'')+foot(st.ok);bind();if(P.box)gaugeBox(putFabric($('#f'),P.rows),P.rows,P.box);
  const judge=(ok,hit)=>{if(ok){st.ok=true;st.hit=hit}else{st.miss++;st.msg='おしい@！ '+P.why+' もう一回やってみて@。'}draw()};
  on('[data-o]',b=>judge(+b.dataset.o===P.ans));on('.ch button',b=>{const d=b.parentNode.dataset;let c=+d.c;if(b.offsetWidth<20&&!P.tap(+d.r,c))c=[c-1,c+1].find(q=>P.tap(+d.r,q))??c;judge(P.tap(+d.r,c),[+d.r,c])})}      // マスが指より細い図は、となりをおしても当たりにする
 // ボタンは名前の文字だけ（記号をつけると、見くらべるだけで答えられる）。新しい記号の練習でまちがえたら、記号の見分け方（quiz.js の QSYM）を言う
 function readPage(P,st,top,foot,bind){const[n,row]=P.read,ws=isWS(n),seq=read(row,n),len=seq.length,ord=c=>ws?len-1-c:[...row].slice(0,c).filter(x=>x!=='~'&&x!=='z').length,fin=st.i>=len;
- V.innerHTML=top+`<h2>${n}だんめ${P.part?'の、'+P.part:''}を読もう</h2>`+say(fin?P.bu?'budou':cur.p%2?'kuma':'pocha':!st.msg&&P.bu?'budou':'meri',st.msg||P.bu||'どっちのはしから編む@？ 編みはじめのマスをタップして@。',fin)+
+ V.innerHTML=top+`<h2>${n}だんめ${P.part?'の、'+P.part:''}を読もう</h2>`+say(fin?glad(P):!st.msg&&asks(P)?pal(P):'meri',st.msg||asks(P)||'どっちのはしから編む@？ 編みはじめのマスをタップして@。',fin)+
  grid([row],{first:n,btn:st.i<0,nums:false,cls:(_,c)=>ord(c)===st.i?'cur':ord(c)<st.i?'ok':''}).replace('class="ch"','class="ch big"')+
  `<p class="out">${fin?'文章にすると：'+words(seq):st.i>0?seq.slice(0,st.i).map(c=>JP[c]).join('・'):'編んだ目が、ここにならぶよ'}</p>`+
  (fin?'':`<div class="row keys">${['k','p',...(P.keys||'')].map(k=>`<button data-k="${k}" ${st.i<0?'disabled':''}><span>${RB[k]}</span></button>`).join('')}</div>`)+foot(fin);bind();
  on('.ch button',b=>{const o=ord(+b.parentNode.dataset.c);if(o===0){st.i=0;st.msg=`そのとおり@！ ${RND?'輪の図は、記号のとおり':n+'だんめは'+(ws?'裏':'表')+'のだんなの'}@。1目ずつ、どう編む@？`}else{st.miss++;st.msg=RND?'輪に編む図は、どのだんも右はしからはじめる@。':`${n}は${ws?'偶数だから裏のだん。左はし':'奇数だから表のだん。右はし'}からはじめる@。`}draw()});
  on('[data-k]',b=>{if(b.dataset.k===seq[st.i]){st.i++;st.msg=st.i<len?'うん、いいかんじ@。つぎの目は@？':st.miss?'さいごまで読めた@！':'まよわず読めた@！ すごい@！'}else{st.miss++;const c=JP[flip(seq[st.i])];st.msg=ws?`記号は${c}だけど、裏のだんは逆に編む@。だから${JP[seq[st.i]]}なの@。`:`${RND?'輪の図':'表のだん'}は、記号のとおりに編む@。${P.keys?QSYM[seq[st.i]][1]:`記号は${JP[seq[st.i]]}なの@。`}`}draw()})}
 function finish(L){S.les[cur.l]=typeof S.les[cur.l]==='string'?S.les[cur.l]:S.les[cur.l]||ymd();chap=-1;S.at[cur.l]=0;save();quilt();checkBadges();const last=cur.l===LESSONS.length-1;
- V.innerHTML=`<h2>「${L.name}」クリア！</h2>`+(L.end?tale(L.end):say(cur.l%2?'budou':'pocha',cur.l%2?'ぼくも読めた@！ いっしょだと、たのしい@！':'やった@！ 道が1本のびた@！',1)+say('meri','すごい@！ このちょうし@。つかれたら、また明日でもいい@。',1))+(cur.l%2?'':say('kuma',KLES[cur.l/2%KLES.length],1))+`${L.pat&&!last?`<div class="row"><button id="try">${PAT[L.pat].name}を編んでみる</button></div>`:''}<div class="row"><button id="map">${bkBack()?'もどる':'地図へ'}</button><button class="go" id="nx">${last?'編む<wbr>モードへ':'つぎの話へ'}</button></div>`;
+ V.innerHTML=`<h2>「${L.name}」クリア！</h2>`+(L.end?tale(L.end):`<div class="tale">`+say(cur.l%2?'budou':'pocha',cur.l%2?'ぼくも読めた@！ いっしょだと、たのしい@！':'やった@！ 道が1本のびた@！',1)+say('meri','すごい@！ このちょうし@。つかれたら、また明日でもいい@。',1)+say('kuma',KLES[cur.l%KLES.length],1)+'</div>')+`${L.pat&&!last?`<div class="row"><button id="try">${PAT[L.pat].name}を編んでみる</button></div>`:''}<div class="row"><button id="map">${bkBack()?'もどる':'地図へ'}</button><button class="go" id="nx">${last?'編む<wbr>モードへ':'つぎの話へ'}</button></div>`;
  on('#map',()=>{if(bkBack())return bkHome();cur=null;draw(true)});on('#try',()=>{S.pat=L.pat;save();cur=null;location.hash='knit'});on('#nx',()=>{if(last){if(L.pat)S.pat=L.pat;save();cur=null;location.hash='knit'}else{cur={l:cur.l+1,p:0,st:null};draw(true)}})}
 
 // ---- 編むモード ----

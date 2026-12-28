@@ -71,7 +71,7 @@ function dress(w){if(!SPOT[w])return'';const ids=WK.map(k=>worn(w,k)),at=k=>ids[
  const pt2=part=>PIC[w].map(base=>paint(w,base,ids,R,part)),Lr=ids.some((id,i)=>id&&'GBEH'.includes(WK[i]))||at('I')&&P.hand;
  // lay=動かす時の重ね（WebGL）。後ろ（はね・ベールの後ろ。うでと、いっしょに曲げない）、体、うきわの前、持ち物（手についたまま、曲げずに回す）、手と手ぶくろ・バッジ・めがね・ぼうし。 pic=ぜんぶ重ねた1まい（WebGL のない端末と、しらべる時）
  let pic=null;const back=at('C')||h&&WB[h],ring=at('C')&&placeOf(w,at('C'))[4]==='ring';
- DR[w]={key,top,R,fx:at('A'),grip:P.grip||[P.I[0],P.I[1]],bud:pi&&pi.naturalWidth?{id:pt,im:pi,sm:WS[pt]||(WS[pt]=Object.assign(new Image(),{src:`img/wear/${pt}_s.webp?v=4`})),x:Ps[0],y:Ps[1],w:placeOf(w,pt)[2]*Ps[2],h:placeOf(w,pt)[2]*Ps[2]*pi.naturalHeight/pi.naturalWidth,r:Ps===P.Pk?-.1:0}:null,
+ DR[w]={key,top,R,wide:!!WB[h]||!!at('C')&&placeOf(w,at('C'))[2]*P.C[2]>.8,fx:at('A'),grip:P.grip||[P.I[0],P.I[1]],bud:pi&&pi.naturalWidth?{id:pt,im:pi,sm:WS[pt]||(WS[pt]=Object.assign(new Image(),{src:`img/wear/${pt}_s.webp?v=4`})),x:Ps[0],y:Ps[1],w:placeOf(w,pt)[2]*Ps[2],h:placeOf(w,pt)[2]*Ps[2]*pi.naturalHeight/pi.naturalWidth,r:Ps===P.Pk?-.1:0}:null,
   lay:!GL?[]:[['back',back],['body',1],['ring',ring],['item',at('I')],['top',Lr]].filter(q=>q[1]).map(([part])=>[part,part==='body'?pt2(part):[paint(w,PIC[w][0],ids,R,part)]]),get pic(){return pic||(pic=pt2(''))}};
  if(GL)GL.forget(w);return key}
 // 着せた絵をかく。part=重ねのどれか（''は、ぜんぶ）
@@ -156,7 +156,8 @@ function animate(t){
   let m=M.get(el);if(!m){m={s:{meri:0,pocha:1.7,budou:3.1,kuma:4.4}[w],hop:el.dataset.joy==='1'?t:-9e9,till:el.dataset.joy==='1'?t+SMILE:0,self:nextSmile(t)-4000,arm:0,t,next:t+1200+Math.random()*2500,joy:el.dataset.joy==='1'?1:0,x:el.getContext('2d')};M.set(el,m);el.addEventListener('click',()=>hop(el))}
   if(box.bottom<0||box.top>innerHeight)continue;
   const s=Math.min(512,Math.max(16,Math.round(box.width*Math.min(devicePixelRatio||1,2)))),[X,Y,w1,h1]=rect(w),cw=Math.round(s*w1),ch=Math.round(s*h1),same=el.width===cw&&el.height===ch;
-  if(!same){el.width=cw;el.height=ch;const o=SPILL&&w1*h1!==1;el.style.overflow=o?'visible':'';el.style.setProperty('object-view-box',o?`inset(${-Y/h1*100}% ${-X/w1*100}% 0%)`:'')}el.classList.toggle('hat',!!DR[w]&&DR[w].top<0);
+  if(!same){el.width=cw;el.height=ch;const o=SPILL&&w1*h1!==1;el.style.overflow=o?'visible':'';el.style.setProperty('object-view-box',o?`inset(${-Y/h1*100}% ${-X/w1*100}% 0%)`:'')}el.classList.toggle('hat',!!DR[w]&&DR[w].top<0);el.classList.toggle('haba',!!DR[w]&&DR[w].wide);      // haba＝はねやマントで、よこに広い時。お話の枠では、少し小さくする（style.css の .tale）
+  
   const zz=el.dataset.zz?1:0;if(zz){m.till=0;m.self=t+4000;m.next=t+1500}      // zz=夜、眠っている（nade.js）
   if(still.matches&&same&&m.drawn&&m.dk===dk&&m.z===zz&&t>m.till+100&&m.joy===(el.dataset.joy==='1'?1:0))continue;
   // ゆっくり息をしているだけの時は、1秒に30回かけば、なめらかに見える（電池と、ほかの動きのため）。ジャンプ、手ふり、笑顔、まばたきの間は、毎回かく
