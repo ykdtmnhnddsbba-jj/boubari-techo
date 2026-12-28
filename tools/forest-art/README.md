@@ -13,6 +13,7 @@
 | `more.py` | お店の品ぞろえその2。めがね・せなか・手に持つ物、模様のラグ・かべ紙・ゆか、お正月の物。`python3 more.py 名前…` |
 | `fx.py` | きせかえのエフェクト。`ART_S=24 python3 fx.py all` → `python3 fx.py post` で、`img/wear/fx-名前.webp`（お店の絵）と `fx-名前-p.webp`（動く小さな絵のならび）まで出る |
 | `wakaba.py` | 葉っぱの衣装「わかばの森」（ぶどうくんのふく3つ、とんがりぼうし、シダのつばさ、かさ、首かざり、うでわ、ほっぺ、エフェクトの葉）。`ART_S=28 ART_SCALE=.75 python3 wakaba.py all` → `python3 wakaba.py post` → `python3 fx.py post fx-kaze` |
+| `kimono.py` | お正月の着物とはかま（ぽちゃまる3着、ぶどうくん3着）。布1まいずつ、形・もよう・ふくらみで作る。えりは、かならず右前（見る人から見て y の形）。`ART_S=32 ART_SCALE=.75 python3 kimono.py all` → `python3 kimono.py post` で出た数字を `js/chara.js` の `PLACE` に写す |
 | `hoho.py` | きせかえの「ほっぺ」。`ART_S=24 python3 hoho.py all` で、`img/wear/ck-名前.webp` まで出る。かたほうだけ描く |
 | `tomo.py` | 頭にのる「お友だち」の切り抜き。顔のある生き物は、Blender で作らず Gemini に頼む（たろうの希望）。元絵と指示文は、プロジェクトのファイル `design/着せ替えを分ける/お友だち/` |
 | `nikko.py` | 「お友だち」の笑顔。元絵の目と口だけを変えて、`tomo.py` にわたす |

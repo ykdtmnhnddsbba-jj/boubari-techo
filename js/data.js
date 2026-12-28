@@ -42,6 +42,8 @@ const ITEMS=[
  ['sz-dress','しずくのドレス','D',260],['sz-dress2','花びらのドレス','D',260],['sz-dress3','白い月のドレス','D',260],['sz-veil','花とベールのかんむり','H',180],['sz-neck','月のしずくの首かざり','N',80],['sz-cuff','すけるフリルのうでわ','G',70],['sz-suzuran','ガラスのすずらん','I',130],['sz-tear','なみだのしずく','O',50],['sz-hane','すきとおる羽','C',230],
  // 「わかばの森」のひとそろい（葉っぱの衣装）。ふく（D）は、ぶどうくんだけ（FUKU）。絵は tools/forest-art/wakaba.py。エフェクトは、上の fx-kaze
  ['mr-fuku','わか葉のふく','D',260],['mr-fuku2','ふかい森のふく','D',260],['mr-fuku3','クローバーのふく','D',260],['mr-hat','葉っぱのとんがりぼうし','H',180],['mr-neck','朝つゆの首かざり','N',80],['mr-cuff','つたのうでわ','G',70],['mr-kasa','ふきの葉のかさ','I',130],['mr-hoho','ふたばのシール','O',50],['mr-wing','シダのつばさ','C',230],
+ // お正月の着物とはかま。お店にならぶのは、お正月（SEASONS の newyear）だけ。ふく（D）なので、着られる人は FUKU。絵は tools/forest-art/kimono.py
+ ['ky-ume','梅のふりそで','D',260,'newyear'],['ky-yuki','あわ雪のふりそで','D',260,'newyear'],['ky-yagasuri','矢羽根のはかま','D',260,'newyear'],['ky-mon','黒いもんつき','D',260,'newyear'],['ky-matsu','松のはかま','D',260,'newyear'],['ky-ichi','いちまつの着物','D',260,'newyear'],
  // 天井まわりと窓（第2弾）。T=天井 L=ライト h=天井からつるす M=まど K=カーテン。c:0 は、はじめから持っている
  ['ceil-wood','木の天井','T',0],['ceil-beam','太いはりの天井','T',160],['ceil-check','ギンガムの天井','T',150],['ceil-flower','花の天井','T',170],['ceil-white','白い組み天井','T',180],['ceil-tent','しましまテント','T',200],['ceil-cloud','雲の天井','T',200],['ceil-lace','レースの天井','T',210],['ceil-knit','編みこみの天井','T',220],['ceil-leaf','葉っぱの天井','T',240],['ceil-star','星空の天井','T',280],['ceil-glass','ステンドグラスの天井','T',360],
  ['light-wood','木のかさのライト','L',0],['light-lantern','ランタンのライト','L',110],['light-yarn','毛糸玉のライト','L',120],['light-paper','花のちょうちん','L',130],['light-mush','きのこのライト','L',150],['light-star','お星さまのライト','L',160],['light-lace','レースのかさのライト','L',170],['light-cloud','雲のライト','L',170],['light-bell','すずらんのライト','L',190],['light-moon','お月さまのライト','L',200],['light-chande','シャンデリア','L',450],
@@ -63,7 +65,7 @@ const ITEMS=[
 ].map(([id,n,k,c,sea])=>({id,n,k,c,sea}));
 // 着る場所 [種類, 名前, つけられる人（書かなければ、2人とも）]
 const WSLOT=[['H','あたま'],['P','お友だち'],['D','ふく'],['E','めがね'],['O','ほっぺ'],['N','くび'],['G','手ぶくろ'],['I','持ち物'],['B','むね'],['C','せなか'],['A','エフェクト']],isWear=i=>WSLOT.some(([k])=>k===i.k),WHO_WEAR=['pocha','budou'],canWear=(w,k)=>WSLOT.some(s=>s[0]===k&&(!s[2]||s[2].includes(w))),slotsOf=w=>WSLOT.filter(([k])=>canWear(w,k)),
- FUKU={pocha:['sz-dress','sz-dress2','sz-dress3'],budou:['mr-fuku','mr-fuku2','mr-fuku3']},      // ふくは、体の形に合わせてあるので、着られる人がきまっている
+ FUKU={pocha:['sz-dress','sz-dress2','sz-dress3','ky-ume','ky-yuki','ky-yagasuri'],budou:['mr-fuku','mr-fuku2','mr-fuku3','ky-mon','ky-matsu','ky-ichi']},      // ふくは、体の形に合わせてあるので、着られる人がきまっている
  fits=(w,i)=>canWear(w,i.k)&&(i.k!=='D'||FUKU[w].includes(i.id)),wearer=(w,i)=>fits(w,i)?w:WHO_WEAR.find(x=>fits(x,i));
 /* トロフィー [ID, 名前, 種類, 数える物（stats() の名前）, 単位, [銅, 銀, 金], せつめい]。お店では売らない。絵は img/room/tp-ID-1〜3.webp */
 const TROPHY=[
