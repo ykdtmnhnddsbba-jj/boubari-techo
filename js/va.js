@@ -19,7 +19,7 @@ for(const i of [...VG3.map(({id,n,k})=>({id,n,k,c:'xmas'})),...VA_LG.map(([id,n,
  ['va-cake','ハートのチョコケーキ','s',80],['va-fondue','チョコのいずみ','f',170],['va-hang','ハートのモビール','h',110],['va-rug','ハートのあみこみラグ','r',170],['wall-va','板チョコのかべ紙','W',190]].map(([id,n,k,c])=>({id,n,k,c,sea:'valentine'}))]){ITEMS.push(i);ITEM[i.id]=i}
 FUKU.pocha.push('va-dress','va-dress2');FUKU.budou.push('va-coat','va-coat2');FUKU.kuma.push('va-tsu','va-tsu2');LAY.push('va-dress','va-dress2');ONTOP.push('va-ribbon');FX['fx-choco']=['down',10,.125,7];
 Object.assign(PLACE,{'va-dress':[.0018,.1301,.5828,0],'va-dress2':[.0018,.1301,.5828,0],'va-coat':[.0027,.1047,.8055,0],'va-coat2':[.0027,.1047,.8055,0],
- 'va-tsu':[0,.2104,.5,0],'va-tsu2':[0,.2104,.5,0],
+ 'va-tsu':[0.0000,0.2016,0.4958,0],'va-tsu2':[0.0000,0.2016,0.4958,0],
  'va-chohat':[0,.0,.36,0],'va-hat':[0,-.01,.40,0],'va-ribbon':[0,.03,.42,0],'va-neck':[0,.075,.32,0],'va-box':[.0,.04,.16,.08],'va-wing':[0,-.125,.92,0],'va-badge':[0,0,.12,-.1],'va-hoho':[0,.006,.062,.1]});
 Object.assign(PLACE_W.budou,{'va-chohat':[0,-.157,.42,0],'va-hat':[0,-.137,.50,0],'va-ribbon':[0,-.095,.46,0],'va-neck':[0,.055,.34,0],'va-wing':[0,.0,.80,0]});PLACE_W.kuma['va-wing']=[0,-.09,.86,0];
 Object.assign(SIZE,{'va-bara':[2.05,2.11],'va-post':[2.73,3.7],'va-cake':[2.37,1.9],'va-fondue':[2.5,3.84],'va-wreath':[2.73,2.48],'va-hang':[2.36,2.18],'va-rug':[5.66,1.47],'tp-p-xheart-1':[2.56,2.44]});
