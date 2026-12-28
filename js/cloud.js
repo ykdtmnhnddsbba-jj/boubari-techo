@@ -90,11 +90,15 @@ function cloudStart(){
  if(back&&GA&&GA.token()){cloudPanel();cloudDlg.showModal();driveSync(false).then(ok=>ok&&watch())}
  else{if(cloudMsg){cloudPanel();cloudDlg.showModal()}if(conf().linked){if(GA)watch();else setSync('bad')}}}
 
-// ---- ホーム画面に追加。ホームから開いているときは出さない ----
+// ---- ホーム画面に追加。ボタンはいつも出す。ホームから開いているときは、追加ずみだと伝えて、アイコンを新しくするやり方を出す ----
 const a2=document.getElementById('a2hs'),alone=matchMedia('(display-mode:standalone)');let a2Ev=null;
-const a2Show=()=>{a2.hidden=alone.matches||navigator.standalone===true};a2Show();alone.addEventListener('change',a2Show);
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();a2Ev=e;a2Show()});
-addEventListener('appinstalled',()=>{a2Ev=null;a2.hidden=true});
-a2.onclick=async()=>{if(a2Ev){const e=a2Ev;a2Ev=null;e.prompt();await e.userChoice;return}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();a2Ev=e});
+addEventListener('appinstalled',()=>{a2Ev=null});
+// アイコンを消す前に、記録がドライブにあることを確かめる。保存ずみでなければ、消すやり方は出さない
+function a2Done(){const ok=conf().linked&&cState==='ok',url=location.origin+location.pathname;
+ say2(`<img class="a2-i" src="img/icon-192.png?v=3" alt="" width="72" height="72"><h2>もう追加してあるよ</h2><p><b>アイコンの絵を新しくしたいとき</b><br>おうちの人といっしょにやってね。</p>${ok?'<ol class="a2-l"><li>このボタンをおす<br><button id="a2-c">アドレスをコピー</button></li><li>ホーム画面のアイコンを長おしして、「アンインストール」か「削除（さくじょ）」をえらぶ</li><li>Chrome を開いて、上のらんにアドレスをはりつけて開く</li><li>「ホームに追加」をおす</li></ol><p class="note">記録は、Googleドライブに保存ずみだよ。おさそい通知が来なくなったら、「きろく」でもう一度オンにしてね。</p>':'<p class="out">さきに、記録をGoogleドライブに保存してね。この窓をとじて、右上の「Googleドライブ」をおしてね。「保存ずみ」になったら、もう一度このボタンをおすと、やり方が出るよ。</p>'}<div class="row"><button class="go" data-x="">わかった</button></div>`);
+ const c=document.getElementById('a2-c');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(url);c.textContent='コピーしたよ'}catch(e){c.textContent=url}}}
+a2.onclick=async()=>{if(alone.matches||navigator.standalone===true)return a2Done();
+ if(a2Ev){const e=a2Ev;a2Ev=null;e.prompt();await e.userChoice;return}
  const u=navigator.userAgent,inApp=/\bLine\/|FBAN|FBAV|Instagram|; wv\)/.test(u),ios=/iPhone|iPad/.test(u);
  say2(`<img class="a2-i" src="img/icon-192.png?v=3" alt="" width="96" height="96"><h2>ホーム画面に追加</h2>${inApp?'<p>いまは、ほかのアプリの中で開いているよ。右上のメニューから「ほかのブラウザで開く」をえらんで、Chrome で開いてから、もう一度おしてね。</p>':ios?'<ol class="a2-l"><li>画面の「共有」（四角から矢印が出ているマーク）をおす</li><li>「ホーム画面に追加」をえらぶ</li></ol>':'<ol class="a2-l"><li>Chrome の右上の「︙」をおす</li><li>「ホーム画面に追加」をえらぶ</li><li>「インストール」か「追加」をおす</li></ol><p class="note">もうホーム画面にあるときは、そのアイコンから開けるよ。</p>'}<div class="row"><button class="go" data-x="">わかった</button></div>`)};
