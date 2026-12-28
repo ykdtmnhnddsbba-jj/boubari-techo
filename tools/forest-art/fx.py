@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.environ.get('ART_OUT
 # エフェクト: 使う小さな絵。gl-=光や、すける物なので、Blender を使わずにここでかく
 SETS = {'fx-kira': ['star', 'spark', 'star2'], 'fx-heart': ['heart', 'heart2', 'heart3'], 'fx-petal': ['petal', 'petal2', 'bloom'], 'fx-snow': ['flake', 'flake2', 'gl-puff'], 'fx-leaf': ['leaf', 'leaf2', 'leaf3'],
         'fx-note': ['note', 'note2', 'note3'], 'fx-bubble': ['gl-bub', 'gl-bub2'], 'fx-yarn': ['ball', 'ball2', 'ball3'], 'fx-fly': ['fly', 'fly2'], 'fx-hotaru': ['gl-hota', 'gl-hota2'], 'fx-moon': ['moon', 'star', 'star3'], 'fx-awai': ['gl-awa', 'gl-awa2', 'gl-hana'],
-        'fx-kaze': ['waka', 'waka2', 'wahana'], 'fx-choco': ['cho', 'choh', 'cho2', 'cho3']}      # fx-kaze の絵は wakaba.py の tiny0〜2、fx-choco の絵は va.py の fx
+        'fx-kaze': ['waka', 'waka2', 'wahana'], 'fx-sora': ['hiko', 'hiko2', 'kumo'], 'fx-choco': ['cho', 'choh', 'cho2', 'cho3']}      # fx-kaze の絵は wakaba.py、fx-sora の絵は kuma.py の tiny0〜2
 
 def draw(names):
     from more import plate, soft, star, heart, disc, tube, ball, yarn, mat, onwall, yarnball, _bloom, h_flake, c_fly, cw, slab

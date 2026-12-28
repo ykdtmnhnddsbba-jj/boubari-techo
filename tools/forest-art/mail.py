@@ -5,7 +5,8 @@ from room import *
 from ui import leaf, stitches, rr, slab, felt
 from PIL import Image
 PAL = {'p': dict(env=('#9fc191', '#b4d1a4'), edge='#fff3d6', lin=('#fff4d8', '#fffaea'), wax='#3f7d4c', dot='#7fae6c', bg=('#fbe7b6', '#fff0cc')),
-       'b': dict(env=('#b7a6dc', '#c9bbe8'), edge='#fff3f3', lin=('#fbf0fa', '#fff8ff'), wax='#6d4fa3', dot='#a08ad2', bg=('#d9ebf0', '#e8f5f5'))}
+       'b': dict(env=('#b7a6dc', '#c9bbe8'), edge='#fff3f3', lin=('#fbf0fa', '#fff8ff'), wax='#6d4fa3', dot='#a08ad2', bg=('#d9ebf0', '#e8f5f5')),
+       'k': dict(env=('#8fbbdf', '#a9cdea'), edge='#fff6d8', lin=('#fff7de', '#fffcf0'), wax='#3a74a8', dot='#7fb0d8', bg=('#fde3b4', '#fff0cf'))}
 EW, EH = 8, 5.4
 def stage2(w, h, W, e=2.5): reset(4, '#fff3df', .6); sun((.4, .75, -.7), e, '#fff0d2', 9); camera((0, -20, 0), (0, 0, 0), 50, ortho=W if w >= h else W * h / w)
 def floret(p, s=1, c=('#4d9a4d', '#7cc06a')):
@@ -18,6 +19,11 @@ def grape(p, s=1, c=('#7a5cb0', '#a78bd6')):
     for j, n in enumerate((4, 3, 3, 2, 1)):
         for i in range(n): ball(m, (x + (i - (n - 1) / 2) * .27 * s, y - .06 * (k % 3) * s, z - j * .23 * s), .16 * s); k += 1
     tube([(x, y, z + .1 * s), (x + .05 * s, y, z + .4 * s)], .035 * s, mat('#7a5a3a')); leaf((x + .04 * s, z + .28 * s), .5, .6 * s, mat('#5d9a55', '#94c573', .7, 2), y - .05)
+def donguri(p, s=1, a=0., c=('#b9803f', '#dba765')):
+    """どんぐり"""
+    x, y, z = p; e = bpy.data.objects.new('e', None); lib.add(e); n = set(lib.sc.collection.objects); ball(mat(*c, .35, 3, .05), (0, 0, 0), (.24, .22, .32)); lathe([(0, 0), (.27, .02), (.3, .1), (.2, .25), (0, .29)], mat('#7a5233', '#9c7047', .9, 14, .8), (0, 0, .12)); tube([(0, 0, .38), (.03, 0, .52)], .035, mat('#6b4730'))
+    for o in set(lib.sc.collection.objects) - n: o.parent = e
+    e.location = p; e.scale = (s,) * 3; e.rotation_euler = (0, a, 0)
 def daisy(p, s=.3, c='#fffaf0'): _b = R._bloom(p, c, s)
 def flat(o, y, m, t=.05, bev=.03): return slab(o, y, y + t, m, bev)
 def pattern(w, y, ok):
@@ -28,6 +34,7 @@ def pattern(w, y, ok):
             x, z = -4 + i * .74 + (j % 2) * .37, 2.45 - j * .62; k += 1
             if not ok(x, z): continue
             if w == 'p': (floret((x, y, z), .3) if k % 2 else ball(mat('#f0b54a'), (x, y, z), (.07, .03, .07)))
+            elif w == 'k': (donguri((x, y, z), .42, .3) if k % 2 else [ball(mat('#a9cdea', None, .8), (x + a, y, z + b), (r, .04, r)) for a, b, r in ((-.08, 0, .07), (.02, .04, .09), (.11, 0, .06))])
             else: ([ball(mat('#8f73c4', '#a98fd8', .7), (x + a, y, z + b), (.085, .04, .085)) for a, b in ((-.09, .06), (.09, .06), (0, -.09))] if k % 2 else ball(mat('#f0a9b8'), (x, y, z), (.06, .03, .06)))
 def env_in(w):
     P = PAL[w]; stage2(960, 660, 8.4); flat(rr(EW, EH, .22), 0, mat(*P['env'], .9, 4, .15, bscale=40)); flat(rr(EW - .3, EH - .3, .15), -.05, mat(*P['lin'], .9, 4, .1)); pattern(w, -.1, lambda x, z: abs(x) < 3.6 and -2.3 < z < 2.4); render('env-in-' + w, 960, 660)
@@ -55,6 +62,8 @@ def seal(w, g=False):
     if w == 'p':
         for x, z, r in ((0, .3, .3), (-.33, .16, .24), (.33, .16, .24), (-.18, .42, .2), (.2, .43, .2)): ball(m, (x, q, z), (r, .13, r))
         tube([(0, q, .1), (0, q, -.5)], .17, m, radii=[1, 1.2]); [ball(m, (s * .3, q, -.12), (.15, .09, .08), (0, s * .5, 0)) for s in (-1, 1)]
+    elif w == 'k':      # くまの足あと
+        ball(m, (0, q, -.2), (.36, .14, .29)); [ball(m, (x, q, z), (.14, .11, .17), (0, x * .6, 0)) for x, z in ((-.42, .1), (-.16, .33), (.16, .33), (.42, .1))]
     else:
         for j, n in enumerate((3, 2, 1)): [ball(m, (((i - (n - 1) / 2) * .32), q, .12 - j * .27), (.17, .13, .17)) for i in range(n)]
         tube([(0, q - .02, .2), (.03, q - .02, .5)], .05, m); [ball(m, (s * .26, q, .42), (.22, .09, .12), (0, -s * .4, 0)) for s in (-1, 1)]
@@ -66,10 +75,10 @@ def stamp(w, v=0):
             for t in np.linspace(0, math.pi, 7):
                 c = (i + .5) / n; d = Vector((x1 - x0, 0, z1 - z0)); L = d.length; d.normalize(); nx = Vector((-d.z, 0, d.x)); p = Vector((x0, 0, z0)) + d * (c * L - math.cos(t) * L / n * .3) + nx * (math.sin(t) * L / n * .3); o.append((p.x, p.z))
     edge(-W / 2, -H / 2, W / 2, -H / 2, 9); edge(W / 2, -H / 2, W / 2, H / 2, 11); edge(W / 2, H / 2, -W / 2, H / 2, 9); edge(-W / 2, H / 2, -W / 2, -H / 2, 11)
-    flat(o, 0, mat('#fffaf0', None, .95, 4, .1), .06, .01); bg = (('#f7c7c4', '#ffdcd6') if w == 'p' else ('#fbe0a8', '#fff0cc')) if v else P['bg']; flat(rr(2.35, 3.05, .12), -.05, felt(*bg), .05, .02)
+    flat(o, 0, mat('#fffaf0', None, .95, 4, .1), .06, .01); bg = (('#f7c7c4', '#ffdcd6') if w == 'p' else ('#cfe5f7', '#e6f3fc') if w == 'k' else ('#fbe0a8', '#fff0cc')) if v else P['bg']; flat(rr(2.35, 3.05, .12), -.05, felt(*bg), .05, .02)
     if v: [ball(yarn('#fffdf5'), (x, -.08, z), (.07, .04, .07)) for x, z in ((-.9, 1.2), (.9, 1.25), (-.95, -.2), (.98, .3), (-.4, 1.32), (.45, 1.35))]
     else: [leaf((s * .95, -1.0), 1.57 + s * .35, .75, mat('#5d9a55', '#94c573', .7, 2), -.08) for s in (-1, 1)]; daisy((-.88, -.12, 1.15), .17); daisy((.9, -.12, 1.1), .14, '#f6b9c0')
-    relief(('pocha', 'budou')[w == 'b'] + ('_happy' if v else ''), 1.75, (0, -.12, -.82), .22); text('もり郵便', mat('#6b4730', None, .8), (0, -.12, -1.2), .36, .02, .008); render(f'stamp-{w}{v}', 330, 400)
+    relief({'p': 'pocha', 'b': 'budou', 'k': 'kuma'}[w] + ('_happy' if v else ''), 1.75, (0, -.12, -.82), .22); text('もり郵便', mat('#6b4730', None, .8), (0, -.12, -1.2), .36, .02, .008); render(f'stamp-{w}{v}', 330, 400)
 def orn(w):
     """びんせんの左上のかざり。左上のかどから、右と下へのびる"""
     stage2(640, 460, 6.4); g = [mat('#4f8a45', '#8dbb5e', .7, 2), mat('#3c7550', '#6ba877', .7, 2), mat('#86a94c', '#bcd06e', .7, 2)]; X, Z = -2.45, 1.2
@@ -78,6 +87,9 @@ def orn(w):
     for t in (.52, .66, .8, .93): x = X + .3 + t * 3.9; z = Z + .15 + .16 * math.sin(t * 7); leaf((x, z), .9 if round(t * 100) % 4 else -.9, .5, g[round(t * 100) % 3], -.06)
     if w == 'p':
         floret((X + .1, -.45, Z), 1.35); floret((X + 1.15, -.4, Z + .12), .8, ('#5fa65a', '#93cf7e')); floret((X - .1, -.4, Z - 1.1), .75, ('#5fa65a', '#93cf7e')); daisy((X + .72, -.65, Z - .52), .34); daisy((X + 1.85, -.4, Z + .1), .24, '#fff3c4'); daisy((X + .25, -.4, Z - 1.75), .2); [ball(mat('#e2637a', '#f08a96', .4), (X + a, -.4, Z + b), .1) for a, b in ((2.45, .3), (2.62, .1), (4.2, .25))]
+    elif w == 'k':
+        donguri((X + .1, -.45, Z + .05), 2.0, .35); donguri((X + 1.05, -.4, Z + .25), 1.25, -.5, ('#c98f4a', '#e6b878')); donguri((X - .05, -.4, Z - 1.15), 1.15, .15, ('#a87238', '#cc9552')); daisy((X + .75, -.65, Z - .5), .32, '#cfe6fa'); daisy((X + 1.9, -.4, Z + .1), .24, '#fff3c4'); daisy((X + .3, -.4, Z - 1.75), .2, '#cfe6fa')
+        [ball(mat('#ffffff', '#e4f1fb', .9, 2), (X + a, -.4, Z + b), r) for a, b, r in ((2.75, .1, .16), (2.95, .2, .2), (3.17, .1, .15), (4.0, .3, .12), (4.16, .37, .15), (4.32, .3, .11))]
     else:
         grape((X + .15, -.45, Z + .15), 1.35); grape((X + 1.35, -.35, Z + .2), .8, ('#8f73c4', '#bda6e6')); daisy((X + .85, -.6, Z - .5), .3, '#f3e9ff'); daisy((X + 2.1, -.4, Z + .16), .24, '#ffe3ea'); daisy((X - .15, -.4, Z - 1.6), .22, '#ffe3ea')
         tube([(X + 2.9 + (.05 + .035 * a) * math.cos(a), -.2, Z - .15 + (.05 + .035 * a) * math.sin(a)) for a in np.linspace(0, 9, 50)], .025, g[2]); [ball(mat('#7a5cb0', '#a78bd6', .35), (X + a, -.4, Z + b), .1) for a, b in ((3.55, .3), (3.75, .16), (4.2, .25))]
@@ -112,9 +124,9 @@ def post(on):
     fl = mat('#f0b93a', '#f7cf63', .5); tube([(1.02, -.5, 1.2), (1.12, -.5, 1.2)], .1, fl); tube([(1.12, -.55, 1.2), (1.12, -.55, 2.0) if on else (1.12, -.55, .5)], .05, fl)
     slab([(1.1, 1.62), (1.55, 1.72), (1.45, 1.86), (1.55, 2.0), (1.1, 2.05)] if on else [(1.1, .5), (1.1, .9), (1.5, .85), (1.42, .7), (1.5, .55)][::-1], -.6, -.52, yarn('#f0b93a'), .03)
     cam(3.2, 3.9, 0, (3.9 / 2 - .35) / C); render('post-on' if on else 'post', 320, 390)
-J = {f'env-{n}-{w}': (lambda f=f, w=w: f(w)) for n, f in (('in', env_in), ('front', env_front), ('flap', env_flap), ('flapin', env_flapin)) for w in 'pb'}
-J |= {'seal-p': lambda: seal('p'), 'seal-b': lambda: seal('b'), 'seal-pg': lambda: seal('p', True), 'seal-bg': lambda: seal('b', True), 'post': lambda: post(False), 'post-on': lambda: post(True)}
-J |= {f'stamp-{w}{v}': (lambda w=w, v=v: stamp(w, v)) for w in 'pb' for v in (0, 1)} | {'orn-p': lambda: orn('p'), 'orn-b': lambda: orn('b')} | {f'sea-{k}': (lambda k=k: sea(k)) for k in 'wsrua'}
+J = {f'env-{n}-{w}': (lambda f=f, w=w: f(w)) for n, f in (('in', env_in), ('front', env_front), ('flap', env_flap), ('flapin', env_flapin)) for w in 'pbk'}
+J |= {'seal-p': lambda: seal('p'), 'seal-b': lambda: seal('b'), 'seal-pg': lambda: seal('p', True), 'seal-bg': lambda: seal('b', True), 'seal-k': lambda: seal('k'), 'seal-kg': lambda: seal('k', True), 'post': lambda: post(False), 'post-on': lambda: post(True)}
+J |= {f'stamp-{w}{v}': (lambda w=w, v=v: stamp(w, v)) for w in 'pbk' for v in (0, 1)} | {'orn-p': lambda: orn('p'), 'orn-b': lambda: orn('b'), 'orn-k': lambda: orn('k')} | {f'sea-{k}': (lambda k=k: sea(k)) for k in 'wsrua'}
 SIZEW = {'env': 760, 'seal': 170, 'stamp': 200, 'orn': 560, 'sea': 340, 'post': 200}
 def out():
     d = os.path.join(HERE, '../../img/mail'); os.makedirs(d, exist_ok=True); t = 0

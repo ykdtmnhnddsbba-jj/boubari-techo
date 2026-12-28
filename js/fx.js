@@ -4,7 +4,7 @@
    ・動きをへらす設定の時は、止まった絵になる
    FX: [動き方, 数, 大きさ（体の箱が1）, 1まわりの秒数]。絵は img/wear/fx-名前-p.webp（tools/forest-art/fx.py） */
 const FX={'fx-kira':['tw',10,.15,2.6],'fx-heart':['up',9,.135,5],'fx-petal':['down',10,.11,6.5],'fx-snow':['down',11,.11,8],'fx-leaf':['down',9,.135,6],'fx-note':['up',8,.15,5.5],'fx-bubble':['up',9,.15,7],
- 'fx-hotaru':['ring',8,.2,11],'fx-yarn':['yarn',3,.17,7],'fx-fly':['ring',4,.18,9],'fx-moon':['ring',6,.15,10],'fx-awai':['kie',15,.15,6.5],'fx-kaze':['kaze',8,.15,7.5]},FXT=['#e0607a','#f0b84a','#5fa9b0'];
+ 'fx-hotaru':['ring',8,.2,11],'fx-yarn':['yarn',3,.17,7],'fx-fly':['ring',4,.18,9],'fx-moon':['ring',6,.15,10],'fx-awai':['kie',15,.15,6.5],'fx-kaze':['kaze',8,.15,7.5],'fx-sora':['ring',6,.2,10]},FXT=['#e0607a','#f0b84a','#5fa9b0'];
 const fxR=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};      // いつも同じ、ばらばらの数（0〜1）
 // x=canvas, im=小さな絵のならび, X Y=canvas の左上の場所, u=体の箱の大きさ（px）, t=秒, al=こさ, few=小さい時は数をへらす
 function fxDraw(x,id,im,X,Y,u,t,al,few){const[mo,n0,s0,T]=FX[id],n=mo==='yarn'?n0:few?Math.ceil(n0*.6):n0,sz=few?s0*1.25:s0,c=im.naturalHeight,kinds=im.naturalWidth/c;

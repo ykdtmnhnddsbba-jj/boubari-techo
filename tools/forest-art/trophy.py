@@ -4,7 +4,7 @@ import sys
 import room
 from room import *
 from room import _bloom, _glass
-for w in ('meri', 'pocha', 'budou'): knit_face[w + '_happy'] = knit_face[w]; knit_keep[w + '_happy'] = knit_keep[w]
+for w in ('meri', 'pocha', 'budou', 'kuma'): knit_face[w + '_happy'] = knit_face[w]; knit_keep[w + '_happy'] = knit_keep[w]
 G3 = lambda: gold(3)
 def rs(prof, cols, r=.07, p=(0, 0, 0), every=1, fill=True):
     """(半径, 高さ) の線を、編み目のわで同じ間かくにうめる。every=何だんごとに色をかえるか"""

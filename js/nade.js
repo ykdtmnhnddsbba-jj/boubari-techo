@@ -1,4 +1,4 @@
-/* 部屋の3人を、指でなでる。なでている間は、笑顔で頭をゆらして、ハートが出る。
+/* 部屋のみんなを、指でなでる。なでている間は、笑顔で頭をゆらして、ハートが出る。
    タップ（おしゃべり、ジャンプ、「！」）は play.js のまま。横へまっすぐ大きく動かした時は、なでずに部屋を動かす。
    決まり: なでなでは記録に残さない（数や実績にすると、作業になるので）。セリフは、責めない、せかさない */
 const NADE={pocha:['もこもこ、なでなで、きもちいいぽちゃ〜','えへへ、くすぐったいぽちゃ！','もっと、なでてほしいぽちゃ〜','頭のもこもこが、ふくらんじゃうぽちゃ！','なでなで、だいすきぽちゃ！','その手、あったかいぽちゃ〜'],
@@ -12,7 +12,7 @@ const NIGHT=[21,5],AWAKE=180000,awake={},         // NIGHT=眠る時こくと、
 const isNight=(d=new Date())=>{const h=d.getHours(),q=(d.getMonth()+1)*100+d.getDate();return(h>=NIGHT[0]||h<NIGHT[1])&&!(q===1231&&h>=NIGHT[0]||q===101&&h<NIGHT[1])};
 const asleep=w=>isNight()&&!(performance.now()<awake[w]);
 function zzSet(){room.querySelectorAll('.po').forEach(p=>{const c=p.querySelector('.chara'),z=asleep(c.dataset.who);p.classList.toggle('zz',z);if(z)c.dataset.zz=1;else delete c.dataset.zz})}
-const wake=w=>{awake[w]=performance.now()+AWAKE;zzSet()},wakeAll=()=>['pocha','budou','meri'].forEach(wake);
+const wake=w=>{awake[w]=performance.now()+AWAKE;zzSet()},wakeAll=()=>Object.keys(NADE).forEach(wake);
 setInterval(()=>{if(page()==='room'&&!edit)zzSet()},1000);
 let nd=null,ndEnd=0;                                // nd=いま、さわっている指。ndEnd=なで終わった時こく（そのあとのタップを消す）
 function ndHeart(){const n=performance.now();if(n-nd.ht<(still.matches?900:170))return;nd.ht=n;const b=nd.po.getBoundingClientRect(),e=document.createElement('i');e.className='ht';e.innerHTML='<svg viewBox="0 0 32 30"><path d="M16 27C4 19 2 13 2 9a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 4-2 10-14 18z"/></svg>';

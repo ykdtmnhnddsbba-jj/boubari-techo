@@ -2,7 +2,7 @@
 
 森・看板・ボタン・吹き出し・毛糸のふちは、無料の3Dソフト Blender を Python（`bpy`）から動かして作っている。
 画像生成 AI は使っていない。形はこのフォルダーの計算だけで作るので、いつでも作り直せる。
-（メリ・ぽちゃまる・ぶどうくんの絵だけは別で、`img/meri*.webp`・`img/pocha*.webp`・`img/budou*.webp`。`room.py` の `relief()` は、この絵をふくらませて、トロフィー・たて・かべかざり・あみぐるみを作る）
+（メリ・ぽちゃまる・ぶどうくん・ぷーの絵だけは別で、`img/meri*.webp`・`img/pocha*.webp`・`img/budou*.webp`・`img/kuma*.webp`。`room.py` の `relief()` は、この絵をふくらませて、トロフィー・たて・かべかざり・あみぐるみを作る）
 
 | ファイル | 中身 |
 |---|---|
@@ -14,6 +14,8 @@
 | `fx.py` | きせかえのエフェクト。`ART_S=24 python3 fx.py all` → `python3 fx.py post` で、`img/wear/fx-名前.webp`（お店の絵）と `fx-名前-p.webp`（動く小さな絵のならび）まで出る |
 | `wakaba.py` | 葉っぱの衣装「わかばの森」（ぶどうくんのふく3つ、とんがりぼうし、シダのつばさ、かさ、首かざり、うでわ、ほっぺ、エフェクトの葉）。`ART_S=28 ART_SCALE=.75 python3 wakaba.py all` → `python3 wakaba.py post` → `python3 fx.py post fx-kaze` |
 | `kimono.py` | お正月の着物とはかま（ぽちゃまる3着、ぶどうくん3着）。布1まいずつ、形・もよう・ふくらみで作る。えりは、かならず右前（見る人から見て y の形）。`ART_S=32 ART_SCALE=.75 python3 kimono.py all` → `python3 kimono.py post` で出た数字を `js/chara.js` の `PLACE` に写す |
+| `kuma.py` | ぷーの衣装「そらの冒険」（つなぎ3着、ひこうぼうし、スカーフ、うでわ、かざぐるま、シール、プロペラのつばさ）、お正月の着物とはかま3着、バレンタインのつなぎ2着（`va-tsu` `va-tsu2`）。使い方はファイルの頭。はちみつと、赤いみじかいシャツは使わない（ほかのくまのキャラとまぎれないように） |
+| `trophy_kuma.py` | ぷーのトロフィー6つ |
 | `hoho.py` | きせかえの「ほっぺ」。`ART_S=24 python3 hoho.py all` で、`img/wear/ck-名前.webp` まで出る。かたほうだけ描く |
 | `tomo.py` | 頭にのる「お友だち」の切り抜き。顔のある生き物は、Blender で作らず Gemini に頼む（たろうの希望）。元絵と指示文は、プロジェクトのファイル `design/着せ替えを分ける/お友だち/` |
 | `nikko.py` | 「お友だち」の笑顔。元絵の目と口だけを変えて、`tomo.py` にわたす |
@@ -28,6 +30,7 @@
 | `hall.py` | トロフィーを飾る部屋の絵 `hall-名前`。物を置く場所の数字も `hall-名前.json` に出る |
 | `icon.py` | ホーム画面のアイコン（3人ならび）。人物の絵を変えたら作り直して、`index.html` と `manifest.webmanifest` の `?v=` を上げる |
 | `cut-budou.py` | ぶどうくんの絵の切り抜きと、ほっぺの赤み取り。緑の地の元絵はリポジトリに入れていない |
+| `cut-kuma.py` | ぷーの絵の切り抜きと、笑顔。元絵はリポジトリに入れていない |
 | `stamp.py` | カレンダーのスタンプ `img/stamp/`。人物の絵を切りとって作る（Blender は使わない）。作り直したら `js/play.js` の `STAMP_V` を上げる |
 | `reply.py` | 手紙のお返事の「気持ちスタンプ」12種類 `img/mail/re-*`（`mail.py` の道具を使う）。`ART_S=24 python3 reply.py all` → `python3 reply.py post!` |
 | `post.py` | 筆あと・光の帯をつけて、軽い WebP を `img/ui/` に書き出す |

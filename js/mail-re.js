@@ -18,7 +18,8 @@ function mReSave(id,s,x,o){x=mReClean(x);if(!Object.hasOwn(RE,s))s='';if(!s&&!x)
 // 自分あてのお返事があれば、その話。なければ、もう1人あてのお返事を見た話
 function mReTell(W,w,old){const by={};for(const m of old)by[m.id]=m.w;const all=mReAll().filter(r=>by[r.id]);if(!all.length)return null;const told=mReTold(old,['re']),any=mReTold(old),own=all.filter(r=>by[r.id]===w&&!told.has(r.k)),oth=all.filter(r=>by[r.id]!==w&&!any.has(r.k)),k=L=>L.map(r=>r.k);
  if(own.length){const r=own[own.length-1],t=[own.length>1?W.say('re.n.'+w,{n:own.length}):'',r.s?W.say(`re.${r.s}.${w}`):W.say('re.x.'+w),r.s&&r.x?W.say('re.sx.'+w):''].join('');return t?{t,re:k(own)}:null}
- if(oth.length){const t=W.say('re.o.'+w);return t?{t,ro:k(oth)}:null}
+ // ほかの人あての話は、1人ぶんずつ。ぽちゃまるとぶどうくんが、おたがいの話をする時は re.o、ぷーの話は re.ok、ぷーがする話は re.o.k（{o}＝あて先の人）
+ if(oth.length){const x=by[oth[oth.length-1].id],L=oth.filter(r=>by[r.id]===x),t=W.say((x==='k'?'re.ok.':'re.o.')+w,{o:NAME[MW[x]]});return t?{t,ro:k(L)}:null}
  return null}
 
 /* ---- 手紙の下の「お返事」と、書く画面 ---- */

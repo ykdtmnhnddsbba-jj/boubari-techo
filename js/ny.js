@@ -51,9 +51,9 @@ const nyKuji=(d=ymd())=>KUJI[(+d.slice(0,4)*3+ +d.slice(8))%KUJI.length];
 /* ---- 年賀状。文は、書いた時に決めて、あとで記録がふえても変えない ---- */
 function nyMail(y){if(nyId())return;const st=stats(),L=[st.les?`レッスンを${st.les}話読んで`:'',st.rows?`${st.rows}だん編んで`:''].filter(Boolean);
  S.mail[`x${y}-01-01`]=mPack({w:'b',k:'d',q:'ny',n:0,x:1,c:'w',u:{},t:'きみへ',p:[
-  'あけまして、おめでとう@！ これは、メリとぽちゃまるとぼくの、3人からの年賀状@。'+(xmId()?'クリスマスは、ぽちゃまるが書いたから、こんどは、ぼくの番@！':'ぼくが、代表で書いている@！'),
+  'あけまして、おめでとう@！ これは、メリと、ぽちゃまると、'+PU.n+'と、ぼくからの年賀状@。'+(xmId()?'クリスマスは、ぽちゃまるが書いたから、こんどは、ぼくの番@！':'ぼくが、代表で書いている@！'),
   (L.length?`きみが森に来てから、${L.join('、')}くれた@。ぼくは、となりで見ていて、ずっとわくわくしていた@。`:'きみが森に来てくれて、ぼくは、とてもうれしかった@。')+'\nいっしょにおぼえると、むずかしい図も、こわくない@。',
-  (y===2027?'ことしは、ひつじ年@。ひつじさんの毛は、毛糸になる@。だから、編み物の年だと思う@！\n':'')+'メリは、「きみの1目1目を、ことしも、おうえんしているめり」って言っている@。\nぽちゃまるは、「おもちを食べて、もこもこになって、待ってるぽちゃ！」って言っている@。',
+  (y===2027?'ことしは、ひつじ年@。ひつじさんの毛は、毛糸になる@。だから、編み物の年だと思う@！\n':'')+'メリは、「きみの1目1目を、ことしも、おうえんしているめり」って言っている@。\nぽちゃまるは、「おもちを食べて、もこもこになって、待ってるぽちゃ！」って言っている@。\n'+PU.n+'は、「はじめてのお正月、わくわくする'+PU.e+'！」って、うたっている@。',
   'お正月は、ゆっくり休むのも、だいじ@。編みたくなったら、いつでも森に来て@。\nことしも、よろしくおねがいします@！'].map(t=>mEnd(t,'b')),s:mEnd('年賀状のひつじさんは、メリが「似ているめり」って、ほめてくれた@。','b')});save()}
 
 /* ---- 部屋の入り口。4日間は、メリも遊びに来て、上にかざりがならぶ ---- */
@@ -78,7 +78,7 @@ let nyBusy=false;
 function nyOpen(){const n=nyNow();if(!n||nyD.open)return;clearTimeout(nyT);nySeen=nyKey(n);nyBusy=false;const ph=n.ph,D=ymd(),h=new Date().getHours(),old=ph==='day'||ph==='eve',fes=nyFes(n);
  const sky=ph==='late'?skyNow():{t:old?ph==='day'?'day':'night':h<5||h>=18?'night':h<8?'morning':'day',v:'snow',w:''};
  nyD.firstElementChild.innerHTML=`<div class="xs"><div class="rm-in" data-t="${sky.t}"><div class="pn"><div class="bg" style="${roomBg()}"></div>${windowAt(30,27,sky)}</div></div><img class="ny-g" src="${nyImg('garland')}" alt=""><div class="xs-dk"></div>${old?`<div class="ny-c kn"><img src="${nyImg('kane-dai')}" alt="鐘つき堂" width="474" height="620"><img class="bl" src="${nyImg('kane')}" alt="鐘" width="474" height="620"><b aria-hidden="true">ゴーン…</b></div>`:`<div class="ny-c"><img src="${nyImg('kazari')}" alt="毛糸のかがみもちと、かどまつと、金のびょうぶ" width="635" height="640"></div>`}<div class="xs-g" hidden></div>
-  <div class="xs-c">${['meri','pocha','budou'].map(w=>chara(w)).join('')}</div><button class="xs-x" data-x aria-label="へやにもどる">とじる</button></div><div class="xs-t" tabindex="-1" autofocus><div aria-live="polite"><small></small><p></p></div><div class="row"></div></div>`;
+  <div class="xs-c">${['meri','pocha','budou','kuma'].map(w=>chara(w)).join('')}</div><button class="xs-x" data-x aria-label="へやにもどる">とじる</button></div><div class="xs-t" tabindex="-1" autofocus><div aria-live="polite"><small></small><p></p></div><div class="row"></div></div>`;
  const E=nyD.firstElementChild,X=E.querySelector('.xs'),q=s=>E.querySelector(s),cheer=()=>E.querySelectorAll('.xs-c .chara').forEach(hop),quick=still.matches;X.classList.add('xs-'+sky.t);if(sky.t==='night')X.classList.add('lit');
  const say1=(w,t)=>{const b=q('.xs-t>div');b.className=w;b.querySelector('small').textContent=NAME[w];b.querySelector('p').innerHTML=tail(t,w);const c=q(`.xs-c [data-who=${w}]`);if(c)hop(c)};
  const btns=B=>{const r=q('.xs-t .row');r.innerHTML=B.map(([t,,c],i)=>`<button data-b="${i}" class="${c||''}">${t}</button>`).join('');r.querySelectorAll('button').forEach(b=>b.onclick=()=>B[+b.dataset.b][1]())};
@@ -97,7 +97,7 @@ function nyOpen(){const n=nyNow();if(!n||nyD.open)return;clearTimeout(nyT);nySee
  const draw1=go=>{q('.xs-t .row').innerHTML='';S.flag['ny.kuji.'+D]=D;save();nyB.classList.toggle('on',nyNew(n));X.insertAdjacentHTML('beforeend',`<img class="ny-k" src="${nyImg('kuji')}" alt="おみくじの箱" width="192" height="330">`);wait(()=>{q('.ny-k').remove();cheer();say1('meri',`きょうは「${nyKuji(D)[0]}」なの@！ 毛糸も、${NY_KUJI}こ、どうぞなの@。`);kujiCard(go)},1500)};
  const kuji=()=>!fes||nyDrawn(D)?END():run([['meri',ph==='new'?'つぎは、おみくじなの@。いいことしか、入っていないの@。':'きょうのおみくじ、まだなの@。どれも、いいことだけなの@。','おみくじを引く',draw1]],END);
  // さいごのあいさつ。年賀状がまだなら、年賀状
- const END=()=>{const id=nyId();if(id&&!S.mopen[id]){say1('budou','もう1つ、ある@！ 3人からの、年賀状@！');return btns([B0,['年賀状を見る',()=>{const m=mRead(id);if(m){mailEnv(m);if(!mailD.open)mailD.showModal()}close()},'go']])}
+ const END=()=>{const id=nyId();if(id&&!S.mopen[id]){say1('budou','もう1つ、ある@！ みんなからの、年賀状@！');return btns([B0,['年賀状を見る',()=>{const m=mRead(id);if(m){mailEnv(m);if(!mailD.open)mailD.showModal()}close()},'go']])}
   if(fes){say1('pocha',D.endsWith('-03')?'お正月の部屋は、きょうまで@！ いっぱいあそべて、うれしかった@！':'あしたも、おみくじがひける@！ 来られなくても、だいじょうぶ@。');return btns([['おみくじを見る',()=>kujiCard(END)],K])}
   if(ph==='late')say1('pocha','ことしも、いっしょに編もう@！');btns([B0,K])};
  // つつみ。すきな順にあける。あけた分から記録するので、とちゅうでとじても、のこりは、つぎにあけられる
@@ -107,14 +107,14 @@ function nyOpen(){const n=nyNow();if(!n||nyD.open)return;clearTimeout(nyT);nySee
  const openBox=b=>{if(nyBusy)return;nyBusy=true;const g=NG3[+b.dataset.g];E.querySelectorAll('[data-g]').forEach(x=>{x.disabled=true});S.own[g.id]=1;save();b.classList.add('go');
   wait(()=>{nyBusy=false;b.classList.remove('go');b.classList.add('ok');b.querySelector('img').src=nyImg('fo-'+g.box);say1(g.who,g.t);cheer();card(`<img src="${pic(g.id)}" alt=""><b>${g.n}</b>`,'やったー！',boxes)},900)};
  const tama=go=>{q('.xs-t .row').innerHTML='';S.flag['ny.tama.'+n.y]=D;save();cheer();say1('pocha','毛糸のお年玉@！ お店で、すきな物にかえられる@！');card(`<img src="${nyImg('tama')}" alt="お年玉ぶくろ"><b>お年玉　毛糸 +${NY_TAMA}</b>`,'ありがとう！',go)};
- if(ph==='day')run([['pocha','きょうは、大みそか@！ 3人で、大そうじをした@！'],['budou','毛糸を巻きなおしていたら、ぼくまで、ぐるぐる巻きになった@。'],['meri','夕方の5時になったら、鐘をならして、1年をおわるの@。そのやくは、きみにおねがいしたいの@。'],['meri','待っているあいだに、小さな編み図はどう@？ 来年の「ひつじ」が、うかびあがるの@。']],()=>btns([B0,K]));
+ if(ph==='day')run([['pocha','きょうは、大みそか@！ みんなで、大そうじをした@！'],['budou','毛糸を巻きなおしていたら、ぼくまで、ぐるぐる巻きになった@。'],['kuma','ぼくは、屋根の係@。空を見ていたら、まだ半分@。'],['meri','夕方の5時になったら、鐘をならして、1年をおわるの@。そのやくは、きみにおねがいしたいの@。'],['meri','待っているあいだに、小さな編み図はどう@？ 来年の「ひつじ」が、うかびあがるの@。']],()=>btns([B0,K]));
  else if(ph==='eve'){const st=stats(),Y=n.y-1+'-',r1=Object.keys(st.day).filter(d=>d.startsWith(Y)).reduce((a,d)=>a+st.day[d],0),l1=Object.values(S.les).filter(v=>v&&(typeof v!=='string'||v.startsWith(Y))).length,A=[l1?`レッスンを${l1}話`:'',r1?`編んだだんは、${r1}だん`:''].filter(Boolean);
   if(nyRang(n)){say1('budou','ことしも、もうすぐおわる@。きみといると、あったかい@。');eveEnd()}
-  else run([['pocha','待ってた@！ ことしも、あと少し@！'],['meri',A.length?`ことし、きみは、${A.join('、')}なの@。1目ずつ、よくがんばったの@。`:'ことし、きみが森に来てくれて、とてもうれしかったの@。'],['budou',`1年のさいごに、「${r('除夜','じょや')}の${r('鐘','かね')}」をならす@。きみに、ならしてほしい@！`,'鐘をならす',ring],['pocha','ゴーン…@！ おなかまで、ひびいた@！'],['budou','いい音@。ことしのことを、ぜんぶ思い出した@。'],['meri','来年も、いっしょに編むの@。よいお年をなの@。'],['pocha','あしたの朝も、来てほしい@！ 3人で、したくをして待ってる@！']],eveEnd)}
+  else run([['pocha','待ってた@！ ことしも、あと少し@！'],['meri',A.length?`ことし、きみは、${A.join('、')}なの@。1目ずつ、よくがんばったの@。`:'ことし、きみが森に来てくれて、とてもうれしかったの@。'],['budou',`1年のさいごに、「${r('除夜','じょや')}の${r('鐘','かね')}」をならす@。きみに、ならしてほしい@！`,'鐘をならす',ring],['pocha','ゴーン…@！ おなかまで、ひびいた@！'],['budou','いい音@。ことしのことを、ぜんぶ思い出した@。'],['kuma','空のむこうまで、とどいた@！'],['meri','来年も、いっしょに編むの@。よいお年をなの@。'],['pocha','あしたの朝も、来てほしい@！ みんなで、したくをして待ってる@！']],eveEnd)}
  else{const day=D.slice(8),late=ph==='late',H=[];
-  if(!nyAll(n.y)){if(late)H.push(['pocha','おかえり@！ お正月のおくりもの、ちゃんと、とってある@！']);else H.push(['pocha',ph==='new'&&h<5?'あっ、年があけた@！ あけまして、おめでとう@！':'あけまして、おめでとう@！'],['budou','ことしも、よろしくおねがいします@！']);
-   if(n.y===2027)H.push(['meri','ことしは、ひつじ年なの@。ひつじの毛は毛糸になるから、編み物にぴったりの年なの@。']);if(!nyTama(n.y))H.push(['meri','これは、3人からのお年玉なの@。','うけとる',tama]);
+  if(!nyAll(n.y)){if(late)H.push(['pocha','おかえり@！ お正月のおくりもの、ちゃんと、とってある@！']);else H.push(['pocha',ph==='new'&&h<5?'あっ、年があけた@！ あけまして、おめでとう@！':'あけまして、おめでとう@！'],['budou','ことしも、よろしくおねがいします@！'],['kuma',n.y===2027?'ぼくは、はじめてのお正月@！ うれしくて、3回も早起きした@！':'初日の出、木の上から見た@！ まんまるだった@！']);
+   if(n.y===2027)H.push(['meri','ことしは、ひつじ年なの@。ひつじの毛は毛糸になるから、編み物にぴったりの年なの@。']);if(!nyTama(n.y))H.push(['meri','これは、みんなからのお年玉なの@。','うけとる',tama]);
    const left=NG3.some(g=>!S.own[g.id]);if(left)H.push(['budou','ふろしきのつつみも、ある@！ ぜんぶ、きみの@！']);run(H,left?boxes:kuji)}
-  else run(nyDrawn(D)?[]:day==='01'?[['pocha','あけまして、おめでとう@！ ことしも、よろしく@！']]:day==='02'?[['pocha','書きぞめをした@！ ぼくは「もこもこ」って書いた@！'],['budou','ぼくは「ふわふわ」って書いた@。すみまで、ふわふわになった@。']]:[['budou','こまを回していたら、ぼくも、いっしょに回っていた@。'],['pocha','どっちが、こまか、わからなかった@！']],kuji)}
+  else run(nyDrawn(D)?[]:day==='01'?[['pocha','あけまして、おめでとう@！ ことしも、よろしく@！']]:day==='02'?[['pocha','書きぞめをした@！ ぼくは「もこもこ」って書いた@！'],['budou','ぼくは「ふわふわ」って書いた@。すみまで、ふわふわになった@。'],['kuma','ぼくは「そら」@。大きく書いたら、紙からはみ出した@！']]:[['budou','こまを回していたら、ぼくも、いっしょに回っていた@。'],['pocha','どっちが、こまか、わからなかった@！'],['kuma','ぼくは、毛糸で、たこあげをした@！ 木より高く、あがった@！']],kuji)}
  nyD.showModal()}
 nyD.addEventListener('close',()=>{nyBusy=false;nyD.firstElementChild.innerHTML='';if(nyNow()&&NG3.every(g=>S.own[g.id])){const n=nyNow();if(n.ph!=='day'&&n.ph!=='eve')nyMail(n.y)}mailMark();if(!mailD.open)checkBadges();if(page()==='room'&&!edit){roomPage();if(!S.vis[ymd()]){logD=ymd();calM=logD.slice(0,7);bonus();roomPage()}}setTimeout(nextPop,120)});

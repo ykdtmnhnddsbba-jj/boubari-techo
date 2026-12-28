@@ -23,7 +23,7 @@ function callIn(m,n=callName()){
    o+=c;if(hit&&!q&&/[。！？♪\n]|\p{Extended_Pictographic}/u.test(String.fromCodePoint(t.codePointAt(i)))){o+=t.slice(i+1);break}}
   if(hit)left--;return o};
  // 絵文字は2文字分のことがあるので、上の o+=c と slice で、そのままつながる
- return{...m,t:String(m.t).replace(/きみへ(?=(?:ぽちゃ|ぶど)?$)/,()=>n+'へ'),p:m.p.map(f),...(m.s?{s:f(m.s)}:{})}}
+ return{...m,t:String(m.t).replace(new RegExp(`きみへ(?=(?:${Object.values(END).join('|')})?$)`),()=>n+'へ'),p:m.p.map(f),...(m.s?{s:f(m.s)}:{})}}
 
 /* ---- 決める画面。手紙ばこ、手紙の下、「きろく」から開く ---- */
 function callForm(back){const now=callName();

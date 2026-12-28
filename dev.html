@@ -44,7 +44,7 @@ const DM=(()=>{
   const award=d=>{for(let r=0;r<2;r++){const st=stats();for(const t of TROPHY)t.g.forEach((g,j)=>{if(st[t.s]>=g&&!s.seen[t.id+'.'+(j+1)])s.seen[t.id+'.'+(j+1)]=d});for(const b of BADGES)if(!s.seen[b.id]&&st[b.k]>=b.g)s.seen[b.id]=d}};
   D.forEach((d,i)=>{const date=unymd(d),last=i===N-1;
    for(let n=les[i];n--;)s.les[li++]=d;
-   if(V[i]){s.vis[d]=1;if(!i)s.seen.budou=d;for(const x of ITEMS)if(x.c==='gift'&&inSeason(x.sea,date))s.own[x.id]=1;
+   if(V[i]){s.vis[d]=1;if(!i)s.seen.budou=s.seen.kuma=d;for(const x of ITEMS)if(x.c==='gift'&&inSeason(x.sea,date))s.own[x.id]=1;
     if(!last){if(rnd()<.6)s.talk[d]=1;if(rnd()<.8&&(all||fi<TREASURE.length*{week:.15,month:.5,year:.9}[stage]))s.find[d]=TR[fi++%TR.length].id}}        // きょうの分は残して、落とし物とおしゃべりを見られるようにする
    if(K[i]){let p=PJ.findIndex(x=>ki<x.end);if(p<0)p=pn-1;const P=PJ[p],put=(id,k)=>{s.log[d+'|'+id+'|'+DEV]=Math.max(1,Math.round(rowAvg*(.3+rnd()*1.4)*k));if(rnd()<.9)s.time[d+'|'+id+'|'+DEV]=Math.max(3,Math.round(minAvg*(.35+rnd()*1.5)*k))};
     if(!s.pj[P.id])s.pj[P.id]={n:P.n,t:P.t,a:+date};put(P.id,1);ki++;

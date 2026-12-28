@@ -1,4 +1,4 @@
-/* 「きょう編んだ記録」にいる、ぽちゃまるかぶどうくん。画面を開くたびに、どちらかが来る。
+/* 「きょう編んだ記録」にいる、ぽちゃまるか、ぶどうくんか、ぷー。画面を開くたびに、だれか1人が来る（p・b・k は、その人だけの言葉。k は kuma.js で足す）。
    buddy('種類') で、動きとひとことを出す。@ は語尾になる。{n}=きょうの段、{t}=時間。
    決まり: 取り消した時や、記録のない日に、せめる言葉や残念がる言葉は使わない */
 const BUD={
@@ -20,9 +20,9 @@ const BUD={
  tap:['wig',{a:['なあに@？','えへへ@','いっしょに編む@？','くすぐったい@！','ここにいる@','ハイタッチ@！'],p:['もこもこ、さわった@？','ぼくの頭は、毛糸玉3こ分@'],b:['もふっ@','ぼく、かるい@よ','なでなで、すき@']}]};
 let bdEl=null,bdLast=[],bdT=0;
 function buddyIn(box){const st=stats(),n=st.day[ymd()]||0;let first=false;
- if(!bdEl){const w=Math.random()<.5?'pocha':'budou';bdEl=document.createElement('div');bdEl.className='bd '+w;bdEl.dataset.w=w;bdEl.innerHTML=`<p hidden aria-hidden="true"></p><div>${chara(w)}</div>`;bdEl.querySelector('canvas').addEventListener('click',()=>buddy('tap'));first=true}
+ if(!bdEl){const w=['pocha','budou','kuma'][Math.floor(Math.random()*3)];bdEl=document.createElement('div');bdEl.className='bd '+w;bdEl.dataset.w=w;bdEl.innerHTML=`<p hidden aria-hidden="true"></p><div>${chara(w)}</div>`;bdEl.querySelector('canvas').addEventListener('click',()=>buddy('tap'));first=true}
  box.append(bdEl);if(first){const g=()=>{if(!bdEl)return;pop.open||popQ.length?setTimeout(g,400):buddy(tm?'timing':n?'openN':'open',{n})};g()}}
-function buddy(k,v={}){if(!bdEl)return;const w=bdEl.dataset.w,[mv,L]=BUD[k],P=[...L.a,...L.a,...(L[w[0]]||[])],it=w==='pocha'&&k==='tap'&&['H','N','B','A','O'].map(q=>worn(w,q)).find(Boolean);if(it)P.push(`「${ITEM[it].n}」、にあう@？`,`「${ITEM[it].n}」、おきにいり@`);
+function buddy(k,v={}){if(!bdEl)return;const w=bdEl.dataset.w,[mv,L]=BUD[k],P=[...L.a,...L.a,...(L[w[0]]||[])],it=w!=='budou'&&k==='tap'&&['H','N','B','A','O'].map(q=>worn(w,q)).find(Boolean);if(it)P.push(`「${ITEM[it].n}」、にあう@？`,`「${ITEM[it].n}」、おきにいり@`);
  const ok=P.filter(x=>!/\{(\w)\}/.test(x.replace(/\{(\w)\}/g,(m,q)=>q in v?'':m)));let c=ok.filter(x=>!bdLast.includes(x));if(!c.length)c=ok.filter(x=>x!==bdLast[0]);if(!c.length)c=ok;if(!c.length)return;const s=c[Math.floor(Math.random()*c.length)];bdLast=[s,...bdLast].slice(0,5);
  const p=bdEl.querySelector('p'),d=bdEl.querySelector('div');p.textContent=s.replace(/\{(\w)\}/g,(m,q)=>v[q]).replace(/@/g,END[w]);p.hidden=false;clearTimeout(bdT);bdT=setTimeout(()=>{p.hidden=true},k==='fin'||k==='stop'?5000:3200);
  d.className='';void d.offsetWidth;d.className='m-'+mv;if(mv!=='nod')requestAnimationFrame(()=>hop(d.firstElementChild))}
@@ -60,11 +60,12 @@ function fest(id,was,now,dw=null,dn=0){let o={};try{o=JSON.parse(localStorage.ge
  let t=over(was,now),d=dw===null?0:over(dw,dn);if(o[id]>=t)t=0;if(od>=d)d=0;if(!t&&!d)return;
  if(t)o[id]=t;if(d)o._d=[D,d];try{localStorage.setItem(FK,JSON.stringify(o))}catch(e){}
  festOff();const go=()=>{if(page()!=='log'||!S.pj[id]||S.pj[id].del)return;if(pop.open||popQ.length||cloudDlg.open){fsT=setTimeout(go,300);return}
-  const long=t&&d||t%50===0&&t||d%50===0&&d,even=festNo(t||d,id)%2===0,
+  const long=t&&d||t%50===0&&t||d%50===0&&d,no=Math.floor(festNo(t||d,id)),even=no%2===0,TWO=[['pocha','budou'],['kuma','pocha'],['budou','kuma']][Math.floor(no/2)%3],      // 出る2人も、順番にかわる
+   
    say=(w,first)=>`<div class="${w}"><p>${(t&&d?festSay(w,first?'d':'t',first?d:t,id,true):festSay(w,t?'t':'d',t||d,id,first)).split(/(?<=[ 、])/).map(x=>`<span>${x}</span>`).join('')}</p>${chara(w,1)}</div>`,
    nm=`「${esc(S.pj[id].n)}」`,big=(k,n,s)=>`<small>${k}</small><b>${n}だん！</b>${s?`<span>${s}</span>`:''}`;
   fsEl=document.createElement('div');fsEl.className='fest'+(long?' fs-l':'')+(t?'':' fs-d')+(t&&d?' fs-2':'');
-  fsEl.innerHTML=`<div class="fs-p" aria-hidden="true">${rep(36,i=>`<u class="k${i%3}" style="left:${(i*37+5)%100}%;--d:${(i*7%12)/10}s;--r:${i%2?'':'-'}${220+i*13%200}deg;--c:${['#e88c91','#f0c05a','#8fc3a0','#8fb4dc','#b9a2dd'][i%5]}"></u>`).join('')}</div><div class="fs-b"><div class="fs-t" role="status">${t&&d?`<p>${big('きょうだけで',d)}</p><p>${big('ぜんぶで',t,nm)}</p>`:t?big('ぜんぶで',t,nm):big('きょうだけで',d)}</div><div class="fs-c">${say('pocha',even)}${say('budou',!even)}</div></div>`;
+  fsEl.innerHTML=`<div class="fs-p" aria-hidden="true">${rep(36,i=>`<u class="k${i%3}" style="left:${(i*37+5)%100}%;--d:${(i*7%12)/10}s;--r:${i%2?'':'-'}${220+i*13%200}deg;--c:${['#e88c91','#f0c05a','#8fc3a0','#8fb4dc','#b9a2dd'][i%5]}"></u>`).join('')}</div><div class="fs-b"><div class="fs-t" role="status">${t&&d?`<p>${big('きょうだけで',d)}</p><p>${big('ぜんぶで',t,nm)}</p>`:t?big('ぜんぶで',t,nm):big('きょうだけで',d)}</div><div class="fs-c">${say(TWO[0],even)}${say(TWO[1],!even)}</div></div>`;
   document.body.append(fsEl);const me=fsEl;[900,1900].forEach(ms=>setTimeout(()=>{if(fsEl===me)me.querySelectorAll('.chara').forEach(hop)},ms));fsT=setTimeout(festOff,long?5500:4000)};
  fsT=setTimeout(go,60)}
 addEventListener('hashchange',festOff);

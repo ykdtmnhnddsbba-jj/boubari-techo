@@ -248,7 +248,7 @@ def shop_front():
     cam(10, 7.2, 0, 3.7); render('shop-front', 1000, 720, True)
 # ---- 実績のごほうび（銅・銀・金）と、3人のかざり。3人の形は img/ の絵から起こす ----
 METAL = {1: ('#a8623a', '#dd9a68'), 2: ('#8f97a3', '#e6eaf0'), 3: ('#c88a22', '#ffd970')}
-knit_face = {'meri': .72, 'pocha': .9, 'budou': .6}; knit_keep = {'meri': [(.5, .5, .06, .11), (.965, .33, .04, .1), (.965, .66, .04, .1)], 'pocha': [], 'budou': []}      # 編み目にせず、もとの絵を残す所（たて, よこ, 大きさ）
+knit_face = {'meri': .72, 'pocha': .9, 'budou': .6, 'kuma': .62}; knit_keep = {'meri': [(.5, .5, .06, .11), (.965, .33, .04, .1), (.965, .66, .04, .1)], 'pocha': [], 'budou': [], 'kuma': []}      # 編み目にせず、もとの絵を残す所（たて, よこ, 大きさ）
 def relief(who, size, at=(0, 0, 0), deep=.3, metal=None, back=True, knit_=0):
     """絵をふくらませて立体にする。metal は 1銅 2銀 3金。なければ、もとの色のフェルト。at は、足もとのまん中"""
     from PIL import Image, ImageFilter
@@ -397,7 +397,8 @@ FL = {'stool': (_stool, 2.3, 2.2), 'basket': (_basket, 2.3, 2.6), 'cushion': (_c
       'tree': (_tree, 3.4, 5), 'snowman': (_snowman, 3, 3.5), 'kagami': (_kagami, 2.2, 2.8), 'daruma': (_daruma, 1.8, 1.8), 'rabbit': (_rabbit, 2.5, 2)}
 FL.update({'pocha': (_pocha, 2.2, 2.4), 'budou': (_budou, 2.1, 2), 'duo': (_duobed, 4.4, 2.9)})
 WL = {'frame': (_frame, 2.3, 2.6), 'clock': (_clock, 2.5, 3), 'garland': (_garland, 4.6, 2), 'wreath': (_wreath, 2.7, 2.7), 'tapestry': (_tapestry, 2.8, 3.7), 'hoop': (_hoop, 2.4, 2.6), 'stocking': (_stocking, 2.2, 3)}
-WL.update({'meri-wall': (lambda: felt_wall('meri', '#f7e3c0', '#cf5a6e'), 2.7, 3.4), 'budou-wall': (lambda: felt_wall('budou', '#dfeccb', '#8d78b8'), 2.7, 3.4), 'pocha-wall': (lambda: felt_wall('pocha', '#f9d9d3', '#5f9c4c'), 2.7, 3.4)})
+FL['kuma'] = (lambda: relief('kuma', 1.95, (0, 0, .02), .45, knit_=3), 2.1, 2.3)
+WL.update({'kuma-wall': (lambda: felt_wall('kuma', '#d3e8f6', '#5f94c8'), 2.7, 3.4), 'meri-wall': (lambda: felt_wall('meri', '#f7e3c0', '#cf5a6e'), 2.7, 3.4), 'budou-wall': (lambda: felt_wall('budou', '#dfeccb', '#8d78b8'), 2.7, 3.4), 'pocha-wall': (lambda: felt_wall('pocha', '#f9d9d3', '#5f9c4c'), 2.7, 3.4)})
 for t in (1, 2, 3): FL.update({f'tp-rows-{t}': (lambda t=t: tp_statue('pocha_happy', t), 2, 2.6), f'tp-hours-{t}': (lambda t=t: tp_statue('meri_happy', t), 2, 2.6), f'tp-days-{t}': (lambda t=t: tp_shield('meri', t), 2.3, 3), f'tp-read-{t}': (lambda t=t: tp_shield('budou', t), 2.3, 3), f'tp-fin-{t}': (lambda t=t: tp_cup(t), 3.4, 3.9)}); WL[f'tp-vis-{t}'] = (lambda t=t: tp_medal(t), 2.6, 3.6)
 FL.update({'tp-les1-1': (tp_first, 2.3, 2.5), 'tp-ch1-1': (tp_sign, 2.3, 3.2), 'tp-ch2-1': (tp_door, 2.8, 3.7), 'tp-ch3-1': (tp_bird, 3, 3.4), 'tp-ch4-1': (tp_bridge, 3, 3.2)})
 # ---- 身につける小物。正面から見た形。置く場所は js/wear.js ----

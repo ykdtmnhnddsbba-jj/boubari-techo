@@ -1,7 +1,7 @@
 /* トロフィーを飾る部屋（#hall）。部屋の絵は tools/forest-art/hall.py、中身の表は data.js の HALL。
    えらんでいない場所には、持っているトロフィーを自動でかざる。S.hall に残すのは、自分でえらんだ所だけ（'' は「何も置かない」） */
 let hR='',hSaid='',hT=0,hPre=0;
-const hallOk=(r,t)=>!r.w||t.sr===r.w||(t.m||'').includes(r.w[0]),hallOpen=(r,st)=>!r.u||!!S.flag['hr.'+r.id]||st[r.u]>=r.at,hallWho=r=>r.c&&(r.c[0]==='day'?['meri','pocha','budou'][(dayNo(ymd(),'hall')+HALL.indexOf(r))%3]:r.c[0]);
+const hallOk=(r,t)=>!r.w||t.sr===r.w||(t.m||'').includes(r.w[0]),hallOpen=(r,st)=>!r.u||!!S.flag['hr.'+r.id]||st[r.u]>=r.at,hallWho=r=>r.c&&(r.c[0]==='day'?['meri','pocha','budou','kuma'][(dayNo(ymd(),'hall')+HALL.indexOf(r))%4]:r.c[0]);
 const hallSlots=r=>{const own=TROPHY.filter(t=>hallOk(r,t)&&tier(t.id)),pick=r.sp.map((_,i)=>S.hall[r.id+'.'+i]),used=new Set(pick.filter(Boolean)),rest=own.filter(t=>!used.has(t.id)&&(!r.f||r.f.includes(t.sr))).sort((a,b)=>r.f?r.f.indexOf(a.sr)-r.f.indexOf(b.sr):(b.sr===r.w)-(a.sr===r.w));
  return pick.map(v=>v===''?'':v&&ITEM[v]&&tier(v)?v:(rest.shift()||{id:''}).id)};
 const hallCount=st=>HALL.filter(r=>hallOpen(r,st)).reduce((a,r)=>a+hallSlots(r).filter(Boolean).length,0);

@@ -1,4 +1,4 @@
-# トロフィーを飾る部屋。 python3 hall.py meri|pocha|budou|sea|wa|sweet|ice
+# トロフィーを飾る部屋。 python3 hall.py meri|pocha|budou|kuma|sea|wa|sweet|ice
 # 絵は hall-名前.png、トロフィーを置く場所は hall-名前.json（よこ%, たて%, 1マスのはば%）に出る。書き出しは post.py hall
 import sys, json
 import lib, trophy
@@ -406,6 +406,42 @@ def h_ice():
         b = yarn('#3d4c78', '#53659a'); w = yarn('#fff8ee'); ball(b, (0, 0, .62), (.5, .46, .62)); ball(w, (0, -.16, .55), (.39, .36, .5)); ball(b, (0, 0, 1.24), .4); [ball(w, (s * .13, -.2, 1.22), (.19, .2, .22)) for s in (-1, 1)]; [ball(mat('#231f2c', None, .2), (s * .14, -.385, 1.27), .045) for s in (-1, 1)]; ball(mat('#f2a24a', None, .6), (0, -.43, 1.16), (.09, .13, .055)); [ball(mat('#f2a24a', None, .7), (s * .2, -.28, .06), (.17, .24, .07)) for s in (-1, 1)]; [ball(b, (s * .5, -.02, .66), (.1, .2, .38), (0, s * -.35, 0)) for s in (-1, 1)]; [ring((0, 0, .98 + k * .07), .37, .07, yarn(c if k % 2 else '#fff1da'), 'z') for k in range(3)]
     group(lambda: pen('#d9596a'), (-1.75, -2.4, 0), 1.0, (0, 0, .3)); group(lambda: pen('#eec05c'), (1.8, -2.5, 0), .85, (0, 0, -.35)); [ball(sn, (x, y, r * .8), r) for x, y, r in ((-3.5, -7.7, .45), (-2.7, -8.2, .3), (3.4, -7.9, .5), (-3.1, -7.9, .28))]; [crystal((x, y, 0), h, .22, (ic2, ice3)[k % 2], (0, t, 0)) for k, (x, y, h, t) in enumerate(((4.1, -6.6, 1.5, .15), (3.75, -6.5, 1.0, -.25), (4.4, -7.0, .9, .4), (-4.3, -6.5, 1.4, -.12), (-3.95, -6.4, .9, .3)))]
     view(); out('ice')
-HALL = {'meri': h_meri, 'pocha': h_pocha, 'budou': h_budou, 'sea': h_sea, 'wa': h_wa, 'sweet': h_sweet, 'ice': h_ice}
+# ---- ぷー: 空の見える、木の上の小屋 ----
+def h_kuma():
+    reset(4, '#e6f1fb', .85); sun((.4, .7, -.75), 2.0, '#ffedc4', 6); sun((-.5, -.5, -.7), .8, '#dcebff', 12); sky('#e6f4fb', '#6fb0e2', 40, (2, 24), 1.05); rnd = random.Random(8)
+    cl = mat('#ffffff', '#eaf4fc', 1, .3, emit=.45); [ball(cl, (x + dx * s, y, z + dz * s), (r * s * 1.25, r * s * .8, r * s)) for x, y, z, s in ((-7, 30, 16.5, 2.4), (8, 32, 19, 2.0), (1.5, 34, 12.6, 1.7), (-3.5, 26, 8.6, 1.6), (9, 24, 9.6, 1.5)) for dx, dz, r in ((-1.3, 0, .6), (-.6, .4, .8), (.2, .55, .95), (1.0, .2, .75), (1.6, -.05, .5), (0, -.1, .9))]
+    # 遠くの森
+    for i, (y, z, a, b) in enumerate(((26, 4.6, '#8fbf9c', '#b4d8b4'), (18, 2.9, '#74ad78', '#9ccb8d'), (11, 1.2, '#5c9a5e', '#8cbf72'))): lf = leafclump(mat(a, b, .8, 2, trans=.3, emit=.1), seed=i); [obj(lf, (-13 + k * 2.1 + rnd.uniform(-.4, .4), y, z + rnd.uniform(-.5, .7)), 1.75, (k, i, k * 2)) for k in range(14)]
+    # かべ。まん中に大きな丸まど
+    ws = [wood(a, b, 'z') for a, b in (('#c79a66', '#e6c190'), ('#bd8e5a', '#dcb382'), ('#d2a672', '#eecb9b'))]; wz, wr, yb = 8.0, 2.75, .3
+    for k in range(-7, 8):
+        x = k * .82; h = math.sqrt(max(0, (wr + .1) ** 2 - max(0, abs(x) - .41) ** 2)) if abs(x) - .41 < wr + .1 else 0; m = ws[k * 2 % 3]
+        if h: box(m, (x, yb, (wz - h) / 2), (.84, .24, wz - h), bevel=.03); box(m, (x, yb, (wz + h + 14.5) / 2), (.84, .24, 14.5 - wz - h), bevel=.03)
+        else: box(m, (x, yb, 7.2), (.84, .24, 14.6), bevel=.03)
+    fr = wood('#8a5d3c', '#b98458'); lathe([(wr, 0), (wr + .72, 0), (wr + .72, .08), (wr, .08)], wood('#a87449', '#cf9d6e'), (0, yb - .16, wz), r=(math.pi / 2, 0, 0), n=80); tube([(wr * 1.04 * math.cos(a), yb - .2, wz + wr * 1.04 * math.sin(a)) for a in np.linspace(0, 6.2832, 70, endpoint=False)], .24, fr, True); tube([(0, yb - .1, wz - wr), (0, yb - .1, wz + wr)], .07, fr); tube([(-wr, yb - .1, wz), (wr, yb - .1, wz)], .07, fr)
+    for s in (-1, 1):      # 横のかべと、柱になっている木のえだ
+        for k in range(9): box(ws[k % 3], (s * 5.6, -.3 - k * .95, 7.2), (.24, .92, 14.6), bevel=.03)
+        bark = mat('#7a5438', '#a97c54', .9, 1.4, .8, stretch=(3, 3, .5)); tube([(s * (4.95 + .16 * math.sin(z * .7)), -.35, z) for z in np.linspace(-.2, 13.5, 30)], .42, bark, radii=np.linspace(1.2, .75, 30)); tube([(s * (4.9 - t * 2.9), -.4 - t * .3, 9.9 + 2.2 * t ** .7) for t in np.linspace(0, 1, 16)], .2, bark, radii=np.linspace(1.1, .45, 16))
+        lf = [leafclump(mat(a, b, .7, 2, trans=.4, emit=.06), seed=i) for i, (a, b) in enumerate((('#5f9a4c', '#9ccb6e'), ('#78ad54', '#b9da82')))]; [obj(lf[i % 2], (s * x, -.6 - .2 * (i % 3), z), q, (i, i * 2, i)) for i, (x, z, q) in enumerate(((4.7, 12.3, 1.0), (3.6, 12.7, .85), (2.6, 12.9, .7), (4.9, 11.2, .7), (1.7, 13.0, .55)))]
+    # 床と、丸いラグ
+    fw = [wood(a, b, 'y') for a, b in (('#b07d4e', '#d0a070'), ('#a57345', '#c69564'), ('#ba8959', '#d9ac7c'))]; [box(fw[k * 2 % 3], (k * .86, -7, -.1), (.84, 16, .2), bevel=.03) for k in range(-7, 8)]; rug0((0, -5.7, .04), 3.0, ['#6fa9d8', '#fff6e2', '#f6cd5a', '#fff6e2', '#93b85c'])
+    # まどの下の、長いたな
+    st = wood('#a87449', '#cf9d6e'); box(st, (0, -.55, 3.0), (9.4, 1.45, .2), bevel=.05); [box(st, (x, -.35, 1.5), (.24, 1.0, 3.0), bevel=.05) for x in (-4.4, -1.5, 1.5, 4.4)]; [spot(x, -.7, 3.12) for x in (-2.95, 0, 2.95)]
+    for x, c, sd in ((-2.95, '#6fa9d8', 3), (3.3, '#f6cd5a', 5), (2.55, '#93b85c', 6)): yarnball((x, -.45, .46), .46, c, tail=False, seed=sd)
+    # 糸まきと、切りかぶの台
+    spool((-3.25, -4.5, 0), '#6fa9d8', 1.05, 1.9)
+    w = mat('#8d6239', '#b98a58', .85, 2, .6, stretch=(5, 5, .6)); lathe([(0, 0), (1.25, 0), (1.12, .2), (1.02, .8), (1.05, 1.75), (1.0, 1.85), (0, 1.85)], w, (3.25, -4.5, 0), wob=.03, n=60); [ring((3.25, -4.5, 1.87), r, .03, mat('#c99a68', None, .9), 'z') for r in (.25, .5, .75)]; lathe([(0, 1.85), (.98, 1.85), (.98, 1.87), (0, 1.88)], wood('#e0b482', '#f0d0a4'), (3.25, -4.5, 0)); spot(3.25, -4.6, 1.9)
+    # つり下げた、木のひこうき（たな）を2つ
+    for x, c in ((-3.0, '#6fa9d8'), (3.0, '#f0a878')):
+        b = mat(c, None, .6); box(st, (x, -1.6, 6.05), (2.3, 1.15, .14), bevel=.05); [cord([(x + q * 1.0, -1.6, 6.1 + t * 6) for t in np.linspace(0, 1, 60)], .055, ['#fff6e2', c], 1.6) for q in (-1, 1)]; [slab([(x + q * .5, 6.0), (x + q * 1.05, 6.0), (x + q * .78, 5.62)], -2.18, -2.14, mat(k, None, .9), .01) for q, k in ((-1, c), (1, c))]; slab([(x - .28, 6.0), (x + .28, 6.0), (x, 5.6)], -2.19, -2.15, mat('#fff6e2', None, .9), .01); spot(x, -1.7, 6.13)
+    # 紙ひこうきと、小さな雲のかざり
+    def kami(x, y, z, s, a, c):
+        for P, k in ((((-1, 0, .1), (1.1, 0, .5), (-.55, -.7, .3)), c), (((-1, 0, .1), (1.1, 0, .5), (-.55, .7, .3)), c), (((-1, 0, .1), (1.1, 0, .5), (-.75, 0, -.35)), '#cfe1ee')): obj(mesh([Vector(p) for p in P], [(0, 1, 2)], mat(k, None, .8, emit=.1)), (x, y, z), s, (.5, 0, a))
+        tube([(x, y, z + .3 * s), (x, y, 13.5)], .012, mat('#fff6e2'))
+    kami(-1.5, -1.9, 10.9, .62, .4, '#ffffff'); kami(1.35, -2.4, 10.2, .55, 2.6, '#fff0b8'); kami(.1, -1.5, 11.9, .5, -.3, '#dcecf9')
+    # あかりと、小物
+    lamp_on((-4.35, -2.9, 9.0), .95, 70, 2.6); lamp_on((4.35, -2.9, 9.2), .9, 65, 2.4); [acorn((x, y, s), s) for x, y, s in ((-2.3, -7.9, .32), (-1.75, -8.2, .25), (3.0, -7.6, .3), (3.5, -7.3, .24))]; group(_books, (3.7, -2.4, 0), .8, (0, 0, -.35)); group(_plant, (-4.2, -2.3, 0), .75)
+    lamp((0, -9, 9), 420, '#fff0d4', 3); view(); out('kuma')
+HALL = {'meri': h_meri, 'pocha': h_pocha, 'budou': h_budou, 'kuma': h_kuma, 'sea': h_sea, 'wa': h_wa, 'sweet': h_sweet, 'ice': h_ice}
 if __name__ == '__main__':
     for k in sys.argv[1:]: SP.clear(); HALL[k]()
