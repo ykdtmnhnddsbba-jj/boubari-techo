@@ -4,8 +4,10 @@
    たしかめた資料は docs/編み図の資料.md の「7章」 */
 const HUE={w:['白',[246,240,224],'#fffdf4'],n:['夜の色',[74,88,158],'#4a589e']};
 document.head.insertAdjacentHTML('beforeend',`<style>.ch td.hw{background:${HUE.w[2]}!important}.ch td.hn{background:${HUE.n[2]}!important;border-color:#8c96c8}.ch tr.now td.hw,.ch tr.now td.hn{box-shadow:inset 0 4px #e0a52e,inset 0 -4px #e0a52e}.ch td.hw.ok,.ch td.hn.ok{opacity:.4}.ch td.hw.cur,.ch td.hn.cur{box-shadow:inset 0 0 0 5px #e8433f}.hleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;white-space:nowrap;margin:14px 0 0;font-weight:900}.hleg span,.keys .hsw{display:inline-flex;align-items:center;gap:6px}.hleg u,.hsw u{width:24px;height:24px;border:2px solid #6d4930;border-radius:4px;box-sizing:border-box}</style>`);
-const hsw=c=>`<u style="background:${HUE[c][2]}"></u>${HUE[c][0]}`,hueLeg=()=>`<p class="hleg">${Object.keys(HUE).map(c=>`<span>${hsw(c)}</span>`).join('')}</p>`;
-const inks=hue=>Object.assign([...HUE.n[1]],{hue,pal:Object.fromEntries(Object.keys(HUE).map(c=>[c,HUE[c][1]])),toString:()=>'hue'+hue.join()});
+// その図で使う色。7章の図は、いつも2色とも出す
+const hueKeys=h=>{const a=new Set(h.join(''));return Object.keys(HUE).filter(c=>[...a].every(x=>'wn'.includes(x))?'wn'.includes(c):a.has(c))};
+const hsw=c=>`<u style="background:${HUE[c][2]}"></u>${HUE[c][0]}`,hueLeg=h=>`<p class="hleg">${hueKeys(h).map(c=>`<span>${hsw(c)}</span>`).join('')}</p>`;
+const inks=hue=>Object.assign([...HUE.n[1]],{hue,pal:Object.fromEntries(hueKeys(hue).map(c=>[c,HUE[c][1]])),toString:()=>'hue'+hue.join()});
 // 絵は左から見たとおりに、上から書く。.=夜の色 #=白
 const night=L=>[...L].reverse().map(q=>[...q].reverse().map(c=>c==='#'?'w':'n').join('')),plain=h=>h.map(q=>'k'.repeat(q.length));
 const MOON=night(['........','...##...','..##....','.##.....','.##.....','..##..#.','...###..','........']);
@@ -14,14 +16,14 @@ const LINES=rep(8,i=>(i%4<2?'w':'n').repeat(6)),YOZ=rep(18,i=>(i%6<2?'w':'n').re
 PAT.yozora={name:'夜空の道',les:39,col:inks(YOZ),hue:YOZ,rows:plain(YOZ),cast:'使うのは、同じくらいの太さの毛糸を2色。白と夜の色でなくても、すきな2色でいいよ。1だんめの作り目は、白で作る。',
  fin:'伏せ止め（目がほどけないように、とじるやり方）をして、糸を切ろう。横のはしとはしを「すくいとじ」でとじると、ぬいぐるみの、はらまきになるよ。'};
 // 編むモードで、そのだんの毛糸の色を文字で出す
-function hueNote(p,n){const a=p.hue[n-1][0],b=n>1?p.hue[n-2][0]:a;return`<p class="hleg"><span>毛糸の色：${hsw(a)}</span></p>${a!==b?'<p>このだんのはじめで、毛糸をかえるよ。前の毛糸は切らないで、はしで1回からめて、休ませておこう。</p>':''}`}
+function hueNote(p,n){const a=p.hue[n-1][0],b=n>1?p.hue[n-2][0]:a;return`<p class="hleg"><span>毛糸の色：${hsw(a)}</span></p>${a!==b&&!p.hs?'<p>このだんのはじめで、毛糸をかえるよ。前の毛糸は切らないで、はしで1回からめて、休ませておこう。</p>':''}`}
 // 色を1目ずつ読むページ。{cread:[だん, 色の文字]}
 function colorPage(P,st,top,foot,bind){const[n,row]=P.cread,ws=isWS(n),len=row.length,ord=c=>ws?len-1-c:c,seq=ws?[...row].reverse():[...row],fin=st.i>=len,g=[];
  for(const c of seq){const l=g[g.length-1];l&&l[0]===c?l[1]++:g.push([c,1])}
  V.innerHTML=top+`<h2>${n}だんめの色を読もう</h2>`+say(fin?glad(P):!st.msg&&asks(P)?pal(P):'meri',st.msg||asks(P)||'どっちのはしから編む@？ 編みはじめのマスをタップして@。',fin)+
  grid(['k'.repeat(len)],{first:n,hue:[row],btn:st.i<0,nums:false,cls:(_,c)=>ord(c)===st.i?'cur':ord(c)<st.i?'ok':''}).replace('class="ch"','class="ch big"')+
  `<p class="out">${fin?'文章にすると：'+g.map(([c,k])=>HUE[c][0]+k+'目').join('、')+`<br>編む目は、ぜんぶ${ws?'裏目':'表目'}`:st.i>0?seq.slice(0,st.i).map(c=>HUE[c][0]).join('・'):'使う毛糸の色が、ここにならぶよ'}</p>`+
- (fin?'':`<div class="row keys">${Object.keys(HUE).map(k=>`<button data-k="${k}" ${st.i<0?'disabled':''}><span class="hsw">${hsw(k)}</span></button>`).join('')}</div>`)+foot(fin);bind();
+ (fin?'':`<div class="row keys">${hueKeys([row]).map(k=>`<button data-k="${k}" ${st.i<0?'disabled':''}><span class="hsw">${hsw(k)}</span></button>`).join('')}</div>`)+foot(fin);bind();
  on('.ch button',b=>{if(ord(+b.parentNode.dataset.c)===0){st.i=0;st.msg=`そのとおり@！ ${n}だんめは${ws?'裏':'表'}のだんなの@。1目ずつ、どの色で編む@？`}else{st.miss++;st.msg=`${n}は${ws?'偶数だから裏のだん。左はし':'奇数だから表のだん。右はし'}からはじめる@。`}draw()});
  on('[data-k]',b=>{if(b.dataset.k===seq[st.i]){st.i++;st.msg=st.i<len?'うん、いいかんじ@。つぎの目は@？':st.miss?'さいごまで読めた@！':'まよわず読めた@！ すごい@！'}else{st.miss++;st.msg=`光っているマスは、${HUE[seq[st.i]][0]}なの@。色は、${ws?'裏のだんでも、':''}見えたとおりに読む@。`}draw()})}
 // ---- 図（ぜんぶ、このサイトのために作った絵） ----

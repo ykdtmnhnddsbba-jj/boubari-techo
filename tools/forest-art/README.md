@@ -23,7 +23,7 @@
 | `season.py` | 季節の品（節分〜ハロウィン） |
 | `trophy.py` | 1つずつ形のちがうトロフィー `tp-名前-1`（`room.py` の道具を使う） |
 | `trophy5.py` | 5章のトロフィー2つ（`trophy.py` の道具を使い、`img/room/` まで書き出す） |
-| `trophy6.py` `trophy7.py` `trophy8.py` `trophy9.py` `trophy10.py` `trophy11.py` `trophy12.py` `trophy13.py` `trophy14.py` `trophy15.py` `trophy16.py` `trophy17.py` | 6章〜17章のトロフィー2つずつ（`trophy5.py` の書き出し方を使う） |
+| `trophy6.py` `trophy7.py` `trophy8.py` `trophy9.py` `trophy10.py` `trophy11.py` `trophy12.py` `trophy13.py` `trophy14.py` `trophy15.py` `trophy16.py` `trophy17.py` `trophy18.py` | 6章〜18章のトロフィー2つずつ（`trophy5.py` の書き出し方を使う） |
 | `xmas.py` | クリスマスのイベント。大きなツリー（灯りの前とあと）、箱、灯りのかざり、プレゼントの品3つ、模様のトロフィー。書き出しまで1つでする（`SIZE` の行は `js/xmas.js`） |
 | `ny.py` | お正月のイベント。鐘、かがみもち、ふろしきづつみ、お年玉、おみくじ、年賀状の絵、もらえる品3つ、模様のトロフィー（`xmas.py` と `more.py` の道具を使う。書き出しまで1つでする） |
 | `va.py` | バレンタインのイベント。チョコの台、ハートの箱、チョコ18種類、おかえしのふくろ、手紙の絵、部屋の小物とかべ紙、身につける物、ぽちゃまるのドレス2着、ぶどうくんの職人の服2着、模様のトロフィー。書き出しまで1つでする（`SIZE` と `PLACE` の数字は `js/va.js`）。ドレスと服は `ART_SCALE=1`、ほかは `1.6`。エフェクトは `va.py fx` のあと `fx.py post fx-choco`、かべ紙のあとは `thumb.py` |
