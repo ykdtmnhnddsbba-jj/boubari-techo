@@ -51,16 +51,27 @@ function home(){const next=LESSONS.findIndex((_,i)=>!S.les[i]),end=LESSONS.lengt
  const go=next<0?'':`<div class="row"><button class="go" data-l="${next}">${S.at[next]?'つづきを読む':next?'つぎの話へ':'1話めをはじめる'}</button></div>`;      // 地図まで下がらなくても、読みはじめられるように
  V.innerHTML=(next<0?say('pocha','森のお話、ぜんぶ読めた@！ すきなお話を、もう1回読むのも楽しい@！',1)+say('meri','いまあるお話は、ぜんぶ読めたの@。「編むモード」で、すきな物をゆっくり編む@！',1):next?say('meri','おかえり@！ つぎは「'+LESSONS[next].name+'」に行く@。',1)+go+(next%2?say('kuma','うたいながら行く@♪'):say('budou','ぼくも行く@！')):say('meri','ようこそ、あみ図の森へ@！ わたしはメリ。編み図の読み方を、いっしょに見ていく@。',1)+go+say('pocha','ぼくは、ぽちゃまる。編み図は1つも読めないんだ@。いっしょにおぼえてほしい@！')+say('budou','ぼくも、はじめて@。ともだちのぽちゃまると、いっしょに来た@！')+say('kuma','ぼくは、空を見ながら歩いていたら、ここに着いた@。なかまに入れて@！'))+
  quizCard()+(Object.values(S.les).some(Boolean)?'<div class="row"><button id="bk">編み方さがし<small>どこで学んだか、ここでわかる</small></button></div>':'')+`<div class="chaps">${CHAP.map((c,i)=>`<button data-ch="${i}" aria-pressed="${i===q}"><small>${c[4]||CHAP.slice(0,i+1).filter(x=>!x[4]).length+'章'}</small>${c[0].replace(/編み$/,'<span class="nb">編み</span>')}</button>`).join('')}</div><p class="chap-s">${cs}　<b>${LESSONS.slice(a,z).filter((_,i)=>S.les[a+i]).length} / ${z-a} クリア</b></p><ol class="map${b0-a===1?' mini':''}">${LESSONS.slice(a,z).map((l,j)=>[l,a+j,j]).map(([l,i,j])=>`<li class="${S.les[i]?'ok':i===next?'next':''}" style="top:${10+j*80/Math.max(4,b0-a-1)}%"><button data-l="${i}"><i class="spot"><img src="img/ui/stop${i%5+1}.webp?v=1" alt="" width="300" height="300"><b>${S.les[i]?'<em>おわった</em>':i+1}</b></i><span>${l.name}<small>${l.sub}</small></span></button></li>`).join('')}</ol>`;
- on('[data-q1]',quizGo);on('#bk',()=>{location.hash='book'});on('[data-ch]',b=>{chap=+b.dataset.ch;draw()});on('[data-l]',b=>{const i=+b.dataset.l;cur={l:i,p:S.les[i]?0:Math.min(S.at[i]||0,LESSONS[i].pages.length-1),st:null};draw(true)})}
+ on('[data-q1]',quizGo);on('#bk',()=>{location.hash='book'});on('[data-ch]',b=>{chap=+b.dataset.ch;draw()});on('[data-l]',b=>{const i=+b.dataset.l;cur={l:i,p:S.les[i]?0:Math.min(S.at[i]||0,LESSONS[i].pages.length-1),st:null,toc:!!S.les[i]};draw(true)})}
+
+// ---- 終わったレッスンの、ページの一覧（好きなページにとぶ） ----
+// 地図から、終わったレッスンを開いた時と、読んでいる時の「ページをえらぶ」から。cur.toc で出す。cur.seen は、さっきまで見ていたページ
+const pgKind=P=>P.tale?'お話':P.ask?'問題':P.read||P.cread?'読む練習':P.make||P.draw||P.calc?'やってみる':'説明',
+ pgName=P=>P.read?`${P.read[0]}だんめ${P.part?'の、'+P.part:''}を読もう`:P.cread?`${P.cread[0]}だんめの色を読もう`:P.h||P.ask;
+function tocPage(L){const N=L.pages.length,row=(i,k,t,c)=>`<li><button data-pg="${i}" ${cur.seen===i?'aria-current="true"':''}><i>${i<N?i+1:'★'}</i><span><small>${k}${cur.seen===i?'<em>さっき見たページ</em>':''}</small><b>${t}</b></span>${c?sym(c):''}</button></li>`;
+ V.innerHTML=`<div class="top"><button id="map">${bkBack()?'もどる':'地図へ'}</button></div><h2>${L.name}</h2><p class="note">終わったレッスンだから、どのページからでも読めるよ。</p><div class="row"><button class="go" data-pg="0">さいしょから読む</button></div><ol class="toc">${L.pages.map((P,i)=>row(i,pgKind(P),pgName(P),P.one||P.cell)).join('')}${L.end?row(N,'お話','クリアのあとのお話'):''}</ol>`;
+ on('#map',()=>{if(bkBack())return bkHome();cur=null;draw(true)});on('[data-pg]',b=>{cur.p=+b.dataset.pg;cur.toc=false;cur.st=null;draw(true)})}
+// 一覧を開いて、さっき見ていたページが見える所まで動かす
+function tocOpen(){cur.seen=cur.p;cur.toc=true;cur.st=null;draw(true);const e=$('.toc [aria-current]');if(e&&e.getBoundingClientRect().bottom>innerHeight-110)e.scrollIntoView({block:'center'})}
 
 // ---- レッスンの1ページ ----
 function lesson(){if(cur.quiz)return quizPage();const L=LESSONS[cur.l],N=L.pages.length;
+ if(cur.toc)return tocPage(L);
  if(cur.p>=N)return finish(L);
- const P=L.pages[cur.p];RND=!!P.rnd;S.at[cur.l]=cur.p;save();
+ const P=L.pages[cur.p];RND=!!P.rnd;if(!S.les[cur.l])S.at[cur.l]=cur.p;save();      // 終わった話を見返しても、記録は動かさない
  const st=cur.st=cur.st||{i:P.read||P.cread?-1:0,miss:0,msg:'',ok:false};
- const top=`<div class="top"><button id="map">${bkBack()?'もどる':'地図へ'}</button><div class="dots" role="img" aria-label="${N}ページのうち${cur.p+1}ページめ">${rep(N,i=>`<i class="${i<=cur.p?'on':''}"></i>`).join('')}</div></div>`;
+ const top=`<div class="top"><button id="map">${bkBack()?'もどる':'地図へ'}</button>${S.les[cur.l]?`<button id="toc"><b>${cur.p+1} / ${N}</b> <span class="nb">ページをえらぶ</span></button>`:`<div class="dots" role="img" aria-label="${N}ページのうち${cur.p+1}ページめ">${rep(N,i=>`<i class="${i<=cur.p?'on':''}"></i>`).join('')}</div>`}</div>`;
  const foot=(ok=true,t='つぎへ')=>`<div class="row">${cur.p?'<button id="back">もどる</button>':''}<button class="go" id="next" ${ok?'':'disabled'}>${t}</button></div>`;
- const bind=()=>{on('#map',()=>{if(bkBack())return bkHome();cur=null;draw(true)});on('#back',()=>{cur.p--;cur.st=null;draw(true)});on('#next',()=>{cur.p++;cur.st=null;draw(true)})};
+ const bind=()=>{on('#map',()=>{if(bkBack())return bkHome();cur=null;draw(true)});on('#toc',tocOpen);on('#back',()=>{cur.p--;cur.st=null;draw(true)});on('#next',()=>{cur.p++;cur.st=null;draw(true)})};
  if(P.tale){V.innerHTML=top+`<h2>${P.h}</h2>`+tale(P.tale)+foot();return bind()}
  if(P.calc)return(P.calc===2?fesPage:calcPage)(P,st,top,foot,bind);
  if(P.make)return makePage(P,st,top,foot,bind);
@@ -114,9 +125,9 @@ function readPage(P,st,top,foot,bind){const[n,row]=P.read,ws=isWS(n),seq=read(ro
  (fin?'':`<div class="row keys">${['k','p',...(P.keys||'')].map(k=>`<button data-k="${k}" ${st.i<0?'disabled':''}><span>${RB[k]}</span></button>`).join('')}</div>`)+foot(fin);bind();
  on('.ch button',b=>{const o=ord(+b.parentNode.dataset.c);if(o===0){st.i=0;st.msg=`そのとおり@！ ${RND?'輪の図は、記号のとおり':n+'だんめは'+(ws?'裏':'表')+'のだんなの'}@。1目ずつ、どう編む@？`}else{st.miss++;st.msg=RND?'輪に編む図は、どのだんも右はしからはじめる@。':`${n}は${ws?'偶数だから裏のだん。左はし':'奇数だから表のだん。右はし'}からはじめる@。`}draw()});
  on('[data-k]',b=>{if(b.dataset.k===seq[st.i]){st.i++;st.msg=st.i<len?'うん、いいかんじ@。つぎの目は@？':st.miss?'さいごまで読めた@！':'まよわず読めた@！ すごい@！'}else{st.miss++;const c=JP[flip(seq[st.i])];st.msg=ws?`記号は${c}だけど、裏のだんは逆に編む@。だから${JP[seq[st.i]]}なの@。`:`${RND?'輪の図':'表のだん'}は、記号のとおりに編む@。${P.keys?QSYM[seq[st.i]][1]:`記号は${JP[seq[st.i]]}なの@。`}`}draw()})}
-function finish(L){S.les[cur.l]=typeof S.les[cur.l]==='string'?S.les[cur.l]:S.les[cur.l]||ymd();chap=-1;S.at[cur.l]=0;save();quilt();checkBadges();const last=cur.l===LESSONS.length-1;
- V.innerHTML=`<h2>「${L.name}」クリア！</h2>`+(L.end?tale(L.end):`<div class="tale">`+say(cur.l%2?'budou':'pocha',cur.l%2?'ぼくも読めた@！ いっしょだと、たのしい@！':'やった@！ 道が1本のびた@！',1)+say('meri','すごい@！ このちょうし@。つかれたら、また明日でもいい@。',1)+say('kuma',KLES[cur.l%KLES.length],1)+'</div>')+`${L.pat&&!last?`<div class="row"><button id="try">${PAT[L.pat].name}を編んでみる</button></div>`:''}<div class="row"><button id="map">${bkBack()?'もどる':'地図へ'}</button><button class="go" id="nx">${last?'編む<wbr>モードへ':'つぎの話へ'}</button></div>`;
- on('#map',()=>{if(bkBack())return bkHome();cur=null;draw(true)});on('#try',()=>{S.pat=L.pat;save();cur=null;location.hash='knit'});on('#nx',()=>{if(last){if(L.pat)S.pat=L.pat;save();cur=null;location.hash='knit'}else{cur={l:cur.l+1,p:0,st:null};draw(true)}})}
+function finish(L){const re=!!S.les[cur.l];if(!re){S.les[cur.l]=ymd();S.at[cur.l]=0}chap=-1;save();quilt();checkBadges();const last=cur.l===LESSONS.length-1;
+ V.innerHTML=`<h2>「${L.name}」クリア！</h2>`+(L.end?tale(L.end):`<div class="tale">`+say(cur.l%2?'budou':'pocha',cur.l%2?'ぼくも読めた@！ いっしょだと、たのしい@！':'やった@！ 道が1本のびた@！',1)+say('meri','すごい@！ このちょうし@。つかれたら、また明日でもいい@。',1)+say('kuma',KLES[cur.l%KLES.length],1)+'</div>')+`${re?'<div class="row"><button id="toc">ページをえらぶ</button></div>':''}${L.pat&&!last?`<div class="row"><button id="try">${PAT[L.pat].name}を編んでみる</button></div>`:''}<div class="row"><button id="map">${bkBack()?'もどる':'地図へ'}</button><button class="go" id="nx">${last?'編む<wbr>モードへ':'つぎの話へ'}</button></div>`;
+ on('#toc',tocOpen);on('#map',()=>{if(bkBack())return bkHome();cur=null;draw(true)});on('#try',()=>{S.pat=L.pat;save();cur=null;location.hash='knit'});on('#nx',()=>{if(last){if(L.pat)S.pat=L.pat;save();cur=null;location.hash='knit'}else{cur={l:cur.l+1,p:0,st:null};draw(true)}})}
 
 // ---- 編むモード ----
 // les のある模様は、そのレッスンをクリアしたらふえる
