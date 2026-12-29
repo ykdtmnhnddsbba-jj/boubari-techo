@@ -16,7 +16,7 @@ const LINES=rep(8,i=>(i%4<2?'w':'n').repeat(6)),YOZ=rep(18,i=>(i%6<2?'w':'n').re
 PAT.yozora={name:'夜空の道',les:39,col:inks(YOZ),hue:YOZ,rows:plain(YOZ),cast:'使うのは、同じくらいの太さの毛糸を2色。白と夜の色でなくても、すきな2色でいいよ。1だんめの作り目は、白で作る。',
  fin:'伏せ止め（目がほどけないように、とじるやり方）をして、糸を切ろう。横のはしとはしを「すくいとじ」でとじると、ぬいぐるみの、はらまきになるよ。'};
 // 編むモードで、そのだんの毛糸の色を文字で出す
-function hueNote(p,n){const a=p.hue[n-1][0],b=n>1?p.hue[n-2][0]:a;return`<p class="hleg"><span>毛糸の色：${hsw(a)}</span></p>${a!==b&&!p.hs?'<p>このだんのはじめで、毛糸をかえるよ。前の毛糸は切らないで、はしで1回からめて、休ませておこう。</p>':''}`}
+function hueNote(p,n){const a=p.hue[n-1][0],b=n>1?p.hue[n-2][0]:a;return`<p class="hleg"><span>毛糸の色：${(p.hs?[...new Set(p.hue[n-1])]:[a]).map(hsw).join('</span><span>')}</span></p>${a!==b&&!p.hs?'<p>このだんのはじめで、毛糸をかえるよ。前の毛糸は切らないで、はしで1回からめて、休ませておこう。</p>':''}`}
 // 色を1目ずつ読むページ。{cread:[だん, 色の文字]}
 function colorPage(P,st,top,foot,bind){const[n,row]=P.cread,ws=isWS(n),len=row.length,ord=c=>ws?len-1-c:c,seq=ws?[...row].reverse():[...row],fin=st.i>=len,g=[];
  for(const c of seq){const l=g[g.length-1];l&&l[0]===c?l[1]++:g.push([c,1])}

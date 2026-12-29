@@ -34,6 +34,8 @@ HOW.t=['糸を、2本の針の間から、<b>手前</b>に持ってくる。','�
 // 引き返し編み（16章）。W＝編まないで、糸を巻くだけの目（ここで引き返す）。z＝そのだんでは編まず、針で待っている目。目はなくなっていないので、マスはうすい灰色でかく。編み地の絵では、どちらもかかない
 HOW.W=['糸は、編み地の<b>向こうがわ</b>にある。つぎの目を、<b>裏目を編む時の向き</b>で、編まないで右の針へうつす。','糸を、2本の針の間から<b>手前</b>に持ってくる。','うつした目を、左の針に<b>もどす</b>。これで、目の根もとに糸が巻きついた。','編み地を<b>裏返す</b>。糸は、向こうがわに来ている。','はじめの目を、きゅっと編む。あとは、裏のだんをもどるよ。'];
 const flip=c=>c==='k'?'p':c==='p'?'k':c;     // 裏のだんの ○や2目一度は、この森の図では使わない
+// 伏せ目 f（19章）。JIS の ●。1目使って、その目はとじてしまうので、つぎのだんでは、マスがない。輪や表のだんでは表目、裏のだんでは裏目で編みながら、かぶせる
+HOW.f=['表目を2目編む。','左の針の先で、<b>先に編んだ目</b>をすくって、後の目に<b>かぶせる</b>。1目、とじた。','つぎの目を編んで、また、前の目をかぶせる。●の数だけ、くり返す。','さいごの●をとじると、右の針に1目のこる。それは、つぎの表目の1つめになる。'];
 const USE={o:0,l:2,r:2,c:3,m:0,w:0},use=c=>c in USE?USE[c]:1;       // その記号が、下のだんの目をいくつ使うか
 // そのだんを編む順に、実際に編む目をならべる
 const read=(row,n)=>isWS(n)?[...row.trim()].filter(c=>c!=='z').reverse().map(flip):[...row.trim()].filter(c=>c!=='~'&&c!=='z');
@@ -42,7 +44,7 @@ for(const[c,u,n]of[['a',1,'1目'],['b',0,'1目'],['G',1,'3目'],['H',0,'3目'],[
 // ねじり増し目 m と、巻き目の印 w（17章）。どちらも、下のだんの目を使わないで、1目ふえる。記号の形は app.js の SYM
 HOW.m=['つぎの目との間に、<b>横にわたっている糸</b>がある。左の針を<b>手前から向こうへ</b>入れて、すくい上げる。','すくった糸の、<b>向こうがわ</b>に右の針を入れて、表目を編む。糸がねじれて、穴が目立たない。','つぎの目から、ふつうに編む。これで1目ふえた。'];
 HOW.w=['左手の人さし指に、毛糸玉の方の糸をかける。','右の針で、その糸を<b>下からすくって</b>、針に輪をのせる。輪のつけ根がねじれていれば、よい。','きゅっと引いて、となりの目によせる。これで1目。'];
-JP.m='ねじり増し目';JP.w='巻き目（★の印）';RB.m='ねじり<ruby>増<rt>ま</rt></ruby>し<ruby>目<rt>め</rt></ruby>';RB.w='<ruby>巻<rt>ま</rt></ruby>き<ruby>目<rt>め</rt></ruby>';
+JP.m='ねじり増し目';JP.w='巻き目（★の印）';JP.f='伏せ目';RB.f='<ruby>伏<rt>ふ</rt></ruby>せ<ruby>目<rt>め</rt></ruby>';RB.m='ねじり<ruby>増<rt>ま</rt></ruby>し<ruby>目<rt>め</rt></ruby>';RB.w='<ruby>巻<rt>ま</rt></ruby>き<ruby>目<rt>め</rt></ruby>';
 function words(seq){const g=[];for(const c of seq){const l=g[g.length-1];l&&l[0]===c?l[1]++:g.push([c,1])}
  for(const u of[1,2])if(g.length>2*u&&g.length%u===0&&g.every((x,i)=>x[0]===g[i%u][0]&&x[1]===g[i%u][1]))
   return'「'+g.slice(0,u).map(WN).join('、')+'」を'+g.length/u+'回くり返す';
@@ -58,7 +60,7 @@ function fabric(rows,col,back,tint){            // tint=裏目の所だけ、ち
  const K=b.length,bi=new Int32Array(K),be=new Float64Array(K),bl=new Float64Array(K),bs=new Int32Array(K),tw=new Float64Array(m1*33);
  b.forEach(([x,y,e,l],i)=>{bi[i]=y*w+x;be[i]=e;bl[i]=l;bs[i]=x+y+16});for(let n=0;n<m1;n++)for(let i=0;i<33;i++)tw[n*33+i]=.9+.1*Math.sin((i-16)*.45+n*.32);
  // 上のだんの記号が、この目をどこへ引っぱるか（かけ目の下は目がいなくなって、穴があく）
- const pull=rows.map((_,r)=>{const m=Array(nc).fill(0),up=Array(nc).fill(0),R1=rows[r+1];if(R1&&/[olrc]/.test(R1)){let j=rows[r].search(/\S/);[...R1].forEach((x,i)=>{if(x===' ')return;const n=use(x);for(let q=0;q<n&&j<nc;q++,j++){m[nc-1-j]=(j-i)*W;up[nc-1-j]=x==='l'&&q===1||x==='r'&&q===0||x==='c'&&q===1?6:0}})}return[m,up]});
+ const pull=rows.map((_,r)=>{const m=Array(nc).fill(0),up=Array(nc).fill(0),R1=rows[r+1];if(R1&&/[olrc]/.test(R1)){let j=rows[r].search(/\S/);[...R1].forEach((x,i)=>{if(x===' ')return;while(rows[r][j]===' ')j++;const n=use(x);for(let q=0;q<n&&j<nc;q++,j++){m[nc-1-j]=(j-i)*W;up[nc-1-j]=x==='l'&&q===1||x==='r'&&q===0||x==='c'&&q===1?6:0}})}return[m,up]});
  const holes=rows.flatMap((row,r)=>[...row].flatMap((x,i)=>x==='o'?[[20+(nc-i-.5)*W,h-35-(r+.5)*H+H*.25]]:[]));   // かけ目の穴を、まるく広げる
  // すべり目・引き上げ目：lift＝つぎのだんまで、のびる目。own＝そのだんで、うしろにかくれる糸（v は横にわたる、t は目の上にのる）
  const VT=rows.some(r=>/[vt]/.test(r)),vt=(r,c)=>{const x=rows[r]&&rows[r][nc-1-c];return x==='v'||x==='t'?x:''};

@@ -18,6 +18,7 @@ const GSHAPE={
  marui:{t:'時計のまるい敷物',s:'まん中をしぼって、はしとはしをつなぐと、まん丸になるよ。コップや、植木ばちの下に。'},
  mitten:{t:'親指つきミトン 2つ',s:'親指が横にあるから、右手にも左手にも、はめられるよ。'},
  doll:{t:'スウェーデンドール',s:'1本のつつに綿をつめて、首と、うでと、足をしぼったところ。ボタンの目と、三つ編みと、ポンポンは、106話で作るよ。色をかえると、ちがう子になるよ。'},
+ sweater:{t:'雪の子セーター',s:'19章のオコジョの子に、着せたところ。輪針1本で、すそから編んで、さいごに、えりとそでを拾うよ。'},
  xtree:{t:'小さなツリーのかざり',s:'上のまん中に、毛糸の輪をつけたところ。そのままなら、コースター。'}};
 const GNOTE='できあがりのイメージだよ。毛糸の色や太さで、見た目や大きさはかわるよ。';
 // ---- どこまで編んだか ----
@@ -119,6 +120,8 @@ const GDRAW={
    x.drawImage(im,215,150,330,330);x.save();x.shadowColor='#3a2c5a55';x.shadowBlur=10;x.shadowOffsetY=5;x.save();x.translate(150,290);x.rotate(-.07);x.drawImage(one,-w/2,-h/2);x.restore();x.translate(610,290);x.rotate(.07);x.scale(-1,1);x.drawImage(one,-w/2,-h/2);x.restore();ok()})],
  // 人形：図と同じ30目・45だんを1目ずつならべて、立体で作った絵（tools/forest-art/doll18.py）
  doll:[640,760,(x,f,ok)=>gWho('pocha',im=>{const d=new Image();d.onload=()=>{x.drawImage(im,372,440,260,260);const h=716,w=h*d.width/d.height;x.save();x.shadowColor='#3a2c5a55';x.shadowBlur=14;x.shadowOffsetY=6;x.drawImage(d,44,18,w,h);x.restore();ok()};d.src='img/doll18.webp?v=1'})],
+ // セーター：図と同じ目とだんを1目ずつならべて、立体で作った絵（tools/forest-art/sweater19.py）
+ sweater:[760,700,(x,f,ok)=>{const d=new Image();d.onload=()=>{const s=Math.min(740/d.width,684/d.height),w=d.width*s,h=d.height*s;x.save();x.shadowColor='#3a2c5a55';x.shadowBlur=14;x.shadowOffsetY=6;x.drawImage(d,(760-w)/2,(700-h)/2,w,h);x.restore();ok()};d.src='img/sweater19.webp?v=1'}],
  xtree:[480,650,(x,f,ok)=>{const w=390,h=w*f.cv.height/f.cv.width;gStrand(x,'M240 140C180 60 200 14 240 14S300 60 240 140',12,'#f6ead0','#a98a5b');x.drawImage(f.cv,45,116,w,h);gStrand(x,'M228 134V152M252 134V152',9,'#f6ead0','#a98a5b');ok()}]};
 // 模様の側に goal:{t:'できあがりの名前', s:'ひとこと', d:'hang'} と書いてもよい。d:'hang' は、上のまん中に輪をつけた形（小さなツリーと同じ）。書かなければ編み地の絵のまま
 for(const[k,{goal:g}]of Object.entries(PAT))if(g){GSHAPE[k]=g;if(g.d==='hang'){const q=PAT[k].rows,h=390*(q.length*34+70)/(q[0].length*44+40);GDRAW[k]=[480,Math.round(h)+130,GDRAW.xtree[2]]}}
@@ -152,7 +155,7 @@ function gMit(cv,f,d,big){const x=cv.getContext('2d'),N=f.rows.length,nc=f.rows[
  // 針。いま編んでいる所の、いちばん上に
  const r=t?ho+t:h,row=f.rows[r-1],on=[...row].flatMap((c,i)=>c===' '||(t?i>6:r>ho&&i<7)?[]:[i]);if(!on.length)return;const a=X(on[on.length-1]+1),b=X(on[0]),k=Math.max(H*.42,cv.width*.022),e=Math.max(W*.9,cv.width*.05),ny=Y(r)-k*.55,L=Math.max(k,a-e),Q=Math.min(cv.width-k,b+e);
  x.lineCap='round';for(const[w,c]of[[k,'#7a4f2b'],[k*.62,'#e8c48c']]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(L,ny);x.lineTo(Q,ny);x.stroke()}}
-function gNow(cv,key,at,d,big){if(PAT[key].pie)return pieFlat(f=>pieDraw(cv,f,d,big));const run=f=>(key==='mitten'?gMit:gGrow)(cv,f,d,big);gFlat(key,at,run)}
+function gNow(cv,key,at,d,big){if(PAT[key].pie)return pieFlat(f=>pieDraw(cv,f,d,big));if(PAT[key].art)return PAT[key].art(cv,d);const run=f=>(key==='mitten'?gMit:gGrow)(cv,f,d,big);gFlat(key,at,run)}
 // ---- 編むモードの部品 ----
 let gWait=(()=>{try{return JSON.parse(localStorage.getItem('amizu.goal'))||{}}catch(e){}return{}})(),gParty='';
 const gMark=(k,v)=>{if(!!gWait[k]===v)return;v?gWait[k]=1:delete gWait[k];try{localStorage.setItem('amizu.goal',JSON.stringify(gWait))}catch(e){}};
