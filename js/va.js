@@ -59,11 +59,11 @@ const vaOn=d=>d.getFullYear()>=VA_Y&&inSeason('valentine',d),vaGift=(d,g)=>{if(!
 
 /* ---- 手紙。文は、書いた時に決めて、あとで記録がふえても変えない ---- */
 function vaMail(y){if(vaId())return;const n=Object.keys(vaCh(y)).length;
- S.mail[`x${y}-02-14`]=mPack({w:'p',k:'d',q:'va',n:0,x:1,c:'w',u:{},t:'きみへ',p:[
+ S.mail[`x${y}-02-14`]=mPack({w:'p',k:'d',q:'va',n:0,x:1,c:'w',u:{},t:'〔＊|森のお友だち〕へ',p:[
   'ハッピーバレンタイン@！ これは、みんなからのお手紙@。ぼくが、代表で書いてる@。',
-  (n>1?`きみが作ってくれたチョコは、${n}つ@！ 1つずつ形がちがって、食べるのが、もったいなかった@。`:'きみがくれたチョコ、食べるのが、もったいなかった@。')+'\nぶどうくんは、「ふわふわの味がするぶど」って言ってた@。\n'+PU.n+'は、「1つぶで、空まで飛べそう'+PU.e+'！」って、ぴょんぴょんしてた@。',
-  'メリが、「チョコも編み地も、作った人の気もちが入るめり」って教えてくれた@。\nだから、きみの編んだ物を見ると、あったかくなるんだ@。',
-  'いつも、いっしょに編んでくれて、ありがとう@！\nみんな、きみがだいすき@！'].map(t=>mEnd(t,'p')),s:mEnd('ほっぺに、チョコがついてるって、メリに言われた@。どこ@？','p')});save()}
+  (n>1?`〔が〕作ってくれたチョコは、${n}つ@！ 1つずつ形がちがって、食べるのが、もったいなかった@。`:'〔が〕くれたチョコ、食べるのが、もったいなかった@。')+'\nぶどうくんは、「ふわふわの味がするぶど」って言ってた@。\n'+PU.n+'は、「1つぶで、空まで飛べそう'+PU.e+'！」って、ぴょんぴょんしてた@。',
+  'メリが、「チョコも編み地も、作った人の気もちが入るめり」って教えてくれた@。\nだから、〔の〕編んだ物を見ると、あったかくなるんだ@。',
+  'いつも、いっしょに編んでくれて、ありがとう@！\nみんな、〔が〕だいすき@！'].map(t=>mEnd(t,'p')),s:mEnd('ほっぺに、チョコがついてるって、メリに言われた@。どこ@？','p')});save()}
 
 /* ---- 部屋の入り口。11日間は、メリも遊びに来て、上にかざりがならぶ ---- */
 document.body.insertAdjacentHTML('beforeend','<button id="va" type="button" hidden><img alt="" width="150" height="130"><span></span></button><dialog id="vad" aria-label="バレンタインの部屋"><div></div></dialog>');
@@ -71,7 +71,7 @@ const vaB=$id('va'),vaD=$id('vad');let vaSeen='',vaT=0,vaPh='',vaBusy=false;
 vaB.onclick=()=>vaOpen();
 // 11日間の、部屋でのひとこと（play.js の talk から）。ほかの日は null
 const VA_TALK={make:{meri:['チョコづくりは、1日1つめり。あわてなくて、いいめり。','「小さなハート」の編み図、編むモードに入れておいためり。','チョコをとかす時は、お湯の湯気で、ゆっくりめり。'],pocha:['チョコのにおいが、するぽちゃ〜！','ボウルをなめたら、メリに見つかったぽちゃ…。','ハートの箱、もうすぐいっぱいになるぽちゃ？'],kuma:['チョコのにおいで、おなかの、たいこが鳴る@♪','ぼくは、味見の係@。…まだ、よばれてない@。','どんぐりチョコも、作りたい@！'].map(t=>t.replaceAll('@',PU.e)),budou:['チョコの色の毛糸で、なにを編むぶど？','ぼくのふわふわに、チョコがくっついたぶど…。','あみあみの形のチョコも、作ってみたいぶど。']},
- day:{meri:['もらったチョコ、だいじに食べるめり。','ハートは、目を1つずつふやすと、できるめり。','「ありがとう」を言える日めり。'],pocha:['ハッピーバレンタインぽちゃ！','チョコ、あと1つだけ…。あと1つだけぽちゃ…！','きみにもらったチョコ、いちばんおいしいぽちゃ！'],kuma:['ハッピーバレンタイン@！ お祝いの歌、うたう@♪','チョコ、空を見ながら食べると、もっとおいしい@！','きみのチョコ、ほっぺが、とんでいきそう@！'].map(t=>t.replaceAll('@',PU.e)),budou:['チョコの箱、宝物にするぶど！','あまい物を食べると、ふわふわがふえるぶど。','ぽちゃまるのほっぺに、チョコがついてるぶど。']}};
+ day:{meri:['もらったチョコ、だいじに食べるめり。','ハートは、目を1つずつふやすと、できるめり。','「ありがとう」を言える日めり。'],pocha:['ハッピーバレンタインぽちゃ！','チョコ、あと1つだけ…。あと1つだけぽちゃ…！','〔に〕もらったチョコ、いちばんおいしいぽちゃ！'],kuma:['ハッピーバレンタイン@！ お祝いの歌、うたう@♪','チョコ、空を見ながら食べると、もっとおいしい@！','〔の〕チョコ、ほっぺが、とんでいきそう@！'].map(t=>t.replaceAll('@',PU.e)),budou:['チョコの箱、宝物にするぶど！','あまい物を食べると、ふわふわがふえるぶど。','ぽちゃまるのほっぺに、チョコがついてるぶど。']}};
 const vaTalk=w=>{const n=vaNow();return!n||n.ph==='late'?null:VA_TALK[n.ph][w]};
 function vaRoom(){const n=vaNow(),q=room.querySelector('.rm');vaPh=vaKey(n);vaB.hidden=!n;if(!n)return;
  const i=vaB.querySelector('img');if(!i.src)i.src=vaImg('icon');vaB.querySelector('span').textContent=n.ph==='make'?'チョコづくり':'バレンタイン';const nw=vaNew(n);vaB.classList.toggle('on',nw);if(edit)return;
@@ -99,14 +99,14 @@ function vaOpen(){const n=vaNow();if(!n||vaD.open)return;clearTimeout(vaT);vaSee
  // チョコづくり。味 → 形 → まぜる → できあがり
  const boxCard=(b,then)=>card(vaBox(n.y),b,then,'va-in'),left=14-dd,made=()=>{const c=Object.keys(vaCh(n.y)).length;say1('meri',left>1?`14日になったら、箱をあけるの@。あと${left}日なの@。`:'あしたは、いよいよ14日なの@。みんなで、待っているの@。');btns([['箱を見る',()=>{say1('pocha',c>=dd-5?'毎日、作ってる@！ すごい@！':'あいている所は、みんなでうめておく@。だから、だいじょうぶ@！');boxCard('とじる',made)}],K])};
  const cook=(k,f)=>{vaBusy=true;btns([]);say1('budou','まぜまぜ、まぜまぜ…@！');q('.va-c').classList.add('go');wait(()=>{q('.va-c').classList.remove('go');if(ymd()!==D){vaBusy=false;return close()}S.flag[`va.ch.${D}.${k}.${f}`]=D;save();vaB.classList.remove('on');vaBusy=false;cheer();
-   say1('pocha',['ハートの形、きみの気もちみたい@！','きらきらの、お星さま@！','まんまる@！ ぶどうくんみたい@！','お花がさいた@！ 食べちゃうのが、もったいない@！','くまさんが、こっちを見てる@！','パキッて、いい音がしそう@！'][k]);
+   say1('pocha',['ハートの形、〔＊の|やさしい〕気もちみたい@！','きらきらの、お星さま@！','まんまる@！ ぶどうくんみたい@！','お花がさいた@！ 食べちゃうのが、もったいない@！','くまさんが、こっちを見てる@！','パキッて、いい音がしそう@！'][k]);
    card(vaPic([k,f],'big')+`<b>${VF[f]}の${VK[k][1]}チョコ</b>`,'箱に入れる',()=>{say1('budou','箱に、入れておいた@！');boxCard('できた！',made)})},1700)};
  const kata=f=>{say1('meri','つぎは、形をえらぶの@。');btns(VK.map(([,t],k)=>[vaPic([k,f])+t,()=>cook(k,f)]),'va-k')},aji=()=>{say1('meri','きょうのチョコは、どの味にするの@？');btns(VF.map((t,f)=>[vaPic([0,f])+t,()=>kata(f)]),'va-k')};
  // さいごのあいさつ。手紙がまだなら、手紙
  const END=()=>{const id=vaId();if(id&&!S.mopen[id]){say1('pocha','もう1つ、ある@！ みんなからの、お手紙@！');return btns([B0,['手紙を見る',()=>{const m=mRead(id);if(m){mailEnv(m);if(!mailD.open)mailD.showModal()}close()},'go']])}
   say1('meri',ph==='late'?'また、いっしょに編むの@。':'チョコみたいなハートを、毛糸でも編めるの@。編むモードで、待っているの@。');btns([B0,K])};
  // おかえし。すきな順にあける。あけた分から記録するので、とちゅうでとじても、のこりは、つぎにあけられる
- const boxes=()=>{const L=VG3.filter(g=>!S.own[g.id]),G=q('.xs-g');if(!L.length){vaMail(n.y);mailMark();X.classList.remove('gf');G.hidden=true;G.innerHTML='';return run([['meri','3つとも、きみの部屋にとどけておいたの@。バラとポストは「もようがえ」、ぼうしは「きせかえ」で、使えるの@。']],END)}
+ const boxes=()=>{const L=VG3.filter(g=>!S.own[g.id]),G=q('.xs-g');if(!L.length){vaMail(n.y);mailMark();X.classList.remove('gf');G.hidden=true;G.innerHTML='';return run([['meri','3つとも、〔の〕部屋にとどけておいたの@。バラとポストは「もようがえ」、ぼうしは「きせかえ」で、使えるの@。']],END)}
   if(G.hidden){G.hidden=false;X.classList.add('gf');G.innerHTML=VG3.map((g,i)=>`<button data-g="${i}" class="${S.own[g.id]?'ok':''}" aria-label="${NAME[g.who]}からのつつみ"><img src="${vaImg('gi-'+g.box)}" alt=""></button>`).join('')}
   say1('budou',L.length===3?'すきなふくろから、あけてみて@！':`あと${L.length}つ@。つぎは、どれにする@？`);btns([]);E.querySelectorAll('[data-g]').forEach(b=>{b.disabled=!!S.own[VG3[+b.dataset.g].id];b.onclick=()=>openBox(b)})};
  const openBox=b=>{if(vaBusy)return;vaBusy=true;const g=VG3[+b.dataset.g];E.querySelectorAll('[data-g]').forEach(x=>{x.disabled=true});S.own[g.id]=1;save();b.classList.add('go');
@@ -115,14 +115,14 @@ function vaOpen(){const n=vaNow();if(!n||vaD.open)return;clearTimeout(vaT);vaSee
  // 箱から1つえらんで、4人に1つずつあげる
  const give=()=>{const gone=[],R=[['meri','メリに、1つあげよう。箱のチョコをおしてね。',c=>`${VF[c[1]]}の${VK[c[0]][1]}チョコなの@！ うれしくて、せなかの針まで、ふわふわになったの@。`],['pocha','つぎは、ぽちゃまるに、どれをあげる？',c=>`わーい、${VK[c[0]][1]}のチョコ@！ ${['あまくて、とろける@！','いちごのにおいがする@！','ミルクたっぷり@！'][c[1]]}`],['budou','ぶどうくんには、どれにする？',c=>`${VK[c[0]][1]}のチョコ、ぼくに@？ ありがとう@！ だいじに、ちょっとずつ食べる@。`],['kuma',`さいごは、${PU.n}。どれがいいかな？`,c=>`${VK[c[0]][1]}のチョコ@！ ${['空まで、とんでいく味@！','ほっぺが、もっと赤くなる@！','雲みたいに、ふわっととける@！'][c[1]]}`]];
   const m=i=>vaCh(n.y)[i]||vaFill(n.y,i);
-  const turn=k=>{const o=q('.va-in');if(o)o.remove();if(k>=R.length){S.flag['va.give.'+n.y]=D;save();vaB.classList.toggle('on',vaNew(n));cheer();return run([['pocha','のこりは、みんなで、なかよく食べる@！ きみの分も、ちゃんとある@！']],gifts)}
+  const turn=k=>{const o=q('.va-in');if(o)o.remove();if(k>=R.length){S.flag['va.give.'+n.y]=D;save();vaB.classList.toggle('on',vaNew(n));cheer();return run([['pocha','のこりは、みんなで、なかよく食べる@！ 〔＊の|作った人の〕分も、ちゃんとある@！']],gifts)}
    const[w,t,f]=R[k],b=q('.xs-t>div');b.className='';b.querySelector('small').textContent='チョコをあげよう';b.querySelector('p').textContent=t;btns([]);
    X.insertAdjacentHTML('beforeend',`<div class="xs-i va-in">${vaBox(n.y,true,true,gone)}</div>`);E.querySelectorAll('[data-h]').forEach(h=>h.onclick=()=>{if(vaBusy)return;vaBusy=true;const i=+h.dataset.h;gone.push(i);h.classList.add('go');wait(()=>{vaBusy=false;q('.va-in').remove();say1(w,f(m(i)));const c=q(`.xs-c [data-who=${w}]`),B=c.parentNode;X.insertAdjacentHTML('beforeend',`<div class="va-h" style="left:${B.offsetLeft+c.offsetLeft+c.offsetWidth/2}px;bottom:${X.clientHeight-B.offsetTop-c.offsetTop}px">${vaPic(m(i))}</div>`);btns([['つぎへ',()=>{q('.va-h').remove();turn(k+1)},'go']])},650)})};
   turn(0)};
  if(ph==='make'){if(vaTook())made();
   else{const had=Object.keys(vaCh(n.y)).length;run(had?[[['pocha','きょうも、チョコづくりの時間@！'],['budou','エプロンをつけて、待ってた@！'],['kuma','チョコのにおいで、おひるねから、起きた@！']][dd%3]]:[['pocha',dd<13?'もうすぐ、バレンタイン@！ いっしょに、チョコを作ろう@！':'あしたは、バレンタイン@！ いっしょに、チョコを作ろう@！'],['meri','1日に1つ作って、ハートの箱に入れるの@。来られない日の分は、わたしたちが作っておくの@。']],aji)}}
  else if(ph==='late')run([['pocha','おかえり@！ バレンタインのおくりもの、ちゃんと、とってある@！']],boxes);
- else if(!vaGave(n.y)){const c=Object.keys(vaCh(n.y)).length;run([['pocha',dd===14?'ハッピーバレンタイン@！':'待ってた@！ ハッピーバレンタイン@！'],['meri',c>7?'箱が、いっぱいになったの@。ぜんぶ、きみが作ったチョコなの@！':c?`きみのチョコが${c}つと、わたしたちのチョコで、箱がいっぱいになったの@。`:'わたしたちで、チョコを作っておいたの@。きみから、みんなにくばってほしいの@。','箱をあける']],give)}
+ else if(!vaGave(n.y)){const c=Object.keys(vaCh(n.y)).length;run([['pocha',dd===14?'ハッピーバレンタイン@！':'待ってた@！ ハッピーバレンタイン@！'],['meri',c>7?'箱が、いっぱいになったの@。ぜんぶ、〔が〕作ったチョコなの@！':c?`〔の〕チョコが${c}つと、わたしたちのチョコで、箱がいっぱいになったの@。`:'わたしたちで、チョコを作っておいたの@。〔から、〕みんなにくばってほしいの@。','箱をあける']],give)}
  else gifts();
  vaD.showModal()}
 vaD.addEventListener('close',()=>{vaBusy=false;vaD.firstElementChild.innerHTML='';const n=vaNow();if(n&&n.ph!=='make'&&vaGave(n.y)&&vaGot())vaMail(n.y);mailMark();if(!mailD.open)checkBadges();if(page()==='room'&&!edit){roomPage();if(!S.vis[ymd()]){logD=ymd();calM=logD.slice(0,7);bonus();roomPage()}}setTimeout(nextPop,120)});

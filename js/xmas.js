@@ -35,11 +35,11 @@ const xmLit=n=>!!S.flag['xm.eve.'+n.y],xmNew=n=>n.ph==='eve'?!xmLit(n):n.ph==='m
 
 /* ---- とくべつな手紙。文は、書いた時に決めて、あとで記録がふえても変えない ---- */
 function xmMail(y){if(xmId())return;const st=stats(),L=[st.les?`レッスンを${st.les}話`:'',st.rows?`編んだだんは、${st.rows}だん`:''].filter(Boolean);
- S.mail[`x${y}-12-25`]=mPack({w:'p',k:'d',q:'xmas',n:0,x:1,c:'w',u:{},t:'だいすきな、きみへ',p:[
+ S.mail[`x${y}-12-25`]=mPack({w:'p',k:'d',q:'xmas',n:0,x:1,c:'w',u:{},t:'だいすきな、〔＊|お友だち〕へ',p:[
   'メリークリスマス@！ これは、メリと、ぶどうくんと、'+PU.n+'と、ぼくからのお手紙@。じゃんけんで勝ったから、ぼくが書いている@！',
-  (L.length?`きみが森に来てから、${L.join('。')}@。ぼくたちは、その1つ1つが、うれしかった@。`:'きみが森に来てくれた日のこと、ぼくたちは、ずっとおぼえている@。')+'\nきみが来てくれることが、いちばんのプレゼント@。',
-  'ぶどうくんは、「まちがえても、いっしょならわらっちゃうぶど。きみがいてくれて、よかったぶど！」って言っている@。\nメリは、「編み図が読めると、あたたかい物を自分の手で作れるめり。それは、なくならないプレゼントめり」って言っている@。\n'+PU.n+'は、「きらきらの歌を作った'+PU.e+'！ きみに、うたいたい'+PU.e+'！」って言っている@。',
-  'きょうは、あったかくして、おいしい物をいっぱい食べて@。編むのは、編みたくなった時でいい@。\nこれからも、みんなでいっしょに編もう@！'].map(t=>mEnd(t,'p')),s:mEnd('きみがつけてくれたツリーの灯り、いまもきらきらしている@。','p')});save()}
+  (L.length?`〔が〕森に来てから、${L.join('。')}@。ぼくたちは、その1つ1つが、うれしかった@。`:'〔が〕森に来てくれた日のこと、ぼくたちは、ずっとおぼえている@。')+'\n〔が〕来てくれることが、いちばんのプレゼント@。',
+  'ぶどうくんは、「まちがえても、いっしょならわらっちゃうぶど。〔が〕いてくれて、よかったぶど！」って言っている@。\nメリは、「編み図が読めると、あたたかい物を自分の手で作れるめり。それは、なくならないプレゼントめり」って言っている@。\n'+PU.n+'は、「きらきらの歌を作った'+PU.e+'！ 〔に〕うたいたい'+PU.e+'！」って言っている@。',
+  'きょうは、あったかくして、おいしい物をいっぱい食べて@。編むのは、編みたくなった時でいい@。\nこれからも、みんなでいっしょに編もう@！'].map(t=>mEnd(t,'p')),s:mEnd('〔が〕つけてくれたツリーの灯り、いまもきらきらしている@。','p')});save()}
 
 /* ---- 部屋の入り口。24日と25日は、メリも遊びに来て、上に灯りがならぶ ---- */
 document.body.insertAdjacentHTML('beforeend','<button id="xm" type="button" hidden><img alt="" width="122" height="170"><span>クリスマス</span></button><dialog id="xmas" aria-label="クリスマスの部屋"><div></div></dialog>');
@@ -75,17 +75,17 @@ function xmOpen(){const n=xmNow();if(!n||xmD.open)return;clearTimeout(xmT);xmSee
  E.querySelector('[data-x]').onclick=close;
  const END=()=>{const id=xmId();if(id&&(ph==='morn'||ph==='late')){say1('pocha',S.mopen[id]?'お手紙は、手紙ばこで、いつでも読める@！':'もう1つ、ある@！ みんなで書いた、とくべつなお手紙@！');btns([['へやにもどる',close],['手紙をあける',()=>{const m=mRead(id);if(m){S.mopen[id]?mailPaper(m):mailEnv(m);if(!mailD.open)mailD.showModal()}close()},'go']])}else btns([['へやにもどる',close],[...K,'go']])};
  // プレゼント。すきな順にあける。あけた分から記録するので、とちゅうでとじても、のこりは、つぎにあけられる
- const boxes=()=>{const left=XG.filter(g=>!S.own[g.id]);if(!left.length){xmMail(n.y);mailMark();X.classList.remove('gf');q('.xs-g').remove();return run([['meri','3つとも、きみの部屋にとどけておいたの@。そりと、おかしの家は「もようがえ」、つのは「きせかえ」で、使える@。']],END)}
+ const boxes=()=>{const left=XG.filter(g=>!S.own[g.id]);if(!left.length){xmMail(n.y);mailMark();X.classList.remove('gf');q('.xs-g').remove();return run([['meri','3つとも、〔の〕部屋にとどけておいたの@。そりと、おかしの家は「もようがえ」、つのは「きせかえ」で、使える@。']],END)}
   say1('meri',left.length===3?'すきな箱から、あけてみるの@。':`あと${left.length}つなの@。つぎは、どれにする@？`);btns([]);E.querySelectorAll('[data-g]').forEach(b=>{b.disabled=!!S.own[XG[+b.dataset.g].id];b.onclick=()=>openBox(b)})};
  const openBox=b=>{if(busy)return;busy=true;const g=XG[+b.dataset.g];E.querySelectorAll('[data-g]').forEach(x=>{x.disabled=true});S.own[g.id]=1;save();b.classList.add('go');
   setTimeout(()=>{busy=false;if(!b.isConnected)return;b.classList.remove('go');b.classList.add('ok');b.querySelector('img').src=xmImg('open-'+g.box);X.insertAdjacentHTML('beforeend',`<div class="xs-i"><img src="${pic(g.id)}" alt=""><b>${g.n}</b></div>`);say1(g.who,g.t);cheer();btns([['やったー！',()=>{q('.xs-i').remove();boxes()},'go']])},still.matches?200:900)};
- const late=ph==='late',G0=['budou','ツリーの下を、見て@！ プレゼントが、3つもある@！'],G1=['meri','3つとも、きみのなの@。'];
- if(ph==='day')run([['pocha','きょうは、クリスマスイブ@！ みんなで、ツリーをかざった@！'],['budou','てっぺんの星は、ぼくがつけた@。せのびを、いっぱいした@！'],['kuma','ぼくは、下でささえる係@。ついでに、おうえんの歌もうたった@♪'],['meri','夕方の5時になったら、灯りをつけるの@。そのスイッチは、きみにおねがいしたい@。'],['meri','待っているあいだに、小さな編み図はどう@？ 表目と裏目だけで、ツリーがうかびあがるの@。']],END);
- else if(ph==='eve'&&!was)run([['pocha','待ってた@！ ツリーのかざり、みんなでがんばった@！'],['budou','てっぺんの星は、ぼくがつけた@。せのびを、いっぱいした@！'],['kuma','ぼくは、下でささえる係@。ついでに、おうえんの歌もうたった@♪'],['meri','あとは、灯りをつけるだけ。それは、きみにおねがいしたいの@。','灯りをつける',turnOn],['pocha','わあ…！ きらきら@ー！'],['budou','毛糸まで、光って見える@…！ ずっと見ていたい@。'],['kuma','お星さまが、森におりてきた@！'],['meri','メリークリスマス。きみが、ともしてくれた光なの@。'],['pocha','あしたの朝も、来てほしい@。なにかが、とどく気がする@！'],['meri','小さな編み図も、1つかいておいたの@。編むのは、いつでもいい@。']],END);
+ const late=ph==='late',G0=['budou','ツリーの下を、見て@！ プレゼントが、3つもある@！'],G1=['meri','3つとも、〔＊の|プレゼント〕なの@。'];
+ if(ph==='day')run([['pocha','きょうは、クリスマスイブ@！ みんなで、ツリーをかざった@！'],['budou','てっぺんの星は、ぼくがつけた@。せのびを、いっぱいした@！'],['kuma','ぼくは、下でささえる係@。ついでに、おうえんの歌もうたった@♪'],['meri','夕方の5時になったら、灯りをつけるの@。そのスイッチは、〔に〕おねがいしたい@。'],['meri','待っているあいだに、小さな編み図はどう@？ 表目と裏目だけで、ツリーがうかびあがるの@。']],END);
+ else if(ph==='eve'&&!was)run([['pocha','待ってた@！ ツリーのかざり、みんなでがんばった@！'],['budou','てっぺんの星は、ぼくがつけた@。せのびを、いっぱいした@！'],['kuma','ぼくは、下でささえる係@。ついでに、おうえんの歌もうたった@♪'],['meri','あとは、灯りをつけるだけ。それは、〔に〕おねがいしたいの@。','灯りをつける',turnOn],['pocha','わあ…！ きらきら@ー！'],['budou','毛糸まで、光って見える@…！ ずっと見ていたい@。'],['kuma','お星さまが、森におりてきた@！'],['meri','メリークリスマス。〔が、〕ともしてくれた光なの@。'],['pocha','あしたの朝も、来てほしい@。なにかが、とどく気がする@！'],['meri','小さな編み図も、1つかいておいたの@。編むのは、いつでもいい@。']],END);
  else if(ph==='eve')run([['budou','まだ、見ていたい@。灯りって、あったかい@。'],['pocha','あしたの朝も、来てほしい@。なにかが、とどく気がする@！']],END);
- else if(gifts){const P=[];if(!was)P.push(['pocha',late?'おかえり@！ きみのクリスマス、ちゃんと、とってある@！':'メリークリスマス@！ きみを、待ってた@！'],['meri','ツリーの灯りは、まだつけていないの@。きみに、つけてほしかった@。','灯りをつける',turnOn],['pocha','わあ…！ きらきら@ー！'],G0,G1);else P.push(['pocha',late?'おかえり@！ プレゼントは、ちゃんと、とってある@！':'おはよう@！ メリークリスマス@！'],G0,G1);
+ else if(gifts){const P=[];if(!was)P.push(['pocha',late?'おかえり@！ 〔の〕クリスマス、ちゃんと、とってある@！':'メリークリスマス@！ 〔を、〕待ってた@！'],['meri','ツリーの灯りは、まだつけていないの@。〔に、〕つけてほしかった@。','灯りをつける',turnOn],['pocha','わあ…！ きらきら@ー！'],G0,G1);else P.push(['pocha',late?'おかえり@！ プレゼントは、ちゃんと、とってある@！':'おはよう@！ メリークリスマス@！'],G0,G1);
   XG.some(g=>S.own[g.id])&&was?boxes():run(P,boxes)}
- else if(!was)run([['pocha','メリークリスマス@！ ことしも、ツリーをかざった@！'],['meri','灯りは、きみにつけてほしいの@。','灯りをつける',turnOn],['budou','わあ…！ ことしも、きらきら@！']],END);
+ else if(!was)run([['pocha','メリークリスマス@！ ことしも、ツリーをかざった@！'],['meri','灯りは、〔に〕つけてほしいの@。','灯りをつける',turnOn],['budou','わあ…！ ことしも、きらきら@！']],END);
  else run([['budou','メリークリスマス@！ きょうは、ずっといっしょ@！']],END);
  xmD.showModal()}
 xmD.addEventListener('close',()=>{xmD.firstElementChild.innerHTML='';if(xmAll())xmMail(new Date().getFullYear()-(new Date().getMonth()<11?1:0));mailMark();if(!mailD.open)checkBadges();if(page()==='room'&&!edit)roomPage();setTimeout(nextPop,120)});

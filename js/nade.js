@@ -8,7 +8,7 @@ const NADE={pocha:['もこもこ、なでなで、きもちいいぽちゃ〜','
 // ---- 夜は眠る。なでると起きて、さわらないで3分たつと、また眠る。タップでは、ねごと。大みそかの夜だけは、みんなで夜ふかし ----
 const NIGHT=[21,5],AWAKE=180000,awake={},         // NIGHT=眠る時こくと、起きる時こく。awake=この時まで起きている
  NEGOTO={pocha:['すぅ……すぅ……','むにゃ……毛糸の山ぽちゃ……','むにゃ……もう1だんぽちゃ……'],budou:['くぅ……くぅ……','むにゃ……雲の上ぶど……','ふわふわ……まくらぶど……'],meri:['すやすや……','むにゃ……表目、裏目めり……','すぅ……お店は、またあしためり……']},
- OKITA={pocha:['ふわぁ……あ、きみぽちゃ！ 会えてうれしいぽちゃ〜','んん……？ なでてくれたぽちゃ？ 起きたぽちゃ！'],budou:['むにゃ……あ、おはようぶど……？ まだ夜ぶど！','ん〜……きみの手だと思ったぶど〜'],meri:['あら……ねむってしまっていためり。','ふわ……いいゆめを見ていためり。来てくれたのめり？']};
+ OKITA={pocha:['ふわぁ……あ、〔＊|来てくれた〕ぽちゃ！ 会えてうれしいぽちゃ〜','んん……？ なでてくれたぽちゃ？ 起きたぽちゃ！'],budou:['むにゃ……あ、おはようぶど……？ まだ夜ぶど！','ん〜……〔＊の|やさしい〕手だと思ったぶど〜'],meri:['あら……ねむってしまっていためり。','ふわ……いいゆめを見ていためり。来てくれたのめり？']};
 const isNight=(d=new Date())=>{const h=d.getHours(),q=(d.getMonth()+1)*100+d.getDate();return(h>=NIGHT[0]||h<NIGHT[1])&&!(q===1231&&h>=NIGHT[0]||q===101&&h<NIGHT[1])};
 const asleep=w=>isNight()&&!(performance.now()<awake[w]);
 function zzSet(){room.querySelectorAll('.po').forEach(p=>{const c=p.querySelector('.chara'),z=asleep(c.dataset.who);p.classList.toggle('zz',z);if(z)c.dataset.zz=1;else delete c.dataset.zz})}

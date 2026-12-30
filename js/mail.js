@@ -87,10 +87,10 @@ function mDaily(T,old,st,start){const Y=mAdd(T,-1),daily=old.filter(m=>m.id[0]==
  const re=mReTell(W,w,old);if(re)P.splice(1,0,re.t);
  P.push(n%3===2&&mTopic(W,w,T)||s('news.'+w));const sp=MAIL.day[T.slice(5)];
  P.push((sp&&sp[w]?mEnd(sp[w],w):n%2?s('care.'+w):s(`sea.${mSea(T)}.${w}`))+'\n'+(hit?s('bye.'+w):s('glad.'+w)));
- const o={w,k:'d',q,n,t:s('to.'+w)||'きみへ',p:P.map(t=>t.trim()).filter(Boolean),c:mSea(T),u:W.u};if(n%2===(w==='p'?1:0))o.s=s('ps.'+w);if(sp)o.x=1;if(re){if(re.re)o.re=re.re;if(re.ro)o.ro=re.ro}return o}
+ const o={w,k:'d',q,n,t:s('to.'+w)||'〔＊|森のお友だち〕へ',p:P.map(t=>t.trim()).filter(Boolean),c:mSea(T),u:W.u};if(n%2===(w==='p'?1:0))o.s=s('ps.'+w);if(sp)o.x=1;if(re){if(re.re)o.re=re.re;if(re.ro)o.ro=re.ro}return o}
 // 先週（月〜日）のまとめ。書くのは、その日の手紙と、ちがう人
 // 思わぬことで手紙が書けなかった日の、短い手紙。記録のことは書かない
-function mPlain(T,old){const D=old.filter(m=>m.id[0]==='d'),l=D[D.length-1],w=l&&mKuma(T)?mNext(T,D,l.w):l&&l.w==='p'?'b':'p';return{w,k:'d',q:'plain',n:0,t:'きみへ',p:(w==='k'?['やっほー@！ きょうは、短いお手紙@。','いつも森に来てくれて、ありがとう@。木の上から、きみに手をふっている@！']:w==='p'?['元気@？ きょうは、短いお手紙@！','いつも森に来てくれて、ありがとう@。きみのことを、ずっとおうえんしている@！']:['こんにちは。きょうは、短いお手紙@。','いつも、ありがとう@。きみのペースで、ゆっくりで、だいじょうぶ@。']).map(t=>mEnd(t,w)),c:mSea(T),u:{}}}
+function mPlain(T,old){const D=old.filter(m=>m.id[0]==='d'),l=D[D.length-1],w=l&&mKuma(T)?mNext(T,D,l.w):l&&l.w==='p'?'b':'p';return{w,k:'d',q:'plain',n:0,t:'〔＊|森のお友だち〕へ',p:(w==='k'?['やっほー@！ きょうは、短いお手紙@。','いつも森に来てくれて、ありがとう@。木の上から、〔に〕手をふっている@！']:w==='p'?['元気@？ きょうは、短いお手紙@！','いつも森に来てくれて、ありがとう@。〔を、〕ずっとおうえんしている@！']:['こんにちは。きょうは、短いお手紙@。','いつも、ありがとう@。〔＊|自分〕のペースで、ゆっくりで、だいじょうぶ@。']).map(t=>mEnd(t,w)),c:mSea(T),u:{}}}
 const mTry=(f,g)=>{try{const m=f();const X=/undefined|NaN|[{}]/;if(m&&(!m.p.length||X.test(m.p.join()+m.t)&&!X.test(Object.values(S.pj).map(p=>p.n).join())))throw new Error('手紙の文が、おかしい');return m}catch(e){console.warn('手紙',e);return g()}};
 function mWeekly(M,old,st,start,w){const A=mAdd(M,-7),D=[0,1,2,3,4,5,6].map(i=>mAdd(A,i)),F=D.map(d=>mFacts(d,st)),sum=(L,k)=>L.reduce((a,f)=>a+f[k],0),r=sum(F,'r'),m=sum(F,'m'),les=F.flatMap(f=>f.les),fin=F.flatMap(f=>f.fin),days=F.filter(mDid).length,v=D.filter(d=>S.vis[d]).length;if(!days&&!v)return null;
  const W=mWriter(w,old),s=(k,x)=>W.say(k,x),o=[];if(start>=A)o.push(s('wk.firstweek.'+w));
@@ -98,7 +98,7 @@ function mWeekly(M,old,st,start,w){const A=mAdd(M,-7),D=[0,1,2,3,4,5,6].map(i=>m
   const best=F.map((f,i)=>[f.r*2+f.m,i]).sort((a,b)=>b[0]-a[0])[0];if(days>1&&best[0])o.push(s('wk.best.'+w,{b:mDay(D[best[1]]),x:mAmt(F[best[1]].r,F[best[1]].m)}));
   if(les.length)o.push(s('wk.les.'+w,{n:les.length}));if(fin.length)o.push(s('wk.fin.'+w,{w:fin.slice(0,3).join('」と「')}));
   const pt=F.flatMap(f=>f.pat);if(pt.length)o.push(s('wk.pat.'+w,{a:pt.slice(0,3).map(k=>PAT[k].name).join('」と「')}));const pr=sum(D.map(d=>mFacts(mAdd(d,-7),st)),'r');if(pr&&r>pr)o.push(s('wk.up.'+w,{u:r-pr}));if(o[0])o[0]=mHead(o[0])}
- return{w,k:'w',n:0,t:s('to.'+w)||'きみへ',p:[s('wk.hi.'+w),o.filter(Boolean).join('\n'),s('wk.news.'+w),s('wk.bye.'+w)].filter(Boolean),c:mSea(M),u:W.u,z:[days,r,m,les.length]}}
+ return{w,k:'w',n:0,t:s('to.'+w)||'〔＊|森のお友だち〕へ',p:[s('wk.hi.'+w),o.filter(Boolean).join('\n'),s('wk.news.'+w),s('wk.bye.'+w)].filter(Boolean),c:mSea(M),u:W.u,z:[days,r,m,les.length]}}
 // きょうの分がまだなら、書いてポストに入れる
 function mailMake(T=ymd(),st=stats()){if(S.mail['d'+T])return 0;const start=Object.keys(S.vis).sort()[0]||T,old=mAll();let n=1;
  const d=mTry(()=>mDaily(T,old,st,start),()=>mPlain(T,old));S.mail['d'+T]=mPack(d);

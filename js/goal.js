@@ -9,7 +9,7 @@ const GSHAPE={
  flag:{t:'三角のかざり',s:'何枚か編んで、向きをさかさにして、ひもにつないだところ。さいごの1目が、下のとがった所。'},
  yozora:{t:'ぬいぐるみのはらまき',s:'左が、編みおわった編み地。横をとじて輪にすると、右のはらまきになるよ。'},
  warm:{t:'ハンドウォーマー 2枚',s:'横をとじて、親指の所だけ、穴をあけておくよ。'},
- fes:{t:'屋根のマフラー',s:'ぶどうくんが、まいたところ。長さは、きみの計算でかわるよ。'},
+ fes:{t:'屋根のマフラー',s:'ぶどうくんが、まいたところ。長さは、自分の計算でかわるよ。'},
  mori:{t:'森のかべかざり',s:'上のはしを、木のぼうにつけて、かべにかざったところ。'},
  puku:{t:'ぬいぐるみのざぶとん',s:'ぽちゃまるが、すわってみたところ。コップの下にしいても、いいよ。'},
  nawa:{t:'なわのヘアバンド',s:'はしとはしをかがって、輪にしたところ。まん中の太いなわが、おでこの上に来るよ。'},
@@ -142,7 +142,7 @@ function pieThumb(rows,col){const cv=newCv(280,280);const put=()=>cv.getContext(
 const GD=new Map();
 // できあがりの絵を el に出す。場所の大きさは、先に決めておく（絵がとどいた時に、画面が動かないように）
 function gDone(el,key){const p=PAT[key],D=GDRAW[key],nr=p.rows.length,nc=p.rows[0].length,[w,h]=D||[nc*44+40,nr*34+70],cv=newCv(Math.min(w,800),Math.round(h*Math.min(1,800/w)));cv.className='g-cv';cv.setAttribute('role','img');cv.setAttribute('aria-label',`「${p.name}」のできあがりの絵`);cv.style.setProperty('--r',w/h);el.replaceChildren(cv);
- // きみの目の数や回数が多い時も、できあがりの絵は、模様が見える大きさまで（見本の数）にする
+ // 自分の目の数や回数が多い時も、できあがりの絵は、模様が見える大きさまで（見本の数）にする
  gFlat(key,1,f=>{const old=GD.get(key);if(old&&old.f===f)return cv.getContext('2d').drawImage(old.cv,0,0);
   if(!D)return cv.getContext('2d').drawImage(f.cv,0,0,cv.width,cv.height);
   const o=newCv(w,h),x=o.getContext('2d');x.imageSmoothingQuality='high';D[2](x,f,()=>{GD.set(key,{f,cv:o});cv.getContext('2d').drawImage(o,0,0)})},p.loop?[2,p.pie?1:12]:[5,0])}
@@ -167,5 +167,5 @@ const gMini=(k,c)=>`<button class="g-mini" id="gm" aria-label="編めた所の�
 const gWin=(k,two)=>`<div class="g-win${gParty===k?' new':''}"><div class="g-pop" aria-hidden="true">${rep(16,i=>`<u style="left:${(i*41+7)%100}%;--d:${(i*7%10)/10}s;--c:${['#e88c91','#f0c05a','#8fc3a0','#8fb4dc','#b9a2dd'][i%5]}"></u>`).join('')}</div><figure class="g-card"><figcaption>${two?(RND?'2つそろった！':'2枚そろった！'):'かんせい！'}<b>${gName(k)}</b></figcaption><div data-gd></div><p>${GNOTE}</p></figure>${tale([['p','やった@！<br>すごい@！'],['b','図が、ほんものになった@！'],['k','ばんざい@！ お祝いに、うたう@♪'],['m','さいごまで、よくがんばったの@。おめでとうなの@！']])}</div>`;
 function gBind(k,at){const e=$('[data-gd]');if(e)gDone(e,k);const b=$('#gm');if(!b)return;const c=gCount(PAT[k],at);gNow(b.firstChild,k,at,c.d);b.addEventListener('click',()=>gOpen(k,at,c))}
 const gDlg=document.createElement('dialog');gDlg.id='goal';gDlg.innerHTML='<div></div>';document.body.append(gDlg);gDlg.addEventListener('click',e=>{if(e.target===gDlg||e.target.closest('[data-x]'))gDlg.close()});addEventListener('hashchange',()=>{if(gDlg.open)gDlg.close()});
-function gOpen(k,at,c){const p=PAT[k],full=c.d>=c.all;gDlg.firstChild.innerHTML=`<h2>${full?'さいごのだんまで、編めた！':`${c.d}だん、編めたよ`}</h2><canvas class="g-cv g-grow" width="720" height="720" role="img" aria-label="編めた所までの絵"></canvas><p class="note">${full?'しあげをしたら、できあがり。':`はっきり見える所が、編めた所。うすい所は、これから編む所。${p.loop?p.sts?'きみの計算では、':'見本の長さまで、':''}あと<b>${c.all-c.d}だん</b>。`}</p>${GSHAPE[k]?`<h2>できあがると、こうなるよ</h2><div data-gd></div><p class="note">${GSHAPE[k].s}</p>`:''}<p class="note">${GNOTE}</p><div class="row"><button class="go" data-x>とじる</button></div>`;
+function gOpen(k,at,c){const p=PAT[k],full=c.d>=c.all;gDlg.firstChild.innerHTML=`<h2>${full?'さいごのだんまで、編めた！':`${c.d}だん、編めたよ`}</h2><canvas class="g-cv g-grow" width="720" height="720" role="img" aria-label="編めた所までの絵"></canvas><p class="note">${full?'しあげをしたら、できあがり。':`はっきり見える所が、編めた所。うすい所は、これから編む所。${p.loop?p.sts?'自分の計算では、':'見本の長さまで、':''}あと<b>${c.all-c.d}だん</b>。`}</p>${GSHAPE[k]?`<h2>できあがると、こうなるよ</h2><div data-gd></div><p class="note">${GSHAPE[k].s}</p>`:''}<p class="note">${GNOTE}</p><div class="row"><button class="go" data-x>とじる</button></div>`;
  gNow(gDlg.querySelector('.g-grow'),k,at,c.d,true);const e=gDlg.querySelector('[data-gd]');if(e)gDone(e,k);gDlg.showModal();gDlg.scrollTop=0}
