@@ -305,6 +305,8 @@ footer{color:#eaf5dd;font-size:14px;padding:22px 4px 0;text-shadow:0 1px 3px #0c
 #stall[data-m=w]:has(#st-k:not([hidden])){padding-bottom:3px}#stall:has(#st-k:not([hidden])) .st{height:clamp(170px,31dvh,340px)}#stall:has(#st-k:not([hidden])) .st-w .chara.hat{height:min(60%,50vw)}#stall:has(#st-k:not([hidden])) .st-i{min-height:54px;padding-block:2px}
 /* 「ぜんぶはずす」は、上の絵の右下。品物の見える広さは、かわらない */
 .st-0{position:absolute;right:6px;bottom:6px;z-index:1;min-width:58px;min-height:44px;padding:3px 5px;font-size:13px;line-height:1.25}.st-0:disabled{opacity:.45}
+/* 「ぜんぶ買う」は、その上。まだ買っていない物を試着している時だけ出る */
+.st-a{bottom:56px}.st-a[hidden]{display:none}.buy li{align-items:center}.buy img{flex:none;width:40px;height:40px;object-fit:contain}.buy b{flex:1}.buy .yn{width:22px;height:22px;vertical-align:-5px}.buy span{white-space:nowrap;font-weight:900}
 /* スマホを横にした時: 上の絵まで出したままだと品物がかくれるので、たなの札と場所の並びだけをのこす */
 @media(max-height:480px){#stall{top:-222px}}
 /* 作品をなおす・消す */

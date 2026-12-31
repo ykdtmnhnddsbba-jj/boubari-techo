@@ -109,6 +109,14 @@ const setSlot=(r,s,id)=>setU(roomU,'slot',r+'.'+s,id,slotOf(r,s)),setDeco=(k,id)
 function setWear(w,k,id){const g=S.wear[w+'.G'],set=(k,id)=>setU(wearU,'wear',w+'.'+k,id,worn(w,k));if('GI'.includes(k)&&ITEM[g]&&ITEM[g].k==='I'){set('I',wearOf(w,'I'));set('G','')}if(id&&'DUZ'.includes(k))for(const x of k==='D'?'UZ':'D')if(canWear(w,x)&&wearOf(w,x))set(x,'');set(k,id)}      // つなぎや着物（D）と、うわぎ・ズボン（U Z）は、あとから着た方だけ
 // お店の「ぜんぶはずす」。その子が身につけている物を、どの場所もはずす。持っている物（S.own）は、そのまま
 function bareAll(w){for(const[k]of slotsOf(w))if(wearOf(w,k))setWear(w,k,'');save()}
+// お店の「ぜんぶ買う」。試着している物のうち、まだ持っていなくて、毛糸とこうかんできる物（実績やプレゼントの物は入らない）
+const tryBuy=w=>tryOn&&tryOn.who===w?slotsOf(w).map(([k])=>ITEM[tryOn[k]]).filter(i=>i&&typeof i.c==='number'&&!owned(i)):[],sumOf=L=>L.reduce((a,i)=>a+i.c,0);
+// 試着のうち、持っている物を、着た物として記録にのこす
+function wearTry(w){for(const[k]of slotsOf(w)){const i=ITEM[tryOn[k]];if(i&&owned(i)){setWear(w,k,i.id);delete tryOn[k]}}if(!'DUZ'.split('').some(x=>tryOn[x]))for(const x of'DUZ')delete tryOn[x]}
+function buyAll(){const w=dWho,L=tryBuy(w),y=yarnNow(),t=sumOf(L),ng=slotsOf(w).filter(([k])=>{const i=ITEM[tryOn&&tryOn.who===w&&tryOn[k]];return i&&!owned(i)&&!L.includes(i)}).length;if(!L.length)return;
+ say2(`<h2>試着している物を、<wbr>ぜんぶ買う？</h2><p class="gain">ぜんぶで ${YARN}${t}</p><p>${y<t?`いまの毛糸は${y}。<br>あと${t-y}たりないめり。<br>どれかをはずしてみるめり？`:`いまの毛糸は${y}。<br>のこりは${y-t}になるめり。`}</p><ul class="dl buy">${L.map(i=>`<li>${itemPic(i)}<b>${i.n}</b><span>${YARN}${i.c}</span></li>`).join('')}</ul>${ng?'<p class="note">実績やプレゼントでもらう物は、毛糸では買えないよ。</p>':''}<div class="row">${y<t?'<button data-x="">もどる</button>':'<button data-x="">やめる</button><button class="go" data-x="buy">ぜんぶ買う</button>'}</div>`,a=>{
+  // 窓が出ている間に、ほかのタブで買った時のため、もう一度たしかめる
+  if(a!=='buy'||!tryOn||tryOn.who!==w)return;const N=tryBuy(w);if(!N.length||yarnNow()<sumOf(N)||sumOf(N)>t)return shopPage();for(const i of N)S.own[i.id]=1;wearTry(w);dSel='';save();shopPage();$id('stall').querySelectorAll('.chara').forEach(hop);$id('st-t').innerHTML='<b>店長のメリ</b>ぜんぶ、こうかんしためり。にあうめり！';checkBadges()})}
 function put(r,s,id){const w=id&&where(id);if(w)setSlot(...w,'');setSlot(r,s,id);save()}
 const box=(id,k,x,y,z)=>{const[w,h]=SIZE[art(id)],q=k==='s'?Math.min(.62,1.32/h):k==='f'&&y>85?1.1:k==='w'&&y<19?Math.min(1,2.15/h):1;return`left:${x}%;width:${w*q*10}%;aspect-ratio:${w}/${h};z-index:${z};`+(k==='h'?`top:${y}%;transform:translateX(-50%)`:k==='w'?`top:${y}%;transform:translate(-50%,-50%)`:`bottom:${100-y}%;transform:translateX(-50%)`)};
 // 部屋の中身（壁・ゆか・作りつけ・小物）。お店のためし置きでも使う
@@ -326,10 +334,11 @@ function tryIt(i){const id=i.id;
  shopPage();if(isWear(i)&&dSel)hop($id('stall').querySelector('.st-w .chara'))}
 function stage(st,y){const A=$id('stall'),q=s=>A.querySelector(s),i=ITEM[dSel],mode=cat===1||i&&isWear(i)?'w':i?'r':'m';A.dataset.m=mode;
  q('#st-y').innerHTML=YARN+`<b>${y}</b>`;
- if(mode==='w'){const w=q('.st-w');if(w.dataset.who!==dWho){w.dataset.who=dWho;w.innerHTML=(WHO_WEAR.length>1?`<div class="st-p">${WHO_WEAR.map(x=>`<button data-w="${x}" aria-pressed="${x===dWho}">${NAME[x]}</button>`).join('')}</div>`:'')+chara(dWho)+'<button class="st-0">ぜんぶ<br>はずす</button>';
+ if(mode==='w'){const w=q('.st-w');if(w.dataset.who!==dWho){w.dataset.who=dWho;w.innerHTML=(WHO_WEAR.length>1?`<div class="st-p">${WHO_WEAR.map(x=>`<button data-w="${x}" aria-pressed="${x===dWho}">${NAME[x]}</button>`).join('')}</div>`:'')+chara(dWho)+'<button class="st-0">ぜんぶ<br>はずす</button><button class="st-0 st-a">ぜんぶ<br>買う</button>';
+   w.querySelector('.st-a').onclick=buyAll;
    w.querySelector('.st-0').onclick=()=>{bareAll(dWho);tryOn=null;dSel='';shopPage();hop(w.querySelector('.chara'));q('#st-t').innerHTML='<b>店長のメリ</b>ぜんぶはずしためり。また着られるめり。'};
    w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{cat=1;dWho=b.dataset.w;tryOn=null;dSel='';shopPage()})}
-  w.querySelector('.st-0').disabled=!slotsOf(dWho).some(([k])=>worn(dWho,k))}
+  w.querySelector('.st-a').hidden=!tryBuy(dWho).length;w.querySelector('.st-0').disabled=!slotsOf(dWho).some(([k])=>worn(dWho,k))}
  const at=pv&&pv.list[pv.n];
  // 部屋がまるごと入る引き。部屋の外がわは、同じ壁とゆかをつづけて見せる
  if(mode==='r'){const e=q('.st-r'),W=e.clientWidth,h=e.clientHeight,k=i.k,up='TLhMK'.includes(k),u=h/(up?'MK'.includes(k)?8.3:7:12),oy=up?2.368*u:0,pw=u*10,all=pw*st.room,sp=at&&ROOMS[at[0]].sp[at[1]],      // 天井と窓の物は、上の方を大きく見せる。u=部屋の1マス
