@@ -113,11 +113,11 @@ function lesson(){if(cur.quiz)return quizPage();const L=LESSONS[cur.l],N=L.pages
    if(k>=20){$('#wt').textContent='ゴール！ 下から上へ、ジグザグに進んだね。';b.disabled=false;b.textContent='もう一回歩く';V.querySelectorAll('.chara').forEach(hop);return}
    const row=Math.floor(k/5),ws=row%2===1,c=ws?4-k%5:k%5;V.querySelectorAll('td.cur').forEach(x=>x.className='ok');cellAt(row,c).className='cur';
    $('#wt').textContent=(k%5===0&&k?'くるっと返して、':'')+`${row+1}だんめは${ws?'左から右へ':'右から左へ'}`;const turn=k%5===4;k++;setTimeout(go,turn?900:380)};go()})}
-// まちがえた時は、答えを言わないで、hint（考える手がかり）だけを出す。why は正解の後。きょうの1問は、hint がないので why のまま
+// まちがえた時は、答えを言わないで、hint（考える手がかり）だけを出す。why は正解の後。きょうの1問も同じ
 function askPage(P,st,top,foot,bind){
  const g=P.html?P.html:P.box?'<div id="f"></div>':P.charts||!P.cell&&!P.grid?'':P.cell?`<div class="bigsym">${sym(P.cell)}</div>`:grid(P.grid,{first:P.first||1,nums:P.nums!==false,cols:P.cols,blank:P.blank,rep:P.rep,nos:P.nos,hue:P.hue,hs:P.hs,btn:!!P.tap&&!st.ok,cls:(a,c)=>P.mark&&P.mark[0]===a&&P.mark[1]===c?'cur':st.ok&&P.tap&&st.hit&&st.hit[0]===a&&st.hit[1]===c?'ok':''});
  V.innerHTML=top+`<h2>${P.ask}</h2>`+say(st.ok?glad(P):!st.msg&&asks(P)?pal(P):'meri',st.ok?(asks(P)?'そうだったんだ@！ ':'せいかい@！ ')+P.why:st.msg||asks(P)||'まちがえても、だいじょうぶ@。ゆっくり考えて@。',st.ok)+g+(P.charts?`<div class="charts">${P.charts.map((c,i)=>`<button data-o="${i}" aria-label="${i+1}つめの編み図" ${st.ok?'disabled':''} class="${st.ok&&i===P.ans?'hit':''}">${grid(c)}</button>`).join('')}</div>`:'')+(P.opts?`<div class="opts">${P.opts.map((o,i)=>`<button data-o="${i}" ${st.ok?'disabled':''} class="${st.ok&&i===P.ans?'hit':''}">${o}</button>`).join('')}</div>`:'')+foot(st.ok);bind();if(P.box)gaugeBox(putFabric($('#f'),P.rows),P.rows,P.box);
- const judge=(ok,hit)=>{if(ok){st.ok=true;st.hit=hit}else{st.miss++;st.msg='おしい@！ '+(P.hint||(cur.quiz?P.why:'図と問題を、もう一度ゆっくり見てみて@。'))+' もう一回やってみて@。'}draw()};
+ const judge=(ok,hit)=>{if(ok){st.ok=true;st.hit=hit}else{st.miss++;st.msg='おしい@！ '+(P.hint||'図と問題を、もう一度ゆっくり見てみて@。')+' もう一回やってみて@。'}draw()};
  on('[data-o]',b=>judge(+b.dataset.o===P.ans));on('.ch button',b=>{const d=b.parentNode.dataset;let c=+d.c;if(b.offsetWidth<20&&!P.tap(+d.r,c))c=[c-1,c+1].find(q=>P.tap(+d.r,q))??c;judge(P.tap(+d.r,c),[+d.r,c])})}      // マスが指より細い図は、となりをおしても当たりにする
 // ボタンは名前の文字だけ（記号をつけると、見くらべるだけで答えられる）。まちがえても、答えは言わない。どこを見ればいいか（quiz.js の QSYM の3つめ）だけを言う
 const sideHint=n=>RND?'輪に編む時は、いつも編み地の表を見ているの@。表を見る時は、どっちのはしから読む@？':`${n}は、奇数@？ 偶数@？ 表のだんか裏のだんかがわかると、はじまるはしもわかる@。`;
