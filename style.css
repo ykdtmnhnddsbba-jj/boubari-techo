@@ -303,6 +303,8 @@ footer{color:#eaf5dd;font-size:14px;padding:22px 4px 0;text-shadow:0 1px 3px #0c
 .st-k{--l:0px;--r:0px}.subs.st-k,#sheet .st-k{position:relative;flex:none;display:flex;flex-wrap:nowrap;gap:6px;margin:0;padding:3px 8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#0000,#000 var(--l),#000 calc(100% - var(--r)),#0000);mask-image:linear-gradient(90deg,#0000,#000 var(--l),#000 calc(100% - var(--r)),#0000)}.st-k::-webkit-scrollbar{display:none}.st-k.l{--l:34px}.st-k.r{--r:34px}.st-k[hidden]{display:none!important}.st-k button{flex:none;min-width:52px;padding:4px 12px;font-size:14px}#sheet .st-k{margin-inline:-8px}
 /* お店のきせかえ: 並びの1行がふえた分、上の絵とあきを少しつめて、品物の見える広さをへらさない */
 #stall[data-m=w]:has(#st-k:not([hidden])){padding-bottom:3px}#stall:has(#st-k:not([hidden])) .st{height:clamp(170px,31dvh,340px)}#stall:has(#st-k:not([hidden])) .st-w .chara.hat{height:min(60%,50vw)}#stall:has(#st-k:not([hidden])) .st-i{min-height:54px;padding-block:2px}
+/* 「ぜんぶはずす」は、上の絵の右下。品物の見える広さは、かわらない */
+.st-0{position:absolute;right:6px;bottom:6px;z-index:1;min-width:58px;min-height:44px;padding:3px 5px;font-size:13px;line-height:1.25}.st-0:disabled{opacity:.45}
 /* スマホを横にした時: 上の絵まで出したままだと品物がかくれるので、たなの札と場所の並びだけをのこす */
 @media(max-height:480px){#stall{top:-222px}}
 /* 作品をなおす・消す */

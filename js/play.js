@@ -107,6 +107,8 @@ const undoU=u=>{for(const q in u){const i=q.indexOf('.');S[q.slice(0,i)][q.slice
 const setSlot=(r,s,id)=>setU(roomU,'slot',r+'.'+s,id,slotOf(r,s)),setDeco=(k,id)=>setU(roomU,'deco',k,id,deco(k)||'none');
 // 前の記録で、手ぶくろの場所に持ち物が入っていたら、先に、持ち物の場所へ移す（chara.js の wearOf）
 function setWear(w,k,id){const g=S.wear[w+'.G'],set=(k,id)=>setU(wearU,'wear',w+'.'+k,id,worn(w,k));if('GI'.includes(k)&&ITEM[g]&&ITEM[g].k==='I'){set('I',wearOf(w,'I'));set('G','')}if(id&&'DUZ'.includes(k))for(const x of k==='D'?'UZ':'D')if(canWear(w,x)&&wearOf(w,x))set(x,'');set(k,id)}      // つなぎや着物（D）と、うわぎ・ズボン（U Z）は、あとから着た方だけ
+// お店の「ぜんぶはずす」。その子が身につけている物を、どの場所もはずす。持っている物（S.own）は、そのまま
+function bareAll(w){for(const[k]of slotsOf(w))if(wearOf(w,k))setWear(w,k,'');save()}
 function put(r,s,id){const w=id&&where(id);if(w)setSlot(...w,'');setSlot(r,s,id);save()}
 const box=(id,k,x,y,z)=>{const[w,h]=SIZE[art(id)],q=k==='s'?Math.min(.62,1.32/h):k==='f'&&y>85?1.1:k==='w'&&y<19?Math.min(1,2.15/h):1;return`left:${x}%;width:${w*q*10}%;aspect-ratio:${w}/${h};z-index:${z};`+(k==='h'?`top:${y}%;transform:translateX(-50%)`:k==='w'?`top:${y}%;transform:translate(-50%,-50%)`:`bottom:${100-y}%;transform:translateX(-50%)`)};
 // 部屋の中身（壁・ゆか・作りつけ・小物）。お店のためし置きでも使う
@@ -324,8 +326,10 @@ function tryIt(i){const id=i.id;
  shopPage();if(isWear(i)&&dSel)hop($id('stall').querySelector('.st-w .chara'))}
 function stage(st,y){const A=$id('stall'),q=s=>A.querySelector(s),i=ITEM[dSel],mode=cat===1||i&&isWear(i)?'w':i?'r':'m';A.dataset.m=mode;
  q('#st-y').innerHTML=YARN+`<b>${y}</b>`;
- if(mode==='w'){const w=q('.st-w');if(w.dataset.who!==dWho){w.dataset.who=dWho;w.innerHTML=(WHO_WEAR.length>1?`<div class="st-p">${WHO_WEAR.map(x=>`<button data-w="${x}" aria-pressed="${x===dWho}">${NAME[x]}</button>`).join('')}</div>`:'')+chara(dWho);
-   w.querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=1;dWho=b.dataset.w;tryOn=null;dSel='';shopPage()})}}
+ if(mode==='w'){const w=q('.st-w');if(w.dataset.who!==dWho){w.dataset.who=dWho;w.innerHTML=(WHO_WEAR.length>1?`<div class="st-p">${WHO_WEAR.map(x=>`<button data-w="${x}" aria-pressed="${x===dWho}">${NAME[x]}</button>`).join('')}</div>`:'')+chara(dWho)+'<button class="st-0">ぜんぶ<br>はずす</button>';
+   w.querySelector('.st-0').onclick=()=>{bareAll(dWho);tryOn=null;dSel='';shopPage();hop(w.querySelector('.chara'));q('#st-t').innerHTML='<b>店長のメリ</b>ぜんぶはずしためり。また着られるめり。'};
+   w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{cat=1;dWho=b.dataset.w;tryOn=null;dSel='';shopPage()})}
+  w.querySelector('.st-0').disabled=!slotsOf(dWho).some(([k])=>worn(dWho,k))}
  const at=pv&&pv.list[pv.n];
  // 部屋がまるごと入る引き。部屋の外がわは、同じ壁とゆかをつづけて見せる
  if(mode==='r'){const e=q('.st-r'),W=e.clientWidth,h=e.clientHeight,k=i.k,up='TLhMK'.includes(k),u=h/(up?'MK'.includes(k)?8.3:7:12),oy=up?2.368*u:0,pw=u*10,all=pw*st.room,sp=at&&ROOMS[at[0]].sp[at[1]],      // 天井と窓の物は、上の方を大きく見せる。u=部屋の1マス
