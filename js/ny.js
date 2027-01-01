@@ -4,6 +4,7 @@
    ・y は、いつも新しい年の方（2026年12月31日も 2027）
    ・記録は、いまある入れ物だけを使う。S.own＝あけたつつみ、S.flag['ny.eve.年']＝鐘をならした日、['ny.tama.年']＝お年玉、['ny.kuji.日にち']＝おみくじ、S.mail['x年-01-01']＝年賀状（w は 'b'）
    ・お年玉とおみくじの毛糸は、S.flag から毎回計算する（nyYarn。yarnNow から）。2台で受け取っても、1回分
+   ・その年さいしょのおみくじは、とくべつな回（magic）。「最凶」が出て、みんなの魔法で「最強」→「最高」にかわる。最高になった日を S.flag['ny.magic.年'] に置く（とちゅうでとじたら、つぎに、はじめから）。もうその日のおみくじを引いていても、1回は出る。毛糸は、その日のおみくじと合わせて1回分
    ・部屋の小物（S.slot）や、かべ紙（S.deco）は、読むだけで、かえない */
 const NY_Y=2027,NY_TAMA=100,NY_KUJI=10,nyId=()=>Object.keys(S.mail).find(k=>/^x\d{4}-01-01$/.test(k));      // 年賀状は、つつみをぜんぶあけた時に1通だけ
 // つつみ。c:'xmas' は、イベントでもらう物の印（もらうまで、お店に出ない）
@@ -27,16 +28,16 @@ const nyYarn=()=>Object.keys(S.flag).reduce((a,k)=>a+(/^ny\.tama\.\d{4}$/.test(k
  const t={id:'tp-p-xsheep',n:'小さなひつじの編み地',k:'s',s:'p_xsheep',u:'枚',g:[1],d:'編むモードで「小さなひつじ」を編む',sr:'patt',c:'tp'};TROPHY.push(t);ITEM[t.id]=t}
 
 /* ---- いまが、イベントのどこか ---- */
-const nyTama=y=>!!S.flag['ny.tama.'+y],nyAll=y=>nyTama(y)&&NG3.every(g=>S.own[g.id]),nyDrawn=(d=ymd())=>!!S.flag['ny.kuji.'+d];
+const nyTama=y=>!!S.flag['ny.tama.'+y],nyAll=y=>nyTama(y)&&NG3.every(g=>S.own[g.id]),nyDrawn=(d=ymd())=>!!S.flag['ny.kuji.'+d],nyMagic=y=>S.flag['ny.magic.'+y]||'';
 function nyNow(d=new Date()){const y=d.getFullYear(),q=(d.getMonth()+1)*100+d.getDate();
  if(q===1231)return y+1<NY_Y?null:{y:y+1,ph:d.getHours()<17?'day':'eve'};
  if(y<NY_Y)return null;
  if(q<104)return{y,ph:q===101?'new':'san'};
  const first=Object.keys(S.vis).sort()[0];
  return!nyAll(y)&&first&&first<=y+'-01-03'?{y,ph:'late'}:null}
-const nyKey=n=>n?n.y+n.ph+(n.ph==='late'?'':ymd()):'',nyFes=n=>n.ph==='new'||n.ph==='san',nyRang=n=>!!S.flag['ny.eve.'+n.y],nyNew=n=>n.ph==='eve'?!nyRang(n):n.ph==='day'?false:!nyAll(n.y)||nyFes(n)&&!nyDrawn();
+const nyKey=n=>n?n.y+n.ph+(n.ph==='late'?'':ymd()):'',nyFes=n=>n.ph==='new'||n.ph==='san',nyRang=n=>!!S.flag['ny.eve.'+n.y],nyNew=n=>n.ph==='eve'?!nyRang(n):n.ph==='day'?false:!nyAll(n.y)||nyFes(n)&&(!nyDrawn()||!nyMagic(n.y));
 
-/* ---- おみくじ。どれも、いい結果だけ。がっかりする物や、こわい物は入れない。日にちで決まるので、2台で引いても同じ。3日つづけて、ちがう物が出る ---- */
+/* ---- 毎日のおみくじ（さいしょの1回の「最凶→最強→最高」は、下の magic）。どれも、いい結果だけ。がっかりする物や、こわい物は入れない。日にちで決まるので、2台で引いても同じ。3日つづけて、ちがう物が出る ---- */
 const KUJI=[
  ['もこもこ大吉','すきな物が、もこもこふえていく年。気になる毛糸に、さわってみよう。','クリーム色','#fff1d0','メリヤス編み'],
  ['ふわふわ大吉','やさしい気もちが、まわりに広がるよ。だれかと、いっしょにわらえそう。','うすむらさき','#c9b8ea','ガーター編み'],
@@ -80,7 +81,7 @@ function nyOpen(){const n=nyNow();if(!n||nyD.open)return;clearTimeout(nyT);nySee
  nyD.firstElementChild.innerHTML=`<div class="xs"><div class="rm-in" data-t="${sky.t}"><div class="pn"><div class="bg" style="${roomBg()}"></div>${windowAt(30,27,sky)}</div></div><img class="ny-g" src="${nyImg('garland')}" alt=""><div class="xs-dk"></div>${old?`<div class="ny-c kn"><img src="${nyImg('kane-dai')}" alt="鐘つき堂" width="474" height="620"><img class="bl" src="${nyImg('kane')}" alt="鐘" width="474" height="620"><b aria-hidden="true">ゴーン…</b></div>`:`<div class="ny-c"><img src="${nyImg('kazari')}" alt="毛糸のかがみもちと、かどまつと、金のびょうぶ" width="635" height="640"></div>`}<div class="xs-g" hidden></div>
   <div class="xs-c">${['meri','pocha','budou','kuma'].map(w=>chara(w)).join('')}</div><button class="xs-x" data-x aria-label="へやにもどる">とじる</button></div><div class="xs-t" tabindex="-1" autofocus><div aria-live="polite"><small></small><p></p></div><div class="row"></div></div>`;
  const E=nyD.firstElementChild,X=E.querySelector('.xs'),q=s=>E.querySelector(s),cheer=()=>E.querySelectorAll('.xs-c .chara').forEach(hop),quick=still.matches;X.classList.add('xs-'+sky.t);if(sky.t==='night')X.classList.add('lit');
- const say1=(w,t)=>{const b=q('.xs-t>div');b.className=w;b.querySelector('small').textContent=NAME[w];b.querySelector('p').innerHTML=tail(t,w);const c=q(`.xs-c [data-who=${w}]`);if(c)hop(c)};
+ const say1=(w,t)=>{const b=q('.xs-t>div');b.className=w;b.querySelector('small').textContent=NAME[w]||'みんな';b.querySelector('p').innerHTML=tail(t,w);if(w==='all')return cheer();const c=q(`.xs-c [data-who=${w}]`);if(c)hop(c)};
  const btns=B=>{const r=q('.xs-t .row');r.innerHTML=B.map(([t,,c],i)=>`<button data-b="${i}" class="${c||''}">${t}</button>`).join('');r.querySelectorAll('button').forEach(b=>b.onclick=()=>B[+b.dataset.b][1]())};
  // 1つずつのセリフ。[だれ, 文, ボタン, おした時にすること（終わったら go を呼ぶ）]
  const run=(L,then)=>{let at=0;const step=()=>{if(at>=L.length)return then();const[w,t,b,f]=L[at];say1(w,t);btns([[b||'つぎへ',()=>{if(nyBusy)return;const go=()=>{nyBusy=false;if(!nyD.open||!X.isConnected)return;at++;step()};if(f){nyBusy=true;f(go)}else go()},'go']])};step()};
@@ -95,10 +96,42 @@ function nyOpen(){const n=nyNow();if(!n||nyD.open)return;clearTimeout(nyT);nySee
  // おみくじ
  const kujiCard=then=>{const[t,m,c,x,k]=nyKuji(D);card(`<small>${+D.slice(5,7)}月${+D.slice(8)}日のおみくじ</small><b>${t}</b><p>${m}</p><dl><dt>ラッキーな色</dt><dd><i style="background:${x}"></i>${c}</dd><dt>ラッキーな編み方</dt><dd>${k}</dd></dl>`,'わかった！',then,'kj')};
  const draw1=go=>{q('.xs-t .row').innerHTML='';S.flag['ny.kuji.'+D]=D;save();nyB.classList.toggle('on',nyNew(n));X.insertAdjacentHTML('beforeend',`<img class="ny-k" src="${nyImg('kuji')}" alt="おみくじの箱" width="192" height="330">`);wait(()=>{q('.ny-k').remove();cheer();say1('meri',`きょうは「${nyKuji(D)[0]}」なの@！ 毛糸も、${NY_KUJI}こ、どうぞなの@。`);kujiCard(go)},1500)};
- const kuji=()=>!fes||nyDrawn(D)?END():run([['meri',ph==='new'?'つぎは、おみくじなの@。いいことしか、入っていないの@。':'きょうのおみくじ、まだなの@。どれも、いいことだけなの@。','おみくじを引く',draw1]],END);
+ // その年さいしょのおみくじ。最凶 → みんなの魔法 → 最強 → もう1回 → 最高 → みんなで、おいわい。go は、ぜんぶ終わった時に呼ぶ
+ const magic=go=>{const WHO=['meri','pocha','budou','kuma'],COL={meri:'#ffd76a',pocha:'#9be07a',budou:'#cdb0ff',kuma:'#ffe95c',me:'#ff9fc0'},first=!nyDrawn(D),at=e=>{const a=e.getBoundingClientRect(),b=X.getBoundingClientRect();return[a.left-b.left+a.width/2,a.top-b.top,a.height]},rnd=Math.random;
+  q('.xs-t .row').innerHTML='';if(first){S.flag['ny.kuji.'+D]=D;save()}
+  q('.xs-c').insertAdjacentHTML('beforebegin','<div class="mg-bk"></div>');X.insertAdjacentHTML('beforeend',`<img class="ny-k" src="${nyImg('kuji')}" alt="おみくじの箱" width="192" height="330">`);
+  // キャラの頭の上の、ふきだし
+  const bub=(w,t)=>{const c=q(`.xs-c [data-who=${w}]`),[x,y]=at(c);X.querySelector(`.mg-b[data-w=${w}]`)?.remove();X.insertAdjacentHTML('beforeend',`<span class="mg-b" data-w="${w}" aria-hidden="true" style="left:${x}px;top:${y-(WHO.indexOf(w)%2?0:27)}px">${t}</span>`);hop(c)};
+  // 魔法のつぶ。w から、おみくじの紙へとぶ。'me' は、画面の下（読んでいる子の方）から
+  const beam=w=>{if(quick)return;const[sx,sy,sh]=at(q('.mg-s')),[x,y]=w==='me'?[X.clientWidth/2,X.clientHeight]:(([a,b,h])=>[a,b+h*.4])(at(q(`.xs-c [data-who=${w}]`)));X.insertAdjacentHTML('beforeend',`<div class="mg-f">${rep(10,i=>`<i style="left:${x}px;top:${y}px;--c:${COL[w]};--x:${sx-x+(rnd()-.5)*50}px;--y:${sy+sh/2-y+(rnd()-.5)*70}px;--b:${(rnd()-.5)*120}px;--d:${i*50}ms"></i>`).join('')}</div>`);const f=X.lastElementChild;setTimeout(()=>f.remove(),1700)};
+  const slip=(k,t,y,s)=>{X.classList.remove('mg1','mg2','mg3');X.classList.add('mg'+k);let e=q('.mg-s');if(!e){X.insertAdjacentHTML('beforeend','<div class="mg-s" role="img"><div></div></div>');e=q('.mg-s')}e.setAttribute('aria-label',`おみくじ「${t}」`);e.firstElementChild.innerHTML=`<small>${s}</small>${[...t].map(c=>`<b>${c}</b>`).join('')}<em>${y}</em>`};
+  // 紙が光って、つぎの字にかわる
+  const turn=(k,t,y,s,then)=>{X.insertAdjacentHTML('beforeend','<div class="mg-l"></div>');q('.mg-s').classList.add('go');wait(()=>{slip(k,t,y,s);cheer()},620);wait(()=>{q('.mg-l').remove();q('.mg-s').classList.remove('go');X.querySelectorAll('.mg-b').forEach(b=>b.remove());then()},1500)};
+  const cast1=nx=>{q('.xs-t .row').innerHTML='';beam('me');[['meri','もこもこ、くるりん@！'],['pocha','ぽちゃぽちゃ、ぽーん@！'],['budou','ふわふわ、ふわりん@！'],['kuma','そらそら、きらりん@！']].forEach(([w,t],i)=>wait(()=>{say1(w,t);bub(w,t.replace(/、.*/,'！'));beam(w)},200+i*900));wait(()=>turn(2,'最強','さいきょう','みんなの魔法で',nx),4100)};
+  const cast2=nx=>{q('.xs-t .row').innerHTML='';say1('all','最高に、なあれーー！！');WHO.forEach(w=>bub(w,'なあれ！'));for(let i=0;i<3;i++)wait(()=>{cheer();[...WHO,'me'].forEach(beam)},i*600);wait(()=>turn(3,'最高','さいこう','もっと魔法で',()=>{S.flag['ny.magic.'+n.y]=nyMagic(n.y)||D;save();nyB.classList.toggle('on',nyNew(n));nx()}),2300)};
+  // 紙ふぶきと、かわるがわるの、わーわー。とじるか、さいごの札を見おわるまで
+  let tm=0;const YAY=['わー！','やったー！','最高！','ばんざーい！','わーい！','いえーい！'],shout=()=>{if(!nyD.open||!X.isConnected||!X.classList.contains('mg3'))return clearInterval(tm);const w=WHO[Math.floor(rnd()*4)];bub(w,YAY[Math.floor(rnd()*YAY.length)])};
+  const party=()=>{const C=['#e2606c','#ffd34d','#6fc3e8','#8fd07a','#c9a4f5','#ff9fc0'];X.insertAdjacentHTML('beforeend',`<div class="mg-p" aria-hidden="true">${rep(44,i=>`<i style="left:${(i*37+rnd()*20)%100}%;background:${C[i%6]};--d:${-rnd()*4}s;--t:${2.6+rnd()*2}s;--x:${(rnd()-.5)*90}px${i%3?'':';border-radius:50%'}"></i>`).join('')}</div><p class="mg-n">${callName()?`<span>${yobuH('〔＊の〕')}</span>`:''}<span>今年の運勢は</span><span>最高！</span></p>`);WHO.forEach((w,i)=>bub(w,YAY[i]));tm=setInterval(shout,quick?1800:700)};
+  const clear=()=>{clearInterval(tm);X.classList.remove('mg1','mg2','mg3');X.querySelectorAll('.mg-bk,.mg-s,.mg-p,.mg-n,.mg-b,.mg-f,.mg-l').forEach(e=>e.remove())};
+  const last=()=>{clearInterval(tm);X.querySelectorAll('.mg-n,.mg-b').forEach(e=>e.remove());q('.mg-s').remove();card(`<small>${n.y}年の、とくべつなおみくじ</small><b>${yobuH('〔＊の|〕')}今年の運勢は<br><span class="mg-t">最高！</span></b><p>うまくいかない日があっても、だいじょうぶ。みんなの魔法で、なんどでも「最高」にかえられるよ。</p><dl><dt>ラッキーな色</dt><dd><i style="background:conic-gradient(#f58a8a,#ffd76a,#9be07a,#7cc8f0,#c9a4f5,#f58a8a)"></i>にじ色</dd><dt>ラッキーな編み方</dt><dd>ぜんぶ！</dd></dl>`,'わーい！',()=>{clear();go()},'kj mk')};
+  wait(()=>{q('.ny-k').remove();slip(1,'最凶','さいきょう','おみくじ');nyBusy=false;run([
+   ['pocha',`えっ、「${r('最凶','さいきょう')}」@！？ そんなの、入れてない@！ おみくじの箱、ねぼけてる@！`],
+   ['budou','だいじょうぶ@！ こんなの、みんなの魔法で、ちょちょいのちょい@！'],
+   ['kuma',`あっ、いいこと思いついた@！ 「さいきょう」は、「${r('最強','さいきょう')}」とも書ける@！`],
+   ['meri','それなの@！ 字を、ぽんっと、かえちゃうの@！ 〔＊も、|〕いっしょに、おねがいなの@！','魔法をかける！',cast1],
+   ['pocha','「最強」になった@ーー！ むずかしい編み図も、どんとこい@！'],
+   ['budou','つよい@！ かっこいい@！ でも……もう1こ、上がある気がする@。'],
+   ['kuma','ある@！ 空のてっぺん、「最高」@！'],
+   ['meri','こんどは、〔＊と4人で|みんなで〕、力をぜんぶ合わせるの@！ じゅんびは、いい@？','せーの！',cast2]],()=>{party();run([
+   ['all','〔＊の|〕今年の運勢は、最高ーーー！！','わーい！'],
+   ['pocha','やったやったー@！ 〔＊、|〕おめでとう@ーー！ うれしくて、もこもこが止まらない@！'],
+   ['budou','わっしょい、わっしょい@！ 今年は、編む物ぜんぶ、かわいくできちゃう@！'],
+   ['kuma','空のてっぺんまで、とどけたい@！ 〔＊も、|〕いっしょに、さけぶ@！ せーの@！','最高ーー！',nx=>{q('.xs-t .row').innerHTML='';say1('all','最高ーーー！！ わーーーい！！');WHO.forEach(w=>bub(w,'最高ー！'));[...WHO,'me'].forEach(beam);wait(nx,1500)}],
+   ['meri','みんなでかえた「最高」だから、1年じゅう、きえないの@。'+(first?`毛糸も、${NY_KUJI}こ、どうぞなの@。`:'')]],last)})},1500)};
+ const kuji=()=>!fes?END():!nyMagic(n.y)?run([['meri',nyDrawn(D)?'もう1つ、とくべつなおみくじが、とどいたの@。1年に1回だけの、おみくじなの@。':'つぎは、おみくじなの@。1年に1回だけの、とくべつなおみくじなの@。','おみくじを引く',magic]],END):nyDrawn(D)?END():run([['meri',ph==='new'?'つぎは、おみくじなの@。いいことしか、入っていないの@。':'きょうのおみくじ、まだなの@。どれも、いいことだけなの@。','おみくじを引く',draw1]],END);
  // さいごのあいさつ。年賀状がまだなら、年賀状
  const END=()=>{const id=nyId();if(id&&!S.mopen[id]){say1('budou','もう1つ、ある@！ みんなからの、年賀状@！');return btns([B0,['年賀状を見る',()=>{const m=mRead(id);if(m){mailEnv(m);if(!mailD.open)mailD.showModal()}close()},'go']])}
-  if(fes){say1('pocha',D.endsWith('-03')?'お正月の部屋は、きょうまで@！ いっぱいあそべて、うれしかった@！':'あしたも、おみくじがひける@！ 来られなくても、だいじょうぶ@。');return btns([['おみくじを見る',()=>kujiCard(END)],K])}
+  if(fes){say1('pocha',D.endsWith('-03')?'お正月の部屋は、きょうまで@！ いっぱいあそべて、うれしかった@！':'あしたも、おみくじがひける@！ 来られなくても、だいじょうぶ@。');return btns([nyMagic(n.y)===D?['もう1回見る',()=>{if(nyBusy)return;nyBusy=true;magic(()=>{nyBusy=false;END()})}]:['おみくじを見る',()=>kujiCard(END)],K])}
   if(ph==='late')say1('pocha','ことしも、いっしょに編もう@！');btns([B0,K])};
  // つつみ。すきな順にあける。あけた分から記録するので、とちゅうでとじても、のこりは、つぎにあけられる
  const boxes=()=>{const left=NG3.filter(g=>!S.own[g.id]),G=q('.xs-g');if(!left.length){nyMail(n.y);mailMark();X.classList.remove('gf');G.hidden=true;G.innerHTML='';return run([['meri','3つとも、〔の〕部屋にとどけておいたの@。おせちと、うすは「もようがえ」、ぼうしは「きせかえ」で、使えるの@。']],kuji)}
